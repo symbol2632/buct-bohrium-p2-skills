@@ -1,0 +1,8 @@
+{
+  "figure": "fig2_倍率性能",
+  "colors": ["#FF5733", "#3357FF", "teal"],
+  "linewidth": 2.0,
+  "dpi": 200,
+  "fonts": { "base": 11, "title": 12, "label": 10, "tick": 7 },
+  "figsize": [4.0, 3.0]
+}

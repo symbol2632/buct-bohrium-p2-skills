@@ -1,0 +1,14 @@
+{
+  "palette": ["#C0392B", "#2E86C1", "#7F8C8D"],
+  "line": { "width": 1.5 },
+  "dpi": 300,
+  "fonts": {
+    "base": 10,
+    "title": 12,
+    "label": 10,
+    "tick": 8,
+    "scale": [8, 10, 12, 14]
+  },
+  "canvas": { "figsize": [3.5, 2.7] },
+  "marker": { "size": 4, "style": "o" }
+}

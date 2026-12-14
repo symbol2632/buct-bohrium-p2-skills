@@ -1,0 +1,15 @@
+layouts:
+  - name: title
+    title_max: 25
+    bullets_max: 2
+  - name: content
+    title_max: 20
+    bullets_max: 6
+    bullet_max: 30
+    note_required: true
+  - name: end
+    title_max: 12
+    bullets_max: 3
+rules:
+  first_layout: title
+  last_layout: end

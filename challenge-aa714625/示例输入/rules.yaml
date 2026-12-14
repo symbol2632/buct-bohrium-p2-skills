@@ -1,0 +1,40 @@
+# 科研图件导出规范规则库（示例：能源类期刊 + 组内约定）—— 模拟数据，投稿前请按目标期刊 author guidelines 替换
+# 每条规则：id / field / op(>= | <= | in | regex | between | ratio) / value / group(健康分分组) / fix
+# 阈值来源：MINWIDTH 1000 px 为组内约定示例值（防糊）；若排双栏 183 mm，按 Nature 要求 300 dpi × 183 mm ≈ 2161 px
+#          （https://www.nature.com/nature/for-authors/final-submission）；ASPECT 为组内约定示例值（非期刊要求）
+- id: DPI300
+  field: dpi
+  op: ">="
+  value: 300
+  group: resolution
+  fix: 导出时把分辨率设为 300 dpi 以上重导
+- id: MINWIDTH
+  field: width_px
+  op: ">="
+  value: 1000
+  group: resolution
+  fix: 宽度低于 1000 px 重导出；双栏 183 mm 的图按 Nature 要求至少 2161 px（300 dpi）
+- id: ASPECT
+  field: width_px
+  op: ratio
+  value: "0.3|4.0"
+  group: other
+  fix: 宽高比过于极端，检查画布是否被裁切或误设
+- id: FORMAT
+  field: format
+  op: in
+  value: png|tif|pdf|svg
+  group: format
+  fix: 改用 png/tif/pdf/svg 之一导出
+- id: COLOR
+  field: color_mode
+  op: in
+  value: RGB|Gray
+  group: color
+  fix: 改为 RGB 或灰度模式导出
+- id: NAMING
+  field: file_name
+  op: regex
+  value: "^[A-Za-z0-9_\\-]+(\\.[A-Za-z0-9]+)?$"
+  group: naming
+  fix: 文件名只留字母数字下划线连字符，去掉中文/空格/括号

@@ -1,0 +1,8 @@
+{
+  "figure": "fig1_容量衰减曲线",
+  "colors": ["#C0392B", "#2E86C1"],
+  "linewidth": 1.5,
+  "dpi": 300,
+  "fonts": { "base": 10, "title": 12, "label": 10, "tick": 8 },
+  "figsize": [3.5, 2.7]
+}

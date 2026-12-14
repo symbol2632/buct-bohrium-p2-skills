@@ -1,0 +1,17 @@
+steps:
+  - id: generate
+    cmd: [python, "{steps}/s1_generate.py", "{work}/raw.csv"]
+    deps: []
+    outputs: [raw.csv]
+  - id: clean
+    cmd: [python, "{steps}/s2_clean.py", "{work}/raw.csv", "{work}/cleaned.csv"]
+    deps: [generate]
+    outputs: [cleaned.csv]
+  - id: summarize
+    cmd: [python, "{steps}/s3_summarize.py", "{work}/cleaned.csv", "{work}/summary.md"]
+    deps: [clean]
+    outputs: [summary.md]
+  - id: report
+    cmd: [python, "{steps}/s4_report.py", "{work}/summary.md", "{work}/report.md"]
+    deps: [summarize]
+    outputs: [report.md]

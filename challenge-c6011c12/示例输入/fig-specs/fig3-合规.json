@@ -1,0 +1,8 @@
+{
+  "figure": "fig3_XRD对比",
+  "colors": ["#7F8C8D", "#C0392B"],
+  "linewidth": 1.5,
+  "dpi": 300,
+  "fonts": { "base": 10, "label": 10, "tick": 8 },
+  "figsize": [3.5, 2.7]
+}

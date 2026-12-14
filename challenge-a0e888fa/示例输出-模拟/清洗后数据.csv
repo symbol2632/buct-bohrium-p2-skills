@@ -1,0 +1,11 @@
+cycle,capacity_mAh_g,flag,source_row
+1,90.149,ok,2
+2,89.801,ok,3
+3,89.569,interpolated,4
+4,0.179,outlier,5
+5,89.104,ok,6
+6,88.657,ok,8
+7,4911.990,outlier,9
+8,88.060,ok,10
+9,87.612,ok,11
+10,,gap,12

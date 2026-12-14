@@ -1,0 +1,25 @@
+pages:
+  - id: p1
+    layout: title
+    title: 钠离子电池层状氧化物正极研究进展
+    bullets: [汇报人：张三，导师组：新能源材料]
+    note: 各位老师好，我汇报本学期进展。
+  - id: p2
+    layout: content
+    title: 实验方法与合成工艺参数详细说明及流程展示
+    bullets: [固相法合成，煅烧 850 度保温 12 小时并控制升温速率 5 度每分钟以避免晶粒异常长大, 原料为碳酸钠与铁锰氧化物, 气氛为氩气]
+    note: 重点讲升温速率的影响。
+  - id: p3
+    layout: content
+    title: 电化学性能
+    bullets: [循环 200 次保持率 92%, 倍率 5C 下 78%, 首效 96%]
+    note: 数据与第 4 页图对应。
+  - id: p4
+    layout: content
+    title: 结论
+    bullets: [合成工艺稳定, 性能达标]
+  - id: p5
+    layout: end
+    title: 感谢聆听欢迎批评指正
+    bullets: [联系方式, 参考文献]
+    note: 留给 Q&A。

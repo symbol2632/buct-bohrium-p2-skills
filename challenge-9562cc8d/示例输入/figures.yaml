@@ -1,0 +1,14 @@
+# 多图清单：每张图一条；fig_id / data_file 必填，fig_title / data_kind / style 可选（省略则自动识别或用默认风格）
+figs:
+  - fig_id: 1
+    data_file: fig1_cycle.csv
+    fig_title: 三组电池的循环容量衰减曲线
+    data_kind: cycle
+  - fig_id: 2
+    data_file: fig2_cv.csv
+    fig_title: 不同扫描速率下的循环伏安曲线
+    style: nature
+  - fig_id: 3
+    data_file: fig3_gcd.csv
+    fig_title: 碳包覆前后磷酸铁锂首圈充放电曲线
+    data_kind: gcd
