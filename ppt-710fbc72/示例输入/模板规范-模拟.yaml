@@ -1,3 +1,4 @@
+# 模板规范（模拟数据）：layouts / rules 为原校验器字段；style 为重排新增字段（配色/字体/页边距/页面尺寸）
 layouts:
   - name: title
     title_max: 25
@@ -13,3 +14,23 @@ layouts:
 rules:
   first_layout: title
   last_layout: end
+  default_layout: content
+style:
+  slide:
+    width: 338
+    height: 190
+  margins:
+    top: 16
+    right: 20
+    bottom: 16
+    left: 20
+  fonts:
+    title: "Microsoft YaHei"
+    body: "Microsoft YaHei"
+    title_size: 32
+    body_size: 22
+  colors:
+    background: "#FFFFFF"
+    title: "#1F3864"
+    body: "#333333"
+    accent: "#C00000"

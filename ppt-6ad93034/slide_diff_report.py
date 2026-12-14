@@ -2,27 +2,39 @@
 """
 一页纸改稿器：新旧两版 PPT 文本稿的 git 式逐页 diff
 用法: python slide_diff_report.py <旧版.md> <新版.md>
+支持两种输入（自动识别）:
+  1) 文本稿：每页以 `## 第N页` 开头，页内首行标题、其余为要点；
+  2) 演示稿源（deck_build.py / deck_edit.py 产出的 Marp 兼容 Markdown）：以 `---` 分页，
+     页码按先后顺序 1..N，标题 + 要点参与比对，讲稿不参与。
 纯标准库实现（difflib）；纯文本输出，不产 .pptx。示例数据为模拟数据。
 """
 import difflib, re, sys
+from deck_source import parse_deck
 
 PAGE_RE = re.compile(r"^##\s*第(\d+)页")
 
+
 def parse_slides(path):
-    pages, cur = {}, None
     with open(path, encoding="utf-8") as f:
-        for i, line in enumerate(f, 1):
-            line = line.rstrip("\n")
-            m = PAGE_RE.match(line.strip())
-            if m:
-                num = int(m.group(1))
-                if num in pages:
-                    print(f"错误：{path} 第 {i} 行页码重复（第{num}页）"); sys.exit(1)
-                cur = pages.setdefault(num, [])
-            elif cur is not None:
-                s = line.strip()
-                if s and not s.startswith("#"):
-                    cur.append(s)
+        text = f.read()
+    if text.lstrip().startswith("---"):          # 演示稿源格式
+        _, pages = parse_deck(text)
+        if not pages:
+            print(f"错误：{path} 演示稿源没有任何页面"); sys.exit(1)
+        return {i: ([p["title"]] if p["title"] else []) + p["bullets"] for i, p in enumerate(pages, 1)}
+    pages, cur = {}, None
+    for i, line in enumerate(text.split("\n"), 1):
+        line = line.rstrip("\r")
+        m = PAGE_RE.match(line.strip())
+        if m:
+            num = int(m.group(1))
+            if num in pages:
+                print(f"错误：{path} 第 {i} 行页码重复（第{num}页）"); sys.exit(1)
+            cur = pages.setdefault(num, [])
+        elif cur is not None:
+            s = line.strip()
+            if s and not s.startswith("#"):
+                cur.append(s)
     if not pages:
         print(f"错误：{path} 未找到任何 '## 第N页' 结构"); sys.exit(1)
     return pages

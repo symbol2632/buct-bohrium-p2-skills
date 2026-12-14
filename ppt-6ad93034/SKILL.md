@@ -1,34 +1,71 @@
 ---
-name: slide-diff-report
-description: PPT 改稿对照工具：把新旧两版 PPT 的文本稿（"## 第N页"结构）做 git 式逐页 diff——每页标注 未改/修改/新增/删除，改动行以 +/- 呈现，按改动量排序生成"评审关注点"清单，让导师和合作者不用肉眼翻 30 页找不同。
+name: deck-builder-editor
+description: 学术 PPT 生成与编辑工具：把结构化大纲（JSON）或 "## 第N页" 文本稿生成为可编辑的演示稿源（Marp 兼容 Markdown，纯文本），再用命令做增删页、改标题/要点、调顺序等编辑并自动留版本记录与快照；新旧版本可做 git 式逐页 diff；可选转成真正可编辑的 .pptx。适合组会/答辩 PPT 从大纲到改稿的全流程，不产二进制进包。
 ---
 
-# SKILL：一页纸改稿器（学术 PPT · 改稿对照版）
+# SKILL：演示稿生成与编辑器（学术 PPT · 生成 / 编辑 / 改稿对照）
 
 
 
 ## 触发场景
-- 组会前给导师发改后的 PPT，想让导师一眼看到"这版改了哪几页、改了多少"；
-- 合作者改了你的稿子，你要快速确认他动了哪里、有没有改坏。
+- 有了大纲或论文笔记，要先出一版能放映的 PPT 骨架，后面再慢慢改；
+- 导师/合作者提了修改意见，要增删页、改标题、补要点、调页序，并留下"每一版改了什么"的记录；
+- 改完要给导师一份"这版改了哪几页"的对照报告。
 
-## 输入格式
-- 新旧两版文本稿 Markdown：每页以 `## 第N页` 开头（N 为页码），页内行为要点；两版页码体系须一致。
+## 正式入口与流程
+```
+大纲 JSON ──deck_build.py──▶ slides.md（演示稿源，Marp 兼容 Markdown）
+                                 │
+            deck_edit.py ◀───────┘  每次编辑自动追加 版本记录.jsonl + 版本/vNNN.md 快照
+   add-page / delete-page / set-title / add-bullet / remove-bullet / move-page / reorder / show / history
+                                 │
+            slide_diff_report.py ◀── 新旧两版 slides.md（或 "## 第N页" 文本稿）→ 逐页 diff 报告
+                                 │
+            deck_to_pptx.py（可选，需 python-pptx）──▶ 真正可编辑的 .pptx（文字为文本框）
+```
+1. **生成**：`python -X utf8 deck_build.py 示例输入/大纲-模拟.json --out slides.md --check`
+   - 大纲 schema：`{title, meta:{presenter,date,theme}, pages:[{id, layout, title, bullets:[…], note}]}`；layout 取 `title / content / section / end`；
+   - 已有 `## 第N页` 文本稿（PowerPoint 大纲视图复制）：`python -X utf8 deck_build.py --from-slides 旧版.md --title 标题 --out slides.md`；
+   - `--check` 写出后回读，核对标题/要点/讲稿一致。
+2. **编辑**（页码从 1 起，按文件顺序）：
+   - `python -X utf8 deck_edit.py slides.md add-page end "Q&A 备用页" --note "…" 要点一 要点二`
+   - `python -X utf8 deck_edit.py slides.md set-title 3 "新标题"`
+   - `python -X utf8 deck_edit.py slides.md add-bullet 3 "升温速率 5 度每分钟" --at 3`
+   - `python -X utf8 deck_edit.py slides.md remove-bullet 2 3`
+   - `python -X utf8 deck_edit.py slides.md delete-page 5` / `move-page 7 6` / `reorder 1,3,2,4`
+   - `--message "按导师意见…"` 写进版本记录；`show` 看当前结构，`history` 看版本列表。
+   - 版本记录：`版本记录.jsonl` 每行一个版本（序号、时间、命令、参数、变更摘要、页数前后、内容哈希）；`版本/v000.md` 为首次编辑前的原件，之后每个版本一份完整快照，可直接回滚（复制回来即可）。
+3. **改稿对照**：`python -X utf8 slide_diff_report.py 旧版.md 新版.md > 改稿报告.txt`
+   - 两版可以是演示稿源，也可以是 `## 第N页` 文本稿（自动识别）；演示稿源按页序编号，标题 + 要点参与比对，讲稿不参与。
+4. **转成 .pptx（可选）**：`python -X utf8 deck_to_pptx.py slides.md --out slides.pptx`（需 `pip install python-pptx`）
+   - 产出 16:9，标题/要点为可编辑文本框，讲稿写入备注栏；脚本回读核对"文本框数/图片数"。
 
-## 工作流步骤
-1. 解析两版页面（页码 → 要点列表），按页码对齐。
-2. git 式逐页 diff：
-   - 未改页：一行带过（✅）；
-   - 修改页：逐要点比對（difflib 相似度），改动行以 `- 旧 / + 新` 呈现，统计该页改动量；
-   - 新增页（➕）/删除页（➖）：整页标出。
-3. 汇总：改动页数、总改动行数、内容变动率（改动行数/总行数），并生成**评审关注点清单**（按改动量从大到小排序）。
+## 演示稿源格式（Marp 兼容，纯文本）
+```markdown
+---
+marp: true
+theme: default
+paginate: true
+---
+<!-- _class: content -->
+# 页面标题
+- 要点一
+- 要点二
+<!-- 讲稿备注 -->
+---
+```
+- 用 `---` 分页，`# ` 是标题，`- ` 是要点，`<!-- … -->` 是讲稿（Marp 会把它放进演讲者备注）。
+- 渲染/转换路径：**Marp CLI**（`marp slides.md --pdf / --pptx / --html`，本机未安装，未实跑；注意其 `--pptx` 导出为图片型幻灯片，文字不可在 PowerPoint 内编辑）；**pandoc**（`pandoc slides.md -o slides.pptx`，本机未安装，未实跑）；需要真正可编辑的文字型 pptx 用本包的 `deck_to_pptx.py`（已实跑）。按比赛要求，转换产物不放进提交包。
 
 ## 输出格式
-- stdout：逐页 diff 报告 + 汇总统计 + 评审关注点。纯文本，不产 .pptx。
+- `slides.md` 演示稿源、`版本记录.jsonl`、`版本/vNNN.md`、改稿报告 txt，均为纯文本；不产 .pptx 进包。
 
 ## 边界与失败处理
-- 任一版缺 `## 第N页` 结构：报错并指出第一个不符合的行；
-- 页码重复：报错（对齐前提是页码唯一）；
-- 两版页码完全不相交：提示"疑似版本体系不一致"，仍输出全删/全增报告。
+- 大纲缺 title / layout 不在四类之内 / bullets 非字符串数组：报错并列出所有问题，不写文件；
+- 页码越界、reorder 不是 1..N 的排列、空标题/空要点：报错，不写文件（编辑前先校验，文件不会被改一半）；
+- 文本稿缺 `## 第N页` 结构或页码重复：报错并指出行号；两版页码完全不相交：仍输出全删/全增报告；
+- 页序调整在 diff 中显示为"修改 + 新增/删除"（diff 按页码对齐，不跟踪页面身份）；只比标题与要点，配色/版式/图片不在范围；
+- 演示稿源里以 `# ` 开头但不是首个标题的行按要点处理；讲稿里的 `-->` 会提前结束注释，写入前请避免。
 
 ## 平台运行时约定（Harbor）
 

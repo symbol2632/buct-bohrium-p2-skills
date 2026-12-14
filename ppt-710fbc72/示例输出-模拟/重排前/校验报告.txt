@@ -1,0 +1,27 @@
+
+== 校验 p1（layout=cover）==
+✘ 布局 'cover' 不在模板中 → 可用布局: ['content', 'end', 'title']
+
+== 校验 p2（layout=content）==
+✘ 要点1 45 字 > 单条上限 30 → 建议删修饰词或移入讲稿
+结论：FAIL（1 处违规）
+
+== 校验 p3（layout=content）==
+✔ 符合模板。结论：PASS
+
+== 校验 p4（layout=content）==
+✘ 要点 8 条 > 上限 6 → 建议拆成 2 页（每页 ≤6 条）或并入讲稿
+结论：FAIL（1 处违规）
+
+== 校验 p5（layout=content）==
+✘ 该布局要求讲稿备注（note）→ 缺失，请按讲稿模板补写
+结论：FAIL（1 处违规）
+
+== 校验 p6（layout=end）==
+✔ 符合模板。结论：PASS
+
+== 全局校验 ==
+✘ 首页 layout=cover，模板要求 title
+
+== 汇总 ==
+2/6 页合规。建议全部修复后再提交。
