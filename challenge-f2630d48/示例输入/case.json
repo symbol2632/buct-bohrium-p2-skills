@@ -1,0 +1,62 @@
+{
+  "_comment": "模拟数据：仅用于演示本 Skill 的输入形态与解析流程，不是平台正式案例。字段名参考 brief 描述（原图、目标标签及位置、准确替换文字、中英对照表、字体要求、语言版本、output_contract），正式案例以 /input/case.json 实际内容为准。",
+  "case_id": "G04R03-mock",
+  "target_language": "bilingual",
+  "source_image": "原图-模拟.svg",
+  "font_requirements": {
+    "family": "Arial, Microsoft YaHei, sans-serif",
+    "base_size_px": 14,
+    "note": "沿用原图字号；双语标签字号可降一档但不得小于 10 px"
+  },
+  "labels": [
+    {
+      "label_id": "legend-1",
+      "old_text": "Coulomb Efficieny",
+      "new_text": "Coulombic Efficiency",
+      "language": "en",
+      "position": {"description": "右上角图例框内第 1 行文字，右侧色块左边"},
+      "font": {"size": 14, "color": "#2E86C1", "align": "left"},
+      "note": "拼写错误；该术语按案例要求保持英文"
+    },
+    {
+      "label_id": "legend-2",
+      "old_text": "容量保持率",
+      "new_text": "容量保持率\nCapacity retention",
+      "language": "bilingual",
+      "position": {"description": "右上角图例框内第 2 行文字", "bbox": [470, 104, 140, 40]},
+      "font": {"size": 12, "color": "#C0392B", "align": "left", "max_lines": 2},
+      "note": "改为中英双语，两行，中文在上英文在下"
+    },
+    {
+      "label_id": "x-label",
+      "old_text": "循环次数 Cycle numer",
+      "new_text": "循环次数 Cycle number",
+      "language": "bilingual",
+      "position": {"description": "横轴下方居中"},
+      "font": {"size": 14, "color": "#333333", "align": "center"}
+    },
+    {
+      "label_id": "y-label",
+      "old_text": "比容量 (mAh g-1)",
+      "new_text": "比容量 (mAh g⁻¹)",
+      "language": "zh",
+      "position": {"description": "纵轴左侧竖排"},
+      "font": {"size": 13, "color": "#333333", "align": "center"}
+    }
+  ],
+  "glossary": [
+    {"zh": "容量保持率", "en": "Capacity retention"},
+    {"zh": "库仑效率", "en": "Coulombic efficiency"}
+  ],
+  "output_contract": {
+    "required": ["case_id", "output_image", "language_version", "labels_changed", "label_check", "non_target_preserved", "notes"],
+    "properties": {
+      "output_image": {"type": "string", "description": "/app/output 下修正后图片的相对路径"},
+      "language_version": {"type": "string", "description": "实际输出的语言版本：zh / en / bilingual"},
+      "labels_changed": {"type": "integer", "description": "实际修改的标签数量"},
+      "label_check": {"type": "string", "description": "标签核对结果文件的相对路径"},
+      "non_target_preserved": {"type": "boolean", "description": "非目标图形与关系是否保持不变（需实际对比）"},
+      "notes": {"type": "string", "description": "方法、工具与限制说明"}
+    }
+  }
+}

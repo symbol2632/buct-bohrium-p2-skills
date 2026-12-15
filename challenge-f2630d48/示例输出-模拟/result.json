@@ -1,0 +1,9 @@
+{
+  "case_id": "G04R03-mock",
+  "output_image": "修正图-模拟.svg",
+  "language_version": "bilingual",
+  "labels_changed": 4,
+  "label_check": "label_check.json",
+  "non_target_preserved": true,
+  "notes": "模拟案例。原图为 SVG，采用兜底方案① fix_svg_text.py 按标签 id 逐字替换 4 处文字（legend-2 按 label_guard.py plan 排成 2 行、字号 12px），其余内容原样保留；label_guard.py verify 4/4 通过，非目标图形经逐行对比一致。本例未调用生图模型；真实位图案例按 SKILL.md 第 3 节调用生图模型后再核对。"
+}

@@ -1,0 +1,198 @@
+{
+  "schema": "text-fix-case-plan/1",
+  "case_id": "G04R03-mock",
+  "case_id_source": "$.case_id",
+  "language": {
+    "value": "bilingual",
+    "raw_value": "bilingual",
+    "candidates": [
+      {
+        "value": "bilingual",
+        "source": "$.target_language",
+        "norm": "bilingual"
+      },
+      {
+        "value": "请使用 `/input/case.json` 指定的原图，完成文字修正并输出**中英双语版本**：",
+        "source": "task.md",
+        "norm": "bilingual"
+      },
+      {
+        "value": "1. 按 `labels` 中给出的正确文字逐字修正 4 处标签（`legend-1` 的英文术语保持英文，不翻译）。",
+        "source": "task.md",
+        "norm": "en"
+      },
+      {
+        "value": "2. 双语标签按「中文在上、英文在下」两行排版，不得遮挡曲线和图例色块。",
+        "source": "task.md",
+        "norm": "bilingual"
+      }
+    ],
+    "status": "confirmed",
+    "note": "注意：task.md 中另出现「en」表述，可能是对个别标签的要求（如英文术语保持英文），请按标签的 language 字段执行"
+  },
+  "output_contract": {
+    "source_path": "$.output_contract",
+    "required_fields": [
+      {
+        "field": "case_id",
+        "desc": ""
+      },
+      {
+        "field": "output_image",
+        "desc": "string /app/output 下修正后图片的相对路径"
+      },
+      {
+        "field": "language_version",
+        "desc": "string 实际输出的语言版本：zh / en / bilingual"
+      },
+      {
+        "field": "labels_changed",
+        "desc": "integer 实际修改的标签数量"
+      },
+      {
+        "field": "label_check",
+        "desc": "string 标签核对结果文件的相对路径"
+      },
+      {
+        "field": "non_target_preserved",
+        "desc": "boolean 非目标图形与关系是否保持不变（需实际对比）"
+      },
+      {
+        "field": "notes",
+        "desc": "string 方法、工具与限制说明"
+      }
+    ],
+    "raw": {
+      "required": [
+        "case_id",
+        "output_image",
+        "language_version",
+        "labels_changed",
+        "label_check",
+        "non_target_preserved",
+        "notes"
+      ],
+      "properties": {
+        "output_image": {
+          "type": "string",
+          "description": "/app/output 下修正后图片的相对路径"
+        },
+        "language_version": {
+          "type": "string",
+          "description": "实际输出的语言版本：zh / en / bilingual"
+        },
+        "labels_changed": {
+          "type": "integer",
+          "description": "实际修改的标签数量"
+        },
+        "label_check": {
+          "type": "string",
+          "description": "标签核对结果文件的相对路径"
+        },
+        "non_target_preserved": {
+          "type": "boolean",
+          "description": "非目标图形与关系是否保持不变（需实际对比）"
+        },
+        "notes": {
+          "type": "string",
+          "description": "方法、工具与限制说明"
+        }
+      }
+    }
+  },
+  "images": [
+    {
+      "path": "原图-模拟.svg",
+      "source": "$.source_image",
+      "exists": true
+    }
+  ],
+  "input_dir": "示例输入",
+  "edits": [
+    {
+      "label_id": "legend-1",
+      "old_text": "Coulomb Efficieny",
+      "new_text": "Coulombic Efficiency",
+      "new_text_key": "new_text",
+      "position": {
+        "description": "右上角图例框内第 1 行文字，右侧色块左边"
+      },
+      "font": {
+        "size": 14,
+        "color": "#2E86C1",
+        "align": "left"
+      },
+      "language_override": "en",
+      "note": "拼写错误；该术语按案例要求保持英文",
+      "source_path": "$.labels[0]"
+    },
+    {
+      "label_id": "legend-2",
+      "old_text": "容量保持率",
+      "new_text": "容量保持率\nCapacity retention",
+      "new_text_key": "new_text",
+      "position": {
+        "description": "右上角图例框内第 2 行文字",
+        "bbox": [
+          470,
+          104,
+          140,
+          40
+        ]
+      },
+      "font": {
+        "size": 12,
+        "color": "#C0392B",
+        "align": "left",
+        "max_lines": 2
+      },
+      "language_override": "bilingual",
+      "note": "改为中英双语，两行，中文在上英文在下",
+      "source_path": "$.labels[1]"
+    },
+    {
+      "label_id": "x-label",
+      "old_text": "循环次数 Cycle numer",
+      "new_text": "循环次数 Cycle number",
+      "new_text_key": "new_text",
+      "position": {
+        "description": "横轴下方居中"
+      },
+      "font": {
+        "size": 14,
+        "color": "#333333",
+        "align": "center"
+      },
+      "language_override": "bilingual",
+      "note": "",
+      "source_path": "$.labels[2]"
+    },
+    {
+      "label_id": "y-label",
+      "old_text": "比容量 (mAh g-1)",
+      "new_text": "比容量 (mAh g⁻¹)",
+      "new_text_key": "new_text",
+      "position": {
+        "description": "纵轴左侧竖排"
+      },
+      "font": {
+        "size": 13,
+        "color": "#333333",
+        "align": "center"
+      },
+      "language_override": "zh",
+      "note": "",
+      "source_path": "$.labels[3]"
+    }
+  ],
+  "task_md_notes": [
+    "# task.md（模拟）",
+    "> 模拟数据：仅用于演示，不是平台正式案例。",
+    "请使用 `/input/case.json` 指定的原图，完成文字修正并输出**中英双语版本**：",
+    "1. 按 `labels` 中给出的正确文字逐字修正 4 处标签（`legend-1` 的英文术语保持英文，不翻译）。",
+    "2. 双语标签按「中文在上、英文在下」两行排版，不得遮挡曲线和图例色块。",
+    "3. 除这 4 处文字外，曲线、坐标轴、刻度、图例框、注释「25 °C, 0.5 C」与其他一切保持原样。",
+    "4. 修正后的图片、标签核对结果与 `result.json` 放到 `/app/output/`。"
+  ],
+  "unresolved": []
+}

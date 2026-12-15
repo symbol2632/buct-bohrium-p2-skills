@@ -1,0 +1,56 @@
+{
+  "schema": "label-check/1",
+  "case_id": "G04R03-mock",
+  "overall": "PASS",
+  "labels": [
+    {
+      "label_id": "legend-1",
+      "expected": "Coulombic Efficiency",
+      "observed": "Coulombic Efficiency",
+      "status": "PASS",
+      "problems": [],
+      "text_match": "exact",
+      "language_ok": true
+    },
+    {
+      "label_id": "legend-2",
+      "expected": "容量保持率\nCapacity retention",
+      "observed": "容量保持率\nCapacity retention",
+      "status": "PASS",
+      "problems": [],
+      "text_match": "exact",
+      "language_ok": true
+    },
+    {
+      "label_id": "x-label",
+      "expected": "循环次数 Cycle number",
+      "observed": "循环次数 Cycle number",
+      "status": "PASS",
+      "problems": [],
+      "text_match": "exact",
+      "language_ok": true
+    },
+    {
+      "label_id": "y-label",
+      "expected": "比容量 (mAh g⁻¹)",
+      "observed": "比容量 (mAh g⁻¹)",
+      "status": "PASS",
+      "problems": [],
+      "text_match": "exact",
+      "language_ok": true
+    }
+  ],
+  "visual_checks": {
+    "canvas_size_same": true,
+    "non_target_text_same": true,
+    "graphics_count_same": true,
+    "colors_same": true,
+    "no_overlap_or_occlusion": true
+  },
+  "visual_checks_missing": [],
+  "summary": {
+    "total": 4,
+    "pass": 4,
+    "fail": 0
+  }
+}

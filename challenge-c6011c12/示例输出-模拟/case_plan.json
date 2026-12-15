@@ -1,0 +1,212 @@
+{
+  "schema": "series-case-plan/1",
+  "case_id": "0103-mock",
+  "case_id_source": "$.case_id",
+  "output_contract": {
+    "source_path": "$.output_contract",
+    "required_fields": [
+      {
+        "field": "case_id",
+        "desc": ""
+      },
+      {
+        "field": "figures",
+        "desc": "array 统一后每张图的相对路径（SVG）与 PNG 预览相对路径"
+      },
+      {
+        "field": "style_config",
+        "desc": "string 可复用的样式配置文件相对路径"
+      },
+      {
+        "field": "asset_mapping",
+        "desc": "string 对象→素材对应关系文件相对路径"
+      },
+      {
+        "field": "check_report",
+        "desc": "string 一致性核对结果文件相对路径"
+      },
+      {
+        "field": "notes",
+        "desc": "string 方法、工具与限制"
+      }
+    ],
+    "raw": {
+      "required": [
+        "case_id",
+        "figures",
+        "style_config",
+        "asset_mapping",
+        "check_report",
+        "notes"
+      ],
+      "properties": {
+        "figures": {
+          "type": "array",
+          "description": "统一后每张图的相对路径（SVG）与 PNG 预览相对路径"
+        },
+        "style_config": {
+          "type": "string",
+          "description": "可复用的样式配置文件相对路径"
+        },
+        "asset_mapping": {
+          "type": "string",
+          "description": "对象→素材对应关系文件相对路径"
+        },
+        "check_report": {
+          "type": "string",
+          "description": "一致性核对结果文件相对路径"
+        },
+        "notes": {
+          "type": "string",
+          "description": "方法、工具与限制"
+        }
+      }
+    }
+  },
+  "figures": [
+    {
+      "figure_id": "fig1",
+      "path": "figures/fig1-合成流程.svg",
+      "path_key": "path",
+      "exists": true,
+      "role": "unify",
+      "role_raw": "unify",
+      "orientation": "left-to-right",
+      "object_counts": {
+        "material": 1,
+        "process": 2
+      },
+      "keep": {
+        "keep": "标题、3 个节点文字、箭头方向、注释"
+      },
+      "source_path": "$.figures[0]",
+      "other": {}
+    },
+    {
+      "figure_id": "fig2",
+      "path": "figures/fig2-表征流程.svg",
+      "path_key": "path",
+      "exists": true,
+      "role": "unify",
+      "role_raw": "unify",
+      "orientation": "left-to-right",
+      "object_counts": {
+        "instrument": 4
+      },
+      "keep": {
+        "keep": "标题、4 个仪器名称与顺序"
+      },
+      "source_path": "$.figures[1]",
+      "other": {}
+    },
+    {
+      "figure_id": "fig3",
+      "path": "figures/fig3-性能对比.svg",
+      "path_key": "path",
+      "exists": true,
+      "role": "unify",
+      "role_raw": "unify",
+      "orientation": "left-to-right",
+      "object_counts": {
+        "metric": 3
+      },
+      "keep": {
+        "keep": "标题、3 个指标名称与数值"
+      },
+      "source_path": "$.figures[2]",
+      "other": {}
+    },
+    {
+      "figure_id": "fig4",
+      "path": "figures/fig4-全电池示意-新增.svg",
+      "path_key": "path",
+      "exists": true,
+      "role": "add",
+      "role_raw": "add",
+      "orientation": "left-to-right",
+      "object_counts": {
+        "electrode": 2,
+        "electrolyte": 1
+      },
+      "keep": {
+        "note": "本次新增：需改为与系列一致的横向布局，节点顺序 正极 → 电解质 → 负极，文字不变"
+      },
+      "source_path": "$.figures[3]",
+      "other": {}
+    }
+  ],
+  "assets": [
+    {
+      "object": "process",
+      "asset": "assets/icon-flask.svg",
+      "usage": "流程节点图标（可选，不得替代节点文字）",
+      "source_path": "$.assets[0]",
+      "raw": {
+        "object": "process",
+        "asset": "assets/icon-flask.svg",
+        "usage": "流程节点图标（可选，不得替代节点文字）"
+      },
+      "asset_exists": true
+    },
+    {
+      "object": "electrode",
+      "asset": "assets/icon-battery.svg",
+      "usage": "电极图标（可选，不得替代节点文字）",
+      "source_path": "$.assets[1]",
+      "raw": {
+        "object": "electrode",
+        "asset": "assets/icon-battery.svg",
+        "usage": "电极图标（可选，不得替代节点文字）"
+      },
+      "asset_exists": true
+    }
+  ],
+  "style_reference": {
+    "palette": {
+      "material": "#C0392B",
+      "process": "#2E86C1",
+      "instrument": "#27AE60",
+      "metric": "#8E44AD",
+      "electrode": "#E67E22",
+      "electrolyte": "#7F8C8D",
+      "background": "#FFFFFF",
+      "text": "#222222"
+    },
+    "font": {
+      "family": "Arial, Microsoft YaHei, sans-serif",
+      "title_px": 18,
+      "label_px": 14,
+      "note_px": 11
+    },
+    "line": {
+      "stroke_px": 2,
+      "color": "#333333",
+      "arrow": true
+    },
+    "canvas": {
+      "width": 600,
+      "height": 220
+    },
+    "layout": {
+      "orientation": "left-to-right",
+      "node_shape": "rounded-rect",
+      "rx": 10
+    }
+  },
+  "style_reference_source": "$.style_reference",
+  "deliverables": [
+    "png",
+    "svg"
+  ],
+  "task_md_notes": [
+    "# task.md（模拟）",
+    "> 模拟数据：仅用于演示，不是平台正式案例。",
+    "请把 `/input/case.json` 列出的 4 张图稿做成风格统一的系列图：",
+    "1. **统一**图 1–3 的配色、字体、线宽与画布；保留每张图的标题、节点数量、节点文字、箭头方向与布局方向（从左到右）。",
+    "2. **新增**图 4（全电池示意）：按系列样式改为横向布局，节点为 正极 → 电解质 → 负极，文字不变。",
+    "3. 对象与素材按 `assets` 对应，图标可选、不得替代节点文字；颜色按 `style_reference.rules.palette`。",
+    "4. 交付：每张图的可编辑 SVG + PNG 预览、可复用的样式配置与素材对应关系、核对结果与 `result.json`，放到 `/app/output/`。"
+  ],
+  "input_dir": "示例输入",
+  "unresolved": []
+}

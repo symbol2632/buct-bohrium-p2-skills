@@ -1,0 +1,43 @@
+{
+  "_comment": "模拟数据：仅用于演示本 Skill 的输入形态与解析流程，不是平台正式案例。字段名参考 brief 描述（图稿列表、对象说明、可用素材、参考样式、输出契约），正式案例以 /input/case.json 实际内容为准。",
+  "case_id": "0103-mock",
+  "series_title": "钠离子电池层状氧化物研究图集（模拟）",
+  "figures": [
+    {"figure_id": "fig1", "path": "figures/fig1-合成流程.svg", "role": "unify", "orientation": "left-to-right",
+     "objects": {"material": 1, "process": 2}, "keep": "标题、3 个节点文字、箭头方向、注释"},
+    {"figure_id": "fig2", "path": "figures/fig2-表征流程.svg", "role": "unify", "orientation": "left-to-right",
+     "objects": {"instrument": 4}, "keep": "标题、4 个仪器名称与顺序"},
+    {"figure_id": "fig3", "path": "figures/fig3-性能对比.svg", "role": "unify", "orientation": "left-to-right",
+     "objects": {"metric": 3}, "keep": "标题、3 个指标名称与数值"},
+    {"figure_id": "fig4", "path": "figures/fig4-全电池示意-新增.svg", "role": "add", "orientation": "left-to-right",
+     "objects": {"electrode": 2, "electrolyte": 1},
+     "note": "本次新增：需改为与系列一致的横向布局，节点顺序 正极 → 电解质 → 负极，文字不变"}
+  ],
+  "assets": [
+    {"object": "process", "asset": "assets/icon-flask.svg", "usage": "流程节点图标（可选，不得替代节点文字）"},
+    {"object": "electrode", "asset": "assets/icon-battery.svg", "usage": "电极图标（可选，不得替代节点文字）"}
+  ],
+  "style_reference": {
+    "reference_figure": "figures/fig2-表征流程.svg",
+    "rules": {
+      "palette": {"material": "#C0392B", "process": "#2E86C1", "instrument": "#27AE60", "metric": "#8E44AD",
+                  "electrode": "#E67E22", "electrolyte": "#7F8C8D", "background": "#FFFFFF", "text": "#222222"},
+      "font": {"family": "Arial, Microsoft YaHei, sans-serif", "title_px": 18, "label_px": 14, "note_px": 11},
+      "line": {"stroke_px": 2, "color": "#333333", "arrow": true},
+      "canvas": {"width": 600, "height": 220},
+      "layout": {"orientation": "left-to-right", "node_shape": "rounded-rect", "rx": 10}
+    },
+    "note": "字体与线宽参考图2；仪器对象应用绿色；画布统一为 600×220；节点文字保持可读（深色节点上用白字）"
+  },
+  "output_contract": {
+    "required": ["case_id", "figures", "style_config", "asset_mapping", "check_report", "notes"],
+    "properties": {
+      "figures": {"type": "array", "description": "统一后每张图的相对路径（SVG）与 PNG 预览相对路径"},
+      "style_config": {"type": "string", "description": "可复用的样式配置文件相对路径"},
+      "asset_mapping": {"type": "string", "description": "对象→素材对应关系文件相对路径"},
+      "check_report": {"type": "string", "description": "一致性核对结果文件相对路径"},
+      "notes": {"type": "string", "description": "方法、工具与限制"}
+    }
+  },
+  "deliverables": {"formats": ["svg", "png"]}
+}

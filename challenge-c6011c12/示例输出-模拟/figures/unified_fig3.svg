@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220" viewBox="0 0 600 220" font-family="Arial, Microsoft YaHei, sans-serif">
+  <rect width="600" height="220" fill="#FFFFFF" />
+  <text class="title" x="20" y="34" font-size="18" fill="#222222" font-family="Arial">图3 电化学性能对比</text>
+  <g data-object="metric">
+    <rect x="30" y="80" width="170" height="90" rx="10" fill="#8E44AD" stroke="#333333" stroke-width="2" />
+    <text class="label" x="115" y="118" font-size="14" text-anchor="middle" fill="#FFFFFF" font-family="Arial">比容量</text>
+    <text class="note" x="115" y="145" font-size="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial">150 mAh g⁻¹</text>
+  </g>
+  <g data-object="metric">
+    <rect x="215" y="80" width="170" height="90" rx="10" fill="#8E44AD" stroke="#333333" stroke-width="2" />
+    <text class="label" x="300" y="118" font-size="14" text-anchor="middle" fill="#FFFFFF" font-family="Arial">循环保持率</text>
+    <text class="note" x="300" y="145" font-size="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial">92%</text>
+  </g>
+  <g data-object="metric">
+    <rect x="400" y="80" width="170" height="90" rx="10" fill="#8E44AD" stroke="#333333" stroke-width="2" />
+    <text class="label" x="485" y="118" font-size="14" text-anchor="middle" fill="#FFFFFF" font-family="Arial">倍率性能</text>
+    <text class="note" x="485" y="145" font-size="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial">5C</text>
+  </g>
+  <text class="note" x="30" y="200" font-size="11" fill="#666666" font-family="Arial">模拟数据，仅用于演示</text>
+</svg>

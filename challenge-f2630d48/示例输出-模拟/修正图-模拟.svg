@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 模拟原图：锂离子电池循环性能示意图（含 4 处待修正文字）。仅用于演示，非真实数据。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420" font-family="Arial, Microsoft YaHei, sans-serif">
+  <rect x="0" y="0" width="640" height="420" fill="#FFFFFF"/>
+  <text id="title" class="title" x="320" y="32" font-size="18" text-anchor="middle" fill="#222222">锂离子电池循环性能</text>
+  <!-- 坐标轴 -->
+  <line x1="80" y1="350" x2="600" y2="350" stroke="#333333" stroke-width="1.5"/>
+  <line x1="80" y1="70" x2="80" y2="350" stroke="#333333" stroke-width="1.5"/>
+  <g class="ticks" font-size="10" fill="#555555">
+    <line x1="80" y1="350" x2="80" y2="355" stroke="#333333"/><text x="80" y="368" text-anchor="middle">0</text>
+    <line x1="210" y1="350" x2="210" y2="355" stroke="#333333"/><text x="210" y="368" text-anchor="middle">200</text>
+    <line x1="340" y1="350" x2="340" y2="355" stroke="#333333"/><text x="340" y="368" text-anchor="middle">400</text>
+    <line x1="470" y1="350" x2="470" y2="355" stroke="#333333"/><text x="470" y="368" text-anchor="middle">600</text>
+    <line x1="600" y1="350" x2="600" y2="355" stroke="#333333"/><text x="600" y="368" text-anchor="middle">800</text>
+    <line x1="75" y1="350" x2="80" y2="350" stroke="#333333"/><text x="70" y="354" text-anchor="end">0</text>
+    <line x1="75" y1="210" x2="80" y2="210" stroke="#333333"/><text x="70" y="214" text-anchor="end">50</text>
+    <line x1="75" y1="70" x2="80" y2="70" stroke="#333333"/><text x="70" y="74" text-anchor="end">100</text>
+  </g>
+  <!-- 曲线（模拟） -->
+  <polyline fill="none" stroke="#C0392B" stroke-width="2" points="80,90 145,96 210,110 275,128 340,150 405,178 470,205 535,232 600,250"/>
+  <polyline fill="none" stroke="#2E86C1" stroke-width="2" points="80,96 145,94 210,95 275,93 340,96 405,95 470,94 535,96 600,95"/>
+  <!-- 轴标签 -->
+  <text id="x-label" class="label" x="340" y="395" font-size="14" text-anchor="middle" fill="#333333">循环次数 Cycle number</text>
+  <text id="y-label" class="label" x="26" y="210" font-size="13" text-anchor="middle" fill="#333333" transform="rotate(-90 26 210)">比容量 (mAh g⁻¹)</text>
+  <!-- 图例 -->
+  <rect x="440" y="70" width="185" height="86" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+  <line x1="452" y1="90" x2="464" y2="90" stroke="#2E86C1" stroke-width="2"/>
+  <text id="legend-1" class="legend" x="470" y="94" font-size="14" fill="#2E86C1">Coulombic Efficiency</text>
+  <line x1="452" y1="120" x2="464" y2="120" stroke="#C0392B" stroke-width="2"/>
+  <text id="legend-2" class="legend" x="470" y="124" font-size="12" fill="#C0392B"><tspan x="470" y="124">容量保持率</tspan><tspan x="470" y="139">Capacity retention</tspan></text>
+  <!-- 注释 -->
+  <text id="note" class="note" x="100" y="100" font-size="11" fill="#666666">25 °C, 0.5 C</text>
+</svg>

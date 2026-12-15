@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220" viewBox="0 0 640 240" font-family="Arial, Microsoft YaHei, sans-serif" preserveAspectRatio="xMidYMid meet">
+  <rect width="640" height="240" fill="#FFFFFF" />
+  <text class="title" x="20" y="34" font-size="18" fill="#222222" font-family="Arial">图2 表征流程</text>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333333" />
+    </marker>
+  </defs>
+  <g data-object="instrument">
+    <circle cx="80" cy="130" r="45" fill="#27AE60" stroke="#333333" stroke-width="2" />
+    <text class="label" x="80" y="136" font-size="14" text-anchor="middle" fill="#FFFFFF" font-family="Arial">XRD</text>
+  </g>
+  <line x1="128" y1="130" x2="168" y2="130" stroke="#333333" stroke-width="2" marker-end="url(#arrow)" />
+  <g data-object="instrument">
+    <circle cx="220" cy="130" r="45" fill="#27AE60" stroke="#333333" stroke-width="2" />
+    <text class="label" x="220" y="136" font-size="14" text-anchor="middle" fill="#FFFFFF" font-family="Arial">SEM</text>
+  </g>
+  <line x1="268" y1="130" x2="308" y2="130" stroke="#333333" stroke-width="2" marker-end="url(#arrow)" />
+  <g data-object="instrument">
+    <circle cx="360" cy="130" r="45" fill="#27AE60" stroke="#333333" stroke-width="2" />
+    <text class="label" x="360" y="136" font-size="14" text-anchor="middle" fill="#FFFFFF" font-family="Arial">XPS</text>
+  </g>
+  <line x1="408" y1="130" x2="448" y2="130" stroke="#333333" stroke-width="2" marker-end="url(#arrow)" />
+  <g data-object="instrument">
+    <circle cx="500" cy="130" r="45" fill="#27AE60" stroke="#333333" stroke-width="2" />
+    <text class="label" x="500" y="136" font-size="14" text-anchor="middle" fill="#FFFFFF" font-family="Arial">Raman</text>
+  </g>
+  <text class="note" x="20" y="215" font-size="11" fill="#666666" font-family="Arial">依次进行（模拟）</text>
+</svg>

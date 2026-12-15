@@ -1,41 +1,145 @@
 ---
-name: style-token-guard
-description: 科研系列图风格统一工具：把期刊/学位论文的绘图规范做成"设计令牌"JSON（配色、线宽、字号、DPI、画布尺寸），一键校验一批图的绘图 spec 是否符合令牌（违规给修复建议），并从令牌生成可直接粘贴的 matplotlib rcParams 代码，让同一个课题组的图长得一模一样。
+name: series-figure-style-unifier
+description: 科研系列图素材与风格统一执行流程。读取 /input/case.json 与 task.md，把图稿列表、对象→素材对应、对象数量、布局方向和参考样式整理成可执行的 style_config.json，逐图调用生图模型（或对 SVG 确定性套用）统一配色、字体、线宽、画布与对象画法，新增/替换图沿用同一配置，再用脚本核对对象数量、颜色、字体、布局方向和原有文字，产出统一后的系列图（SVG + PNG 预览）、素材对应关系、样式配置、核对报告与 result.json。不创造科学内容。触发词：系列图统一、风格统一、配色统一、图标/素材复用、新增图保持一致、多图画风统一。
 ---
 
-# SKILL：风格令牌卡（科研绘图 · 系列图风格统一版）
+# 科研系列图素材与风格统一 · 执行流程
 
+本 Skill 指导 AI **实际生成**统一后的系列图稿，并交付：① 每张图的图稿（案例要求时为可编辑 SVG + PNG 预览）、② 可复用的素材对应关系与样式配置、③ 核对报告、④ `result.json`。全程分 7 步，每步有输入、输出和脚本。
 
+## 0. 硬规则（任何步骤不得违反）
 
-## 触发场景
-- 论文 6 张图出自不同人之手，坐标轴字号、配色、线宽各不相同；
-- 组里定了配色规范（如主色红/辅色蓝/灰），但总有人随手用 matplotlib 默认色。
+1. **内容不变**：每张图的标题、节点/对象数量与顺序、节点文字、箭头方向、注释必须与原图（或案例说明）一致；不创造科学内容，不改写、翻译或删除文字。
+2. **对象与素材用对**：案例指定的对象、数量、素材对应关系必须逐项落实；图标只是辅助，不得替代节点文字；不使用案例未提供的素材。
+3. **规则唯一来源是 style_config.json**：配色、字体、线宽、画布、布局方向、对象画法全部从案例的参考样式抽取并固化到配置；所有图（含新增/替换图）只按这份配置生成与核对，色板外颜色一律视为违规。
+4. **布局方向与节点数保持**：统一风格不改布局方向、不增减节点；新增/替换图按案例指定的方向与节点数绘制。
+5. **如实报告**：核对未通过的图、未能生成的 PNG 预览、无法确定的样式项，在核对报告与 result.json 中如实写明。
 
-## 输入格式
-- `style-tokens.json`：设计令牌（palette 色板 / line 线宽 / fonts 字号阶 / canvas 尺寸与 DPI / marker）；
-- 待检图的 spec JSON 若干：每张图的 colors、linewidth、dpi、font sizes、figsize。
+运行约定：输入 `/input/case.json`、`/input/task.md`（及同目录图稿、素材）；工作目录 `/app/work`；结果目录 `/app/output`；本 Skill 脚本在 `/skills/weekly-skill/scripts/` 下，命令按此完整路径运行；参考预算 64 次模型请求 / 900 秒，每张图最多重试 2 次。
 
-## 工作流步骤
-1. `check` 模式：逐图校验 5 类令牌合规性——颜色必须出自色板、线宽/字号必须命中令牌阶、DPI 与画布尺寸必须匹配；每条违规给"改成什么"的修复建议。
-2. `emit` 模式：从令牌生成 matplotlib rcParams 代码文本（不产图片，符合"只收文本"约束），绘图脚本开头粘贴即可全局生效。
+## 1. 读案例 → `/app/work/case_plan.json`
 
-## 输出格式
-- stdout：逐图 PASS/FAIL + 违规明细（期望值 vs 实际值）+ 修复建议 + 汇总（x/y 通过）；emit 模式输出 rcParams 代码块。
+**输入**：case.json、task.md、图稿与素材文件。
+**动作**：
+1. `python /skills/weekly-skill/scripts/case_parser.py /input/case.json --task-md /input/task.md --input-dir /input --out /app/work/case_plan.json`
+   脚本按常见键名找出：case_id、输出契约字段、图稿列表（路径 / 角色 keep·unify·add·replace / 对象数量 / 布局方向 / 需保留内容）、素材对应、参考样式、交付格式；每项记录来源路径。
+2. 逐条处理 `unresolved`（待确认）：阅读原文与原图，补齐角色、对象数量（从原图数出来）、布局方向、参考样式；原文没有的标「待确认」，不要猜。
+3. 打开每张原图看一遍：确认对象类型、数量、文字；参考图（案例指定或默认第一张合规图）用来确认字体、线宽、配色。
 
-## 边界与失败处理
-- 令牌 JSON 缺关键字段（palette/dpi）：报错并指出缺什么；
-- spec 引用了令牌里不存在的字号阶：按"最接近的合法值"给建议；
-- 颜色支持 hex 与常见颜色名，未知颜色一律判违规。
+**输出**：case_plan.json（`figures[]`、`assets[]`、`style_reference`、`deliverables`）。
 
-## 平台运行时约定（Harbor）
+## 2. 固化样式配置 → `/app/output/style_config.json` + `/app/output/asset_mapping.json`
 
-- 正式测试时先读平台给定的输入（如 `/input/case.json` 与 `task.md`，以案例实际文件为准），不要假设输入内容；实际文件是事实依据，不依据标签补造数据。
-- 工作文件放 `/app/work`，最终结果与可编辑产物放 `/app/output`，并按案例 output_contract 写 `result.json`（含 case_id 与全部必需字段）。
-- 示例输入/输出为自备模拟样例，仅说明用法，不是正式案例答案；正式案例必须实际运行本 Skill 的脚本/流程生成结果。
-- 结果中如实标注来源、不确定性与限制；部分完成也要交付并说明缺口，不编造分数或数据。
+**输入**：case_plan.json。**动作**：
+1. `python /skills/weekly-skill/scripts/series_style.py init /app/work/case_plan.json --out /app/output/style_config.json`
+   生成配置骨架：`canvas`（画布与背景）、`palette`（对象→颜色）、`font`（字体族、标题/节点/注释字号）、`line`（线宽、颜色、箭头）、`layout`（方向、节点形状、圆角）、`objects`（每类对象的颜色、文字颜色、素材、用法）、`figures`（每张图的角色、对象数量、方向、需保留文字）；同时写出 asset_mapping.json。脚本会自动读取每张原图的文字写进 `figures[i].labels`。
+2. 填写终端列出的「待确认」项（看参考图确定字体族、字号、线宽、画布、方向；看原图数出对象数量）。填完后删除 `_todo` 字段。
+3. 自检配置：每个案例里出现的对象都要在 `objects` 中有颜色；`font.family` 必须是具体字体族（不能只写字号）；`layout.orientation` 必须与案例一致。
 
-## 正式测试流程（生图模型）
+**输出**：style_config.json、asset_mapping.json —— 这就是「可继续复用的素材对应关系和样式配置」。
 
-1. 先读案例素材、参考样式与交付要求，把配色/线宽/字号/字体/图标画法抽成 style-tokens 配置，用 `style_token_guard.py` 校验每张图的 spec 与令牌一致。
-2. 调用平台生图模型逐图生成/改图：提示中逐项写死令牌值与素材对应关系，明确保持原有科学内容、布局方向与节点数不变。
-3. 生成后逐图核对风格一致性与科学内容完整性，不合格只重生该图；交付实际图稿文件（按案例要求，如可编辑 SVG + PNG 预览）与可复用的素材对应关系/样式配置，并按 output_contract 写 result.json。
+## 3. 逐图生成统一图稿 → `/app/output/figures/unified_<figure_id>.svg`（+ PNG 预览）
+
+按每张图的角色选择路径，**所有路径都以 style_config.json 为唯一依据**：
+
+| 角色 | 做法 |
+|---|---|
+| keep | 不改内容；跑 check 确认已符合配置，不符合也只统一样式（同 unify） |
+| unify（原图是 SVG） | **优先** `python /skills/weekly-skill/scripts/series_style.py apply /app/output/style_config.json /input/<原图>.svg /app/output/figures/unified_<id>.svg`：确定性上色、统一字体字号线宽画布，内容原样保留 |
+| unify（原图是位图） | 用下方模板 A 调用生图模型（原图作参考），输出保存到 `/app/output/figures/unified_<id>.png`，案例要 SVG 时再让模型按同一提示词输出 SVG 版本并 apply |
+| add / replace | 按模板 B 生成：优先让模型输出 SVG（节点用 `<g data-object="对象名">` 包裹），或直接按配置手写 SVG；再用 `apply` 套用样式，保证与系列完全一致 |
+
+### 3.1 提示词模板 A —— 统一已有图（图生图 / 局部编辑）
+
+```
+【任务】把所附图稿改成与参考系列一致的版本；保留全部科学内容与布局，只统一视觉样式。
+【画布】宽 {W} × 高 {H} px，背景 {background}，布局方向：{从左到右 / 从上到下}。
+【对象与画法】（从 style_config.objects 逐项复制）
+- 「{对象}」：{圆角矩形/圆形/…，圆角 {rx}}，填充 {color}，描边 {line.color} {stroke_px}px，{label_color} 节点文字 {label_px}px{；可选素材 {asset}（置于节点左上角，不替代文字）}
+【字体】{family}；标题 {title_px}px（{text_color}），节点文字 {label_px}px，注释 {note_px}px。
+【线条】{line.color}，{stroke_px}px，箭头为实心三角。
+【必须保留】标题、节点数量与顺序、每个节点的文字（逐字）、箭头方向、注释文字；不新增、不删除、不改任何文字。
+【输出】与原图同构图的一张图片。
+```
+
+### 3.2 提示词模板 B —— 新增 / 替换图（按系列样式新画）
+
+```
+【任务】按下面的系列样式绘制一张新的科研示意图，输出可编辑 SVG，并给出 PNG 预览。
+【画布】宽 {W} × 高 {H} px，背景 {background}，布局方向：{orientation}。
+【字体】{family}；标题 {title_px}px（{text_color}），节点文字 {label_px}px（{label_color}），注释 {note_px}px。
+【线条】{line.color}，{stroke_px}px，箭头为实心三角。
+【对象与画法】（同模板 A）
+【内容】标题「{标题}」；{n} 个节点按方向排列、箭头连接，依次为「{节点1}」→「{节点2}」→ …；注释「{注释}」。
+【要求】只用上表中的对象与颜色，不得出现色板外的颜色；不要添加案例没有的节点或文字；文字逐字照抄；SVG 中每个节点用 <g data-object="对象名"> 包裹，便于脚本核对。
+```
+
+### 3.3 生成后立即做的事
+1. 保存本轮提示词到 `/app/work/prompts/<figure_id>-round-{k}.md`；
+2. 看输出图：画布、方向、节点数是否对；明显跑偏 → 回到第 5 节重试，不做细节核对；
+3. 输出文件按 `/app/output/figures/unified_<figure_id>.svg`（或 .png）命名，案例另有要求时以案例为准。
+
+## 4. 核对 → `/app/output/style_check.json` + `.md`
+
+**动作**：
+1. `python /skills/weekly-skill/scripts/series_style.py check /app/output/style_config.json /app/output/figures/unified_*.svg --out /app/output/style_check.json --md /app/output/style_check.md`
+   脚本逐图核对：画布尺寸、对象填充色是否等于配置、线宽、对象数量是否等于案例、布局方向、字体族与字号、原图文字是否全部保留、是否出现色板外颜色。**exit 0 才算通过**。
+2. 位图输出无法被脚本解析时，逐项目视核对并把结果写进 `style_check.md`（每项写 ✓ / ✗ / 看不清）：
+   - [ ] 对象类型与数量 = 案例（逐个数）
+   - [ ] 每个节点文字与原图逐字一致，没有多出或缺失的文字
+   - [ ] 布局方向与系列一致
+   - [ ] 颜色只出自色板，同类对象颜色相同
+   - [ ] 字体族、字号与参考图一致
+   - [ ] 线宽、箭头样式一致
+   - [ ] 素材用对（案例指定了素材时，图标出现在指定对象上且不遮字）
+   - [ ] 画布尺寸一致
+
+## 5. 不通过时的处理（按顺序）
+
+1. SVG 图：直接重新 `apply`（样式问题都能被确定性修正）；对象数量 / 文字 / 方向错误 → 修内容后重新 apply；
+2. 位图图或新增图：用同一提示词重试，最多 2 次，每轮重新 check；
+3. 仍不通过：保留最接近配置的一轮，在 style_check.md 与 result.json 中如实列出未通过项。
+
+## 6. PNG 预览与 result.json
+
+1. PNG 预览（案例要求时）：`python /skills/weekly-skill/scripts/series_style.py png /app/output/figures/unified_<id>.svg /app/output/figures/unified_<id>.png`，脚本依次尝试 cairosvg / rsvg-convert / inkscape / magick；都不可用时用生图模型「按 SVG 原样渲染」或在 result.json 中说明未生成；
+2. `python /skills/weekly-skill/scripts/write_result.py init /app/work/case_plan.json --out /app/work/result_values.json`，按输出契约填写（常见字段：每张图的 SVG / PNG 相对路径、样式配置文件、素材对应关系文件、核对报告、方法与限制）；
+3. `python /skills/weekly-skill/scripts/write_result.py write /app/work/case_plan.json /app/work/result_values.json --output-dir /app/output --out /app/output/result.json`，必填字段齐全才通过。
+
+## 7. 交付前核对清单（全部满足才结束）
+
+- [ ] 每张图都有统一后的图稿文件（SVG + PNG 预览，按案例要求），画布一致
+- [ ] 对象类型、数量、文字与案例一致（style_check 中数量与文字项全部通过）
+- [ ] 颜色只出自色板；字体族 / 字号 / 线宽与配置一致；布局方向一致
+- [ ] 新增 / 替换图按同一配置生成并通过 check
+- [ ] style_config.json、asset_mapping.json、style_check.json/.md 已输出；result.json 含 case_id 与契约全部字段
+- [ ] notes 写明使用的工具、重试次数、未完成项（如未生成的 PNG）
+
+## 附 A：产出文件清单
+
+| 文件 | 位置 | 说明 |
+|---|---|---|
+| unified_<figure_id>.svg / .png | /app/output/figures/ | 统一后的系列图（可编辑 SVG + PNG 预览） |
+| style_config.json | /app/output/ | 可复用的样式配置（画布、色板、字体、线宽、布局、对象画法） |
+| asset_mapping.json | /app/output/ | 对象 → 素材对应关系 |
+| style_check.json / .md | /app/output/ | 一致性核对报告 |
+| result.json | /app/output/ | case_id + output_contract 全部字段 |
+| case_plan.json、prompts/ | /app/work/ | 过程文件 |
+
+## 附 B：脚本一览（纯标准库；png 子命令依赖外部转换器）
+
+| 脚本 | 作用 |
+|---|---|
+| `scripts/case_parser.py` | 解析 case.json / task.md → case_plan.json，列出待确认项 |
+| `scripts/series_style.py init` | 生成 style_config.json 与 asset_mapping.json 骨架，自动读入原图文字 |
+| `scripts/series_style.py apply` | 把样式配置确定性套用到一张 SVG |
+| `scripts/series_style.py check` | 逐图核对画布 / 颜色 / 字体 / 线宽 / 对象数量 / 方向 / 原有文字 |
+| `scripts/series_style.py png` | SVG → PNG 预览（多转换器尝试） |
+| `scripts/write_result.py` | 按 output_contract 生成并校验 result.json |
+
+## 附 C：限制
+
+- 脚本核对针对 SVG；位图输出需要目视核对并如实记录；
+- `apply` 只统一样式，不改变布局与内容；需要改布局的新增 / 替换图由执行者按模板 B 生成后再 apply；
+- 对象识别依赖 `data-object` 属性；案例原图没有该属性时，执行者需先给对象组补上（或在 check 时按颜色 / 文字人工核对）；
+- 颜色允许 40（RGB 距离）的容差，以容纳导出时的色值偏差。

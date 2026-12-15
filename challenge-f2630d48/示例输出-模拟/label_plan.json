@@ -1,0 +1,175 @@
+{
+  "schema": "label-plan/1",
+  "case_id": "G04R03-mock",
+  "language": {
+    "value": "bilingual",
+    "raw_value": "bilingual",
+    "candidates": [
+      {
+        "value": "bilingual",
+        "source": "$.target_language",
+        "norm": "bilingual"
+      },
+      {
+        "value": "请使用 `/input/case.json` 指定的原图，完成文字修正并输出**中英双语版本**：",
+        "source": "task.md",
+        "norm": "bilingual"
+      },
+      {
+        "value": "1. 按 `labels` 中给出的正确文字逐字修正 4 处标签（`legend-1` 的英文术语保持英文，不翻译）。",
+        "source": "task.md",
+        "norm": "en"
+      },
+      {
+        "value": "2. 双语标签按「中文在上、英文在下」两行排版，不得遮挡曲线和图例色块。",
+        "source": "task.md",
+        "norm": "bilingual"
+      }
+    ],
+    "status": "confirmed",
+    "note": "注意：task.md 中另出现「en」表述，可能是对个别标签的要求（如英文术语保持英文），请按标签的 language 字段执行"
+  },
+  "defaults": {
+    "font": 14.0,
+    "min_font": 10.0,
+    "max_lines": 2,
+    "box": 200.0
+  },
+  "labels": [
+    {
+      "label_id": "legend-1",
+      "old_text": "Coulomb Efficieny",
+      "new_text": "Coulombic Efficiency",
+      "position": {
+        "description": "右上角图例框内第 1 行文字，右侧色块左边"
+      },
+      "language_override": "en",
+      "source_path": "$.labels[0]",
+      "language": "en",
+      "language_note": "要求英文版本，图上不得出现中文",
+      "render": {
+        "lines": [
+          "Coulombic Efficiency"
+        ],
+        "font_px": 14.0,
+        "original_font_px": 14.0,
+        "box_width": 200.0,
+        "line_height": 17.5,
+        "block_height": 17.5,
+        "align": "left",
+        "color": "#2E86C1",
+        "forced_break": false,
+        "status": "OK",
+        "warnings": [
+          "案例未给文本框宽度，按默认宽度估算；实际以原图同层标签宽度为准"
+        ]
+      },
+      "status": "OK",
+      "warnings": [
+        "案例未给文本框宽度，按默认宽度估算；实际以原图同层标签宽度为准"
+      ]
+    },
+    {
+      "label_id": "legend-2",
+      "old_text": "容量保持率",
+      "new_text": "容量保持率\nCapacity retention",
+      "position": {
+        "description": "右上角图例框内第 2 行文字",
+        "bbox": [
+          470,
+          104,
+          140,
+          40
+        ]
+      },
+      "language_override": "bilingual",
+      "source_path": "$.labels[1]",
+      "language": "bilingual",
+      "language_note": "中英双语版本：以每个标签给定的文字为准，不额外增删语言",
+      "render": {
+        "lines": [
+          "容量保持率",
+          "Capacity retention"
+        ],
+        "font_px": 12.0,
+        "original_font_px": 12.0,
+        "box_width": 140.0,
+        "line_height": 15.0,
+        "block_height": 30.0,
+        "align": "left",
+        "color": "#C0392B",
+        "forced_break": true,
+        "status": "OK",
+        "warnings": []
+      },
+      "status": "OK",
+      "warnings": []
+    },
+    {
+      "label_id": "x-label",
+      "old_text": "循环次数 Cycle numer",
+      "new_text": "循环次数 Cycle number",
+      "position": {
+        "description": "横轴下方居中"
+      },
+      "language_override": "bilingual",
+      "source_path": "$.labels[2]",
+      "language": "bilingual",
+      "language_note": "中英双语版本：以每个标签给定的文字为准，不额外增删语言",
+      "render": {
+        "lines": [
+          "循环次数 Cycle number"
+        ],
+        "font_px": 14.0,
+        "original_font_px": 14.0,
+        "box_width": 200.0,
+        "line_height": 17.5,
+        "block_height": 17.5,
+        "align": "center",
+        "color": "#333333",
+        "forced_break": false,
+        "status": "OK",
+        "warnings": [
+          "案例未给文本框宽度，按默认宽度估算；实际以原图同层标签宽度为准"
+        ]
+      },
+      "status": "OK",
+      "warnings": [
+        "案例未给文本框宽度，按默认宽度估算；实际以原图同层标签宽度为准"
+      ]
+    },
+    {
+      "label_id": "y-label",
+      "old_text": "比容量 (mAh g-1)",
+      "new_text": "比容量 (mAh g⁻¹)",
+      "position": {
+        "description": "纵轴左侧竖排"
+      },
+      "language_override": "zh",
+      "source_path": "$.labels[3]",
+      "language": "zh",
+      "language_note": "要求中文版本",
+      "render": {
+        "lines": [
+          "比容量 (mAh g⁻¹)"
+        ],
+        "font_px": 13.0,
+        "original_font_px": 13.0,
+        "box_width": 200.0,
+        "line_height": 16.2,
+        "block_height": 16.2,
+        "align": "center",
+        "color": "#333333",
+        "forced_break": false,
+        "status": "OK",
+        "warnings": [
+          "案例未给文本框宽度，按默认宽度估算；实际以原图同层标签宽度为准"
+        ]
+      },
+      "status": "OK",
+      "warnings": [
+        "案例未给文本框宽度，按默认宽度估算；实际以原图同层标签宽度为准"
+      ]
+    }
+  ]
+}

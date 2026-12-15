@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 模拟：新增图 fig4 按 style_config 的布局方向（从左到右）、画布 600×220、节点数 3 重新排版后的中间稿；
+     颜色/字体/线宽由 series_style.py apply 套用。模拟数据，非真实研究。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220" viewBox="0 0 600 220">
+  <rect width="600" height="220" fill="#FFFFFF"/>
+  <text class="title" x="20" y="34" font-size="18" fill="#222222">图4 全电池示意</text>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333333"/>
+    </marker>
+  </defs>
+  <g data-object="electrode">
+    <rect x="30" y="90" width="150" height="70" rx="10" fill="#DDDDDD" stroke="#333333" stroke-width="1"/>
+    <text class="label" x="105" y="131" font-size="14" text-anchor="middle" fill="#000000">正极</text>
+  </g>
+  <line x1="180" y1="125" x2="220" y2="125" stroke="#333333" stroke-width="1" marker-end="url(#arrow)"/>
+  <g data-object="electrolyte">
+    <rect x="225" y="90" width="150" height="70" rx="10" fill="#DDDDDD" stroke="#333333" stroke-width="1"/>
+    <text class="label" x="300" y="131" font-size="14" text-anchor="middle" fill="#000000">电解质</text>
+  </g>
+  <line x1="375" y1="125" x2="415" y2="125" stroke="#333333" stroke-width="1" marker-end="url(#arrow)"/>
+  <g data-object="electrode">
+    <rect x="420" y="90" width="150" height="70" rx="10" fill="#DDDDDD" stroke="#333333" stroke-width="1"/>
+    <text class="label" x="495" y="131" font-size="14" text-anchor="middle" fill="#000000">负极</text>
+  </g>
+  <text class="note" x="30" y="200" font-size="11" fill="#666666">示意，非按比例</text>
+</svg>

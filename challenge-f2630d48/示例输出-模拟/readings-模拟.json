@@ -1,0 +1,28 @@
+{
+  "labels": [
+    {
+      "label_id": "legend-1",
+      "observed_text": "Coulombic Efficiency"
+    },
+    {
+      "label_id": "legend-2",
+      "observed_text": "容量保持率\nCapacity retention"
+    },
+    {
+      "label_id": "x-label",
+      "observed_text": "循环次数 Cycle number"
+    },
+    {
+      "label_id": "y-label",
+      "observed_text": "比容量 (mAh g⁻¹)"
+    }
+  ],
+  "visual_checks": {
+    "canvas_size_same": true,
+    "non_target_text_same": true,
+    "graphics_count_same": true,
+    "colors_same": true,
+    "no_overlap_or_occlusion": true,
+    "_note": "模拟案例：由 Compare-Object 对比原/新 SVG，只有 4 个目标 <text> 行变化，其余行逐字一致；真实位图需目视对比后填写"
+  }
+}

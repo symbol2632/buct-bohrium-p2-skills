@@ -1,0 +1,85 @@
+{
+  "schema": "series-style-check/1",
+  "case_id": "0103-mock",
+  "figures": [
+    {
+      "figure": "示例输出-模拟\\figures\\unified_fig1.svg",
+      "figure_id": "fig1",
+      "status": "PASS",
+      "object_counts": {
+        "material": 1,
+        "process": 2
+      },
+      "orientation": "left-to-right",
+      "texts": [
+        "图1 层状氧化物合成流程",
+        "前驱体",
+        "煅烧",
+        "研磨",
+        "900 °C, 10 h（模拟条件）"
+      ],
+      "issues": []
+    },
+    {
+      "figure": "示例输出-模拟\\figures\\unified_fig2.svg",
+      "figure_id": "fig2",
+      "status": "PASS",
+      "object_counts": {
+        "instrument": 4
+      },
+      "orientation": "left-to-right",
+      "texts": [
+        "图2 表征流程",
+        "XRD",
+        "SEM",
+        "XPS",
+        "Raman",
+        "依次进行（模拟）"
+      ],
+      "issues": []
+    },
+    {
+      "figure": "示例输出-模拟\\figures\\unified_fig3.svg",
+      "figure_id": "fig3",
+      "status": "PASS",
+      "object_counts": {
+        "metric": 3
+      },
+      "orientation": "left-to-right",
+      "texts": [
+        "图3 电化学性能对比",
+        "比容量",
+        "150 mAh g⁻¹",
+        "循环保持率",
+        "92%",
+        "倍率性能",
+        "5C",
+        "模拟数据，仅用于演示"
+      ],
+      "issues": []
+    },
+    {
+      "figure": "示例输出-模拟\\figures\\unified_fig4.svg",
+      "figure_id": "fig4",
+      "status": "PASS",
+      "object_counts": {
+        "electrode": 2,
+        "electrolyte": 1
+      },
+      "orientation": "left-to-right",
+      "texts": [
+        "图4 全电池示意",
+        "正极",
+        "电解质",
+        "负极",
+        "示意，非按比例"
+      ],
+      "issues": []
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "pass": 4,
+    "fail": 0
+  }
+}

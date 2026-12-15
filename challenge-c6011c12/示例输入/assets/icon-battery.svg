@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 模拟素材：电池图标（电极），描边色由样式配置的 electrode 颜色决定。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="6" y="14" width="32" height="20" rx="3"/>
+  <path d="M38 20h4v8h-4M12 20l-4 4 4 4M22 20l4 4-4 4"/>
+</svg>

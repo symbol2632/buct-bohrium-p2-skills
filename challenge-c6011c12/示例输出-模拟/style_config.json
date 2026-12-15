@@ -1,0 +1,174 @@
+{
+  "schema": "series-style/1",
+  "case_id": "0103-mock",
+  "source": {
+    "palette": "$.style_reference",
+    "font": "$.style_reference",
+    "line": "$.style_reference",
+    "canvas": "$.style_reference",
+    "layout": "$.style_reference"
+  },
+  "canvas": {
+    "width": 600,
+    "height": 220,
+    "background": "#FFFFFF"
+  },
+  "palette": {
+    "material": "#C0392B",
+    "process": "#2E86C1",
+    "instrument": "#27AE60",
+    "metric": "#8E44AD",
+    "electrode": "#E67E22",
+    "electrolyte": "#7F8C8D",
+    "background": "#FFFFFF",
+    "text": "#222222"
+  },
+  "text_color": "#222222",
+  "font": {
+    "family": "Arial, Microsoft YaHei, sans-serif",
+    "title_px": 18,
+    "label_px": 14,
+    "note_px": 11,
+    "weight": "normal"
+  },
+  "line": {
+    "stroke_px": 2,
+    "color": "#333333",
+    "arrow": true
+  },
+  "layout": {
+    "orientation": "left-to-right",
+    "node_shape": "rounded-rect",
+    "rx": 10
+  },
+  "objects": {
+    "material": {
+      "color": "#C0392B",
+      "label_color": "#FFFFFF",
+      "asset": null,
+      "usage": ""
+    },
+    "process": {
+      "color": "#2E86C1",
+      "label_color": "#FFFFFF",
+      "asset": "assets/icon-flask.svg",
+      "usage": "流程节点图标（可选，不得替代节点文字）"
+    },
+    "instrument": {
+      "color": "#27AE60",
+      "label_color": "#FFFFFF",
+      "asset": null,
+      "usage": ""
+    },
+    "metric": {
+      "color": "#8E44AD",
+      "label_color": "#FFFFFF",
+      "asset": null,
+      "usage": ""
+    },
+    "electrode": {
+      "color": "#E67E22",
+      "label_color": "#FFFFFF",
+      "asset": "assets/icon-battery.svg",
+      "usage": "电极图标（可选，不得替代节点文字）"
+    },
+    "electrolyte": {
+      "color": "#7F8C8D",
+      "label_color": "#FFFFFF",
+      "asset": null,
+      "usage": ""
+    }
+  },
+  "figures": [
+    {
+      "figure_id": "fig1",
+      "source_path": "figures/fig1-合成流程.svg",
+      "role": "unify",
+      "orientation": "left-to-right",
+      "object_counts": {
+        "material": 1,
+        "process": 2
+      },
+      "keep": {
+        "keep": "标题、3 个节点文字、箭头方向、注释"
+      },
+      "labels": [
+        "图1 层状氧化物合成流程",
+        "前驱体",
+        "煅烧",
+        "研磨",
+        "900 °C, 10 h（模拟条件）"
+      ],
+      "output_svg": "unified_fig1.svg",
+      "output_png": "unified_fig1.png"
+    },
+    {
+      "figure_id": "fig2",
+      "source_path": "figures/fig2-表征流程.svg",
+      "role": "unify",
+      "orientation": "left-to-right",
+      "object_counts": {
+        "instrument": 4
+      },
+      "keep": {
+        "keep": "标题、4 个仪器名称与顺序"
+      },
+      "labels": [
+        "图2 表征流程",
+        "XRD",
+        "SEM",
+        "XPS",
+        "Raman",
+        "依次进行（模拟）"
+      ],
+      "output_svg": "unified_fig2.svg",
+      "output_png": "unified_fig2.png"
+    },
+    {
+      "figure_id": "fig3",
+      "source_path": "figures/fig3-性能对比.svg",
+      "role": "unify",
+      "orientation": "left-to-right",
+      "object_counts": {
+        "metric": 3
+      },
+      "keep": {
+        "keep": "标题、3 个指标名称与数值"
+      },
+      "labels": [
+        "图3 电化学性能对比",
+        "比容量",
+        "150 mAh g⁻¹",
+        "循环保持率",
+        "92%",
+        "倍率性能",
+        "5C",
+        "模拟数据，仅用于演示"
+      ],
+      "output_svg": "unified_fig3.svg",
+      "output_png": "unified_fig3.png"
+    },
+    {
+      "figure_id": "fig4",
+      "source_path": "figures/fig4-全电池示意-新增.svg",
+      "role": "add",
+      "orientation": "left-to-right",
+      "object_counts": {
+        "electrode": 2,
+        "electrolyte": 1
+      },
+      "keep": {
+        "note": "本次新增：需改为与系列一致的横向布局，节点顺序 正极 → 电解质 → 负极，文字不变"
+      },
+      "labels": [
+        "图4 全电池示意",
+        "正极",
+        "电解质",
+        "负极",
+        "示意，非按比例"
+      ],
+      "output_svg": "unified_fig4.svg",
+      "output_png": "unified_fig4.png"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 模拟图稿 3/4：性能对比（待统一：字体 SimSun、线宽 3、字号 15）。模拟数据，非真实结果。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220" viewBox="0 0 600 220" font-family="SimSun, serif">
+  <rect width="600" height="220" fill="#FFFFFF"/>
+  <text class="title" x="20" y="34" font-size="18" fill="#222222">图3 电化学性能对比</text>
+  <g data-object="metric">
+    <rect x="30" y="80" width="170" height="90" rx="10" fill="#8E44AD" stroke="#333333" stroke-width="3"/>
+    <text class="label" x="115" y="118" font-size="15" text-anchor="middle" fill="#FFFFFF">比容量</text>
+    <text class="note" x="115" y="145" font-size="12" text-anchor="middle" fill="#FFFFFF">150 mAh g⁻¹</text>
+  </g>
+  <g data-object="metric">
+    <rect x="215" y="80" width="170" height="90" rx="10" fill="#8E44AD" stroke="#333333" stroke-width="3"/>
+    <text class="label" x="300" y="118" font-size="15" text-anchor="middle" fill="#FFFFFF">循环保持率</text>
+    <text class="note" x="300" y="145" font-size="12" text-anchor="middle" fill="#FFFFFF">92%</text>
+  </g>
+  <g data-object="metric">
+    <rect x="400" y="80" width="170" height="90" rx="10" fill="#8E44AD" stroke="#333333" stroke-width="3"/>
+    <text class="label" x="485" y="118" font-size="15" text-anchor="middle" fill="#FFFFFF">倍率性能</text>
+    <text class="note" x="485" y="145" font-size="12" text-anchor="middle" fill="#FFFFFF">5C</text>
+  </g>
+  <text class="note" x="30" y="200" font-size="11" fill="#666666">模拟数据，仅用于演示</text>
+</svg>
