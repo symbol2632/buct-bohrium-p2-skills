@@ -19,8 +19,11 @@ CLASS_RE = re.compile(r"^<!--\s*_class:\s*(.+?)\s*-->$")   # 可带多个 class�
 META_ORDER = ("marp", "theme", "paginate", "size", "title", "author", "date")
 
 
+EVIDENCE_PREFIX = "证据:"   # 页级证据注释：<!-- 证据: 论文图3 / 第4章 -->，进入页级证据映射
+
+
 def parse_deck(text):
-    """文本 → (meta: dict, pages: list[dict])。每页 {layout, title, bullets, note}。"""
+    """文本 → (meta: dict, pages: list[dict])。每页 {layout, title, bullets, note, evidence}。"""
     lines = text.replace("\r\n", "\n").split("\n")
     meta, i = {}, 0
     if lines and lines[0].strip() == "---":
@@ -54,7 +57,7 @@ def parse_deck(text):
     for sl in slides:
         if not any(l.strip() for l in sl):
             continue
-        page = {"layout": "content", "title": "", "bullets": [], "note": ""}
+        page = {"layout": "content", "title": "", "bullets": [], "note": "", "evidence": ""}
         for l in sl:
             s = l.strip()
             if not s:
@@ -65,6 +68,9 @@ def parse_deck(text):
             if s.startswith("<!--") and s.endswith("-->"):
                 c = s[4:-3].strip()
                 if c.startswith("_"):           # 其他 Marp 指令，忽略
+                    continue
+                if c.startswith(EVIDENCE_PREFIX):
+                    page["evidence"] = (page["evidence"] + " " + c[len(EVIDENCE_PREFIX):].strip()).strip()
                     continue
                 page["note"] = (page["note"] + " " + c).strip()
                 continue
@@ -102,6 +108,8 @@ def dump_deck(meta, pages):
             out.append(f"- {b}")
         if p.get("note"):
             out += ["", f"<!-- {p['note']} -->", ""]
+        if p.get("evidence"):
+            out += ["", f"<!-- {EVIDENCE_PREFIX} {p['evidence']} -->", ""]
         out.append("---")
     return "\n".join(out).rstrip("\n") + "\n"
 
@@ -152,7 +160,7 @@ def import_slides_text(text):
         if m:
             if cur:
                 pages.append(cur)
-            cur = {"layout": "content", "title": "", "bullets": [], "note": ""}
+            cur = {"layout": "content", "title": "", "bullets": [], "note": "", "evidence": ""}
         elif cur is None:
             raise ValueError(f"第 {i} 行不在任何 '## 第N页' 之下：{s}")
         elif s.startswith("#"):

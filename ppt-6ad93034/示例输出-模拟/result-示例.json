@@ -1,0 +1,76 @@
+{
+  "case_id": "CASE-DEMO-001",
+  "status": "partial",
+  "main_result": {
+    "deck_source": "示例输出-模拟/编辑后/slides.md",
+    "title": "钠离子电池层状氧化物正极研究进展",
+    "pages": 7,
+    "bullets_total": 16,
+    "pages_with_notes": 7,
+    "pages_with_evidence": 6,
+    "content_hash": "sha256:1c33a12a5e71"
+  },
+  "evidence_mapping": [
+    {
+      "page": 1,
+      "title": "钠离子电池层状氧化物正极研究进展",
+      "evidence": "论文标题页/摘要（模拟）"
+    },
+    {
+      "page": 2,
+      "title": "研究背景",
+      "evidence": "论文第1章 引言（模拟）"
+    },
+    {
+      "page": 3,
+      "title": "实验方法：固相法合成与煅烧制度",
+      "evidence": "论文第2章 实验部分 2.1 节（模拟）"
+    },
+    {
+      "page": 4,
+      "title": "电化学性能",
+      "evidence": "论文图3 循环曲线、表1 倍率数据（模拟）"
+    },
+    {
+      "page": 5,
+      "title": "结论与展望",
+      "evidence": "论文第4章 结论（模拟）"
+    },
+    {
+      "page": 6,
+      "title": "Q&A 备用页",
+      "evidence": "（未提供，待确认）"
+    },
+    {
+      "page": 7,
+      "title": "致谢",
+      "evidence": "论文参考文献列表（模拟）"
+    }
+  ],
+  "render_and_versions": {
+    "editable_pptx": null,
+    "preview_status": "not-rendered",
+    "version_record": "D:\\AI中转站\\tasks\\20261216-玻尔赛第二轮迭代\\成果\\ppt-6ad93034\\示例输出-模拟\\编辑后\\版本记录.md",
+    "versions": 6,
+    "snapshots_dir": "D:\\AI中转站\\tasks\\20261216-玻尔赛第二轮迭代\\成果\\ppt-6ad93034\\示例输出-模拟\\编辑后\\版本"
+  },
+  "sources": [
+    "模拟论文：钠离子电池层状氧化物正极（示例数据）"
+  ],
+  "uncertainty": [
+    "第 6 页未提供证据定位，来源无法逐页核对（待确认）",
+    "可编辑 pptx 未生成（缺 python-pptx 或未运行 deck_to_pptx.py）",
+    "导出渲染预览未完成，版式是否塌、字体是否替换未经渲染检查"
+  ],
+  "notes": [
+    "本文件为最小调用示例的示意输出，非正式案例结果"
+  ],
+  "change_log": [
+    "v1 add-bullet：第3页第3条位置插入要点「升温速率 5 度每分钟」",
+    "v2 set-title：第3页标题「实验方法」→「实验方法：固相法合成与煅烧制度」",
+    "v3 add-bullet：第4页第3条位置插入要点「首效 96%」",
+    "v4 add-page：第7页新增「Q&A 备用页」（1 条要点，layout=content）",
+    "v5 move-page：第7页「Q&A 备用页」移到第6页",
+    "v6 remove-bullet：第2页删除第3条要点「层状氧化物正极的挑战：相变与空气敏感性」"
+  ]
+}

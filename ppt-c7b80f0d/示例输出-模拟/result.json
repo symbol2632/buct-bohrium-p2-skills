@@ -1,0 +1,72 @@
+{
+  "case_id": "CASE-DEMO-001",
+  "status": "partial",
+  "main_result": {
+    "outline": "示例输出-模拟/slides.md",
+    "pages": 6,
+    "bullets_total": 16,
+    "pages_with_notes": 6,
+    "pages_with_evidence": 4
+  },
+  "evidence_mapping": [
+    {
+      "page": 1,
+      "title": "磷酸铁锂碳包覆改性研究笔记（模拟）",
+      "evidence": "备页（无正文对应）",
+      "figure_refs": []
+    },
+    {
+      "page": 2,
+      "title": "研究背景与目的",
+      "evidence": "「背景」第1条,第2条,第3条",
+      "figure_refs": []
+    },
+    {
+      "page": 3,
+      "title": "实验/计算方法",
+      "evidence": "「方法」第1条,第2条,第3条",
+      "figure_refs": []
+    },
+    {
+      "page": 4,
+      "title": "结果 1（数据支撑）",
+      "evidence": "「结果」第1条,第2条,第3条,第4条",
+      "figure_refs": [
+        "图3",
+        "图4"
+      ]
+    },
+    {
+      "page": 5,
+      "title": "结论与下一步",
+      "evidence": "「结论」第1条,第2条,第3条",
+      "figure_refs": []
+    },
+    {
+      "page": 6,
+      "title": "Q&A",
+      "evidence": "备页（无正文对应）",
+      "figure_refs": []
+    }
+  ],
+  "figure_registry": [
+    {
+      "no": "图3",
+      "title": "10 wt% 与 5 wt% 样品的首圈充放电曲线（模拟，沿用论文原图编号）",
+      "section": "图表登记"
+    }
+  ],
+  "render_and_versions": {
+    "marp_outline": "示例输出-模拟/slides.md",
+    "pptx": "C:\\Users\\symbol\\AppData\\Local\\Temp\\decktest\\c7-slides.pptx",
+    "preview_status": "not-rendered"
+  },
+  "sources": [
+    "示例输入/论文笔记-模拟.md"
+  ],
+  "uncertainty": [
+    "图号 图4 未登记，图号与正文引用一致性待确认",
+    "7 条要点超 30 字，上片前需压缩"
+  ],
+  "change_log": []
+}

@@ -2,9 +2,14 @@
 """
 模板适配器：模板规范 YAML × PPT 文本稿 YAML → 逐页校验 + 修复建议
 用法: python deck_template_adapter.py <模板规范.yaml> <文本稿.yaml>
+新增：图表编号校验——文本稿顶层可选 figures 登记表（- no: 图3 / title: 循环曲线 / source: 论文图3），
+标题/要点/讲稿中出现的 图N/表N 引用逐一对账：未登记 → ✘（待确认）；已登记未被引用 → 提示。
 纯标准库实现；YAML 解析为子集实现（映射+方括号流式列表）。示例数据为模拟数据。
 """
+import re
 import sys
+
+FIG_RE = re.compile(r"(图|表)\s*([0-9]+)")
 
 def scal(v):
     v = v.strip()
@@ -127,6 +132,37 @@ def main():
         print(f"✘ {g}")
     if not gissues:
         print("✔ 首末页布局符合模板。")
+
+    print("\n== 图表编号校验 ==")
+    reg = {}
+    for f in deck.get("figures", []) or []:
+        if isinstance(f, dict) and f.get("no"):
+            reg[str(f["no"])] = f
+    ref_pages = {}
+    for i, p in enumerate(pages, 1):
+        pid = p.get("id", f"page{i}")
+        text = " ".join([str(p.get("title", ""))] + [str(b) for b in (p.get("bullets", []) or [])] + [str(p.get("note", ""))])
+        for kind, num in FIG_RE.findall(text):
+            ref = f"{kind}{num}"
+            ref_pages.setdefault(ref, []).append(pid)
+    fig_issues = []
+    if not reg and not ref_pages:
+        print("（无图表引用，也无登记表，跳过）")
+    else:
+        for ref in sorted(ref_pages, key=lambda x: (x[0], int(x[1:]))):
+            where = ",".join(ref_pages[ref])
+            if ref in reg:
+                src = reg[ref].get("source", "")
+                print(f"✔ {ref} 已登记（来源：{src or '未注明'}），引用页 {where}")
+            else:
+                fig_issues.append(f"{ref} 在第 {where} 页被引用，但未在 figures 登记 → 无法核对图号与正文引用一致（待确认）")
+                print(f"✘ {fig_issues[-1]}")
+        for no in sorted(reg, key=lambda x: (x[0], int(x[1:]))):
+            if no not in ref_pages:
+                print(f"△ {no} 已登记但全稿未引用 → 确认是否漏引")
+        if fig_issues:
+            gissues.extend(fig_issues)
+
 
     print(f"\n== 汇总 ==\n{passed}/{total} 页合规。" + ("建议全部修复后再提交。" if gissues or passed < total else "可提交。"))
 

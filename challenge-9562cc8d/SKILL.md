@@ -1,6 +1,6 @@
 ---
 name: pub-grade-curve-kit
-description: 科研数据出版级绘图规格生成器：输入 CSV（循环容量 / 循环伏安 CV / 充放电曲线，按列名自动识别），按期刊风格档（Nature 单栏 / Cell Press 全宽 / 学位论文）输出绘图规格 JSON、读 CSV 出图的可运行 matplotlib 代码与含统计结论的图注；支持 figures.yaml 多图批量生成，图注绑定数据 SHA-256 短哈希，--check 一键校验图文是否脱节。
+description: 科研数据出版级绘图规格生成器：输入 CSV（循环容量 / 循环伏安 CV / 充放电曲线，按列名自动识别），按期刊风格档（Nature 单栏 / Cell Press 全宽 / 学位论文）输出绘图规格 JSON、读 CSV 出图的可运行 matplotlib 代码与含统计结论的图注；自动加面板编号与线型轮换，做灰度可辨检查与数据质量检查（负值/重复点/样本量），--render 实跑出图，--case-id 写平台契约 result.json；支持 figures.yaml 多图批量生成，图注绑定数据 SHA-256 短哈希，--check 一键校验图文是否脱节。
 ---
 
 # SKILL：出版级曲线工坊（科研数据可视化 · 期刊规范版 · 定稿）
@@ -28,16 +28,21 @@ description: 科研数据出版级绘图规格生成器：输入 CSV（循环容
 
 ## 工作流步骤
 1. 读 CSV → 识别图型与曲线列 → 按曲线分组（cycle 型按 x 排序；CV/GCD 保持行序），缺失或非数值行跳过并计数。
-2. 套风格档生成 `plot_spec.json`（尺寸、字号、线宽、dpi、配色、轴标签、风格来源）。
-3. 生成 matplotlib 代码：**读 CSV 路径**而不是把数据写死；`Agg` 后端保证无界面环境也能出图；输出 PNG（按风格档 dpi）与 PDF（字体嵌入 Type 42）。
-4. 起草图注，统计结论由数据算出：cycle 型给首末容量与保持率；CV 型给各扫描速率的氧化/还原峰位置与 ΔEp；GCD 型按电压升降分段累计充电/放电比容量。图注末尾带 `[data:哈希8位]`（数据文件 SHA-256 前 8 位）。
-5. 多图模式：按 `figures.yaml` 逐图执行 1–4，写出 `plot_spec.json`、`plot_code_figN_*.py`、`captions.md`。
-6. `--check captions.md`：重算数据哈希与图注中记录比对，列出过期的图；退出码 1 表示有图注需更新。
+2. 数据质量检查（dq_check）：负值 / 完全重复点 / 有效点 <5 记入 `dq_flags` 并写进图注提示（CV 的电流负值是正常回扫信号不算；负容量检查只对 gcd 型容量列生效）。
+3. 灰度可辨检查（gray_check）：按风格档配色计算相邻曲线的相对亮度差（Rec.709 加权），低于 0.10 给灰度打印警告；同时绘图代码轮换线型 `- / -- / -. / :`，灰度下靠线型也能分辨。
+4. 套风格档生成 `plot_spec.json`（尺寸、字号、线宽、dpi、配色、轴标签、风格来源、dq_flags、gray_check、panel、error_bars）。
+5. 生成 matplotlib 代码：**读 CSV 相对路径**而不是把数据写死；`Agg` 后端保证无界面环境也能出图；输出 PNG（按风格档 dpi）与 PDF（字体嵌入 Type 42）；多图模式自动加面板编号 `(a)(b)(c)`（左上角加粗，单图不加）。
+6. 起草图注，统计结论由数据算出：cycle 型给首末容量与保持率，并声明"保持率按各曲线首末点计算，未加误差线；如需均值±标准差请提供平行样分组数据"；CV 型给各扫描速率的氧化/还原峰位置与 ΔEp；GCD 型按电压升降分段累计充电/放电比容量。有 dq_flags 时追加"⚠数据质量提示"。图注末尾带 `[data:哈希8位]`（数据文件 SHA-256 前 8 位）。
+7. 多图模式：按 `figures.yaml` 逐图执行 1–6，写出 `plot_spec.json`、`plot_code_figN_*.py`、`captions.md`。
+8. `--check captions.md`：重算数据哈希与图注中记录比对，列出过期的图；退出码 1 表示有图注需更新。
+9. `--render`：生成后用子进程实跑每个绘图代码出 PNG/PDF，回读核对产物存在并记录退出码（需 matplotlib）。
+10. `--case-id`（配合 `--out`）：写平台契约 `result.json`（见下）。
 
 ## 输出格式
-- 单图默认：stdout 三段 `plot_spec.json` → `plot_code.py` → `caption_draft.md`（与毛坯 v1 一致）；加 `--out 目录` 则同时落盘。
+- 单图默认：stdout 三段 `plot_spec.json` → `plot_code.py` → `caption_draft.md`；加 `--out 目录` 则同时落盘（`plot_code_fig1_<kind>.py`）。
 - 多图：`--out 目录` 下 `plot_spec.json` / `plot_code_figN_<kind>.py` / `captions.md`，stdout 为逐图生成摘要。
-- 脚本本身不产出图片（上传渠道只收文本）；绘图代码由用户本地运行出图。
+- `--render` 出的 PNG/PDF 是二进制运行产物，只落盘到输出目录用于验证，**不进提交包**。
+- `--case-id`：`result.json` 含 `case_id`、`status`（数据/出图无缺口为 complete，有缺口为 partial）、`main_result`（figures 摘要、图注与规格文件名）、`quality_checks`（dq_flags / gray_check / error_bars）、`render_and_versions.rendered`（每个脚本的退出码与产物名）、`sources`（数据文件）、`uncertainty`（全部缺口如实列出）；缺口不粉饰、不编造分数。
 
 ## 边界与失败处理
 - 曲线数 > 8：只取前 8 条并提示，避免配色溢出；
@@ -46,7 +51,9 @@ description: 科研数据出版级绘图规格生成器：输入 CSV（循环容
 - 未知风格档：argparse 直接拒绝并列出可用档名；
 - 多图清单里某图数据文件缺失：跳过该图、提示"不猜图注"，其余图继续；
 - `figures.yaml` 用极简解析（`- ` 条目 + `key: value`），不支持嵌套结构；`data_file` 为空报行号；
-- CV 峰位置取电流最大/最小点，峰电流相近时取到的是网格点，细分数据应先平滑（未实现）。
+- CV 峰位置取电流最大/最小点，峰电流相近时取到的是网格点，细分数据应先平滑（未实现）；
+- `--render` 时绘图代码按其所在目录的相对路径找 CSV，输出目录与数据不同处时需一并复制数据文件，子进程失败会如实记进 result.json 的 rendered 与 uncertainty；
+- 未加 `--render` 时 result.json 的 uncertainty 会注明"未实跑出图"，status 为 partial——这是如实标注，不是错误。
 
 ## 平台运行时约定（Harbor）
 

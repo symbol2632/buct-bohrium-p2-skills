@@ -7,6 +7,17 @@
     "series_col": "cell_id",
     "n_series": 3,
     "skipped_rows": 0,
+    "dq_flags": [
+      "A 有效点仅 4 个（<5，统计结论可信度低）",
+      "B 有效点仅 4 个（<5，统计结论可信度低）",
+      "C 有效点仅 4 个（<5，统计结论可信度低）"
+    ],
+    "gray_check": {
+      "min_lum_diff": 0.061,
+      "warn": "相邻曲线亮度差 0.06 < 0.1，灰度打印可能难分（绘图代码已轮换线型，仍建议核灰度稿）"
+    },
+    "panel": "(a)",
+    "error_bars": "无（单条曲线，非平行样均值；统计值见图注文字）",
     "style": "joule",
     "style_note": "Cell Press 全宽：宽 174 mm",
     "style_source": "Cell Press 图件指南（单栏 8.5 cm / 1.5 栏 11.4 cm / 全宽 17.4 cm，Arial 6–8 pt）：https://www.cell.com/information-for-authors/figure-guidelines",
@@ -27,6 +38,13 @@
     "series_col": "scan_rate",
     "n_series": 3,
     "skipped_rows": 0,
+    "dq_flags": [],
+    "gray_check": {
+      "min_lum_diff": 0.232,
+      "warn": null
+    },
+    "panel": "(b)",
+    "error_bars": "无（曲线图，不加误差线）",
     "style": "nature",
     "style_note": "Nature 单栏：宽 89 mm",
     "style_source": "Nature 图件指南（单栏 89 mm / 双栏 183 mm，字号 5–7 pt）：https://www.nature.com/nature/for-authors/final-submission",
@@ -47,6 +65,13 @@
     "series_col": "sample_id",
     "n_series": 2,
     "skipped_rows": 0,
+    "dq_flags": [],
+    "gray_check": {
+      "min_lum_diff": 0.199,
+      "warn": null
+    },
+    "panel": "(c)",
+    "error_bars": "无（曲线图，不加误差线）",
     "style": "joule",
     "style_note": "Cell Press 全宽：宽 174 mm",
     "style_source": "Cell Press 图件指南（单栏 8.5 cm / 1.5 栏 11.4 cm / 全宽 17.4 cm，Arial 6–8 pt）：https://www.cell.com/information-for-authors/figure-guidelines",

@@ -4,14 +4,22 @@
   默认          与毛坯 v1 一致：python paper_to_outline.py <论文笔记.md> [--minutes 10] [--rate 200] [--out slides.md]
   --review      生成后自动做五维自检（并入自毛坯 v2「评审视角自检」），输出体检表、总分与修改清单
   --review-only <大纲.md>   只体检一份已有 Marp 大纲，不生成
+  --case-id     同时写 result.json（平台契约：页级证据映射 + 图表登记 + 不确定性）
   降级路径      笔记没有规范 ## 章节 时，按关键词把要点分桶并明确警告，请人工复核
-纯标准库实现。输出 Marp 文本，不产出 .pptx。示例数据为模拟数据。
+v3 新增：① 页级证据映射——每页 `<!-- 证据: … -->` 注明内容来自笔记哪个章节哪几条原文，result.json 汇总逐页可回溯；
+        ② 图表编号登记与对账——笔记「图表登记」章节（图N：标题）登记编号，正文/讲稿中的 图N/表N 引用逐一对账，
+          未登记 → 待确认；结果页配图建议优先引用登记编号，不再凭空猜图；
+        ③ --case-id 输出 result.json（case_id + 主结果 + evidence_mapping + figure_registry + 渲染状态 + uncertainty）。
+纯标准库实现。输出 Marp 文本，不产出 .pptx（可选导出见 outline_to_pptx.py）。示例数据为模拟数据。
 """
-import argparse, os, re, sys
+import argparse, json, os, re, sys
 
 DATA_RE = re.compile(r"\d+(\.\d+)?\s*(%|mAh/g|mAh|mAh·g⁻¹|mV|mA|°C|min|h|mmol|V\b)")
 MEAS_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:%|mAh/g|mV|mA|°C|min|h|V\b)")
 NUM_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:%|mAh/g|mAh|mV|mA|°C|min|h|wt%|mg|mmol|V\b)")
+FIG_REF_RE = re.compile(r"(图|表)\s*([0-9]+)")
+FIG_REG_RE = re.compile(r"^(图|表)\s*([0-9]+)\s*[:：]\s*(.+)$")
+
 SECTION_ALIASES = {
     "背景": ("背景", "引言", "研究现状", "动机"),
     "方法": ("方法", "实验", "合成", "制备", "计算"),
@@ -38,7 +46,10 @@ FIG_BY_PAGE = {
 
 # ---------------- 解析笔记 ----------------
 def parse_notes(path):
+    """返回 (title, sections, order, prov, figures)。
+    prov: 要点原文 → 来源定位（章节+条序）；figures: 「图表登记」章节的编号 → {title, section}。"""
     title, sections, order, cur = "", {}, [], "其他"
+    prov, figures = {}, {}
     with open(path, encoding="utf-8") as f:
         for raw in f:
             line = raw.rstrip()
@@ -49,10 +60,36 @@ def parse_notes(path):
                 sections.setdefault(cur, [])
                 order.append(cur)
             elif re.match(r"^\s*[-*] ", line) and sections is not None:
-                sections.setdefault(cur, []).append(re.sub(r"^\s*[-*] ", "", line).strip())
+                pt = re.sub(r"^\s*[-*] ", "", line).strip()
+                sections.setdefault(cur, []).append(pt)
                 if cur not in order:
                     order.append(cur)
-    return title, sections, order
+                if cur == "图表登记":
+                    m = FIG_REG_RE.match(pt)
+                    if m:
+                        figures[f"{m.group(1)}{m.group(2)}"] = {"title": m.group(3).strip(), "section": cur}
+                    continue
+                prov.setdefault(pt, []).append(f"「{cur}」第{len(sections[cur])}条")
+    return title, sections, order, prov, figures
+
+
+def evidence_of(bullets, prov):
+    """一页要点 → 页级证据定位字符串（章节+条序；无对应时如实说明）。"""
+    locs = []
+    for b in bullets:
+        locs.extend(prov.get(b, []))
+    if not locs:
+        return "备页（无正文对应）"
+    secs = {}
+    for loc in locs:
+        sec = loc.split("」")[0].lstrip("「") + "」"
+        secs.setdefault(sec, []).append(loc.split("」", 1)[1])
+    return "；".join(f"笔记章节「{s.rstrip('」')}」{','.join(ids)}" for s, ids in
+                     ((k, v) for k, v in secs.items())).replace("笔记章节「", "「")
+
+
+def refs_of(text):
+    return [f"{k}{n}" for k, n in FIG_REF_RE.findall(text)]
 
 
 def pick(sections, *names):
@@ -82,10 +119,16 @@ def bucketize(sections, order):
     return buckets
 
 
-def fig_suggestion(kind, bullets):
+def fig_suggestion(kind, bullets, figures=None):
+    figures = figures or {}
     if kind == "结果":
         hits = [name for keys, name in FIG_HINTS if any(k in " ".join(bullets).lower() for k in keys)]
-        return "、".join(dict.fromkeys(hits)) if hits else "本页数字对应的图（数据表或曲线）"
+        hint = "、".join(dict.fromkeys(hits)) if hits else "本页数字对应的图（数据表或曲线）"
+        reg = [r for r in refs_of(" ".join(bullets)) if r in figures]
+        if reg:
+            names = "、".join(f"{r}（{figures[r]['title'][:24]}）" for r in reg)
+            return f"引用论文{names}；图型建议：{hint}"
+        return hint
     return FIG_BY_PAGE.get(kind, "")
 
 
@@ -119,7 +162,9 @@ def make_script(kind, bullets, title, bg=None):
 
 
 # ---------------- 生成 ----------------
-def build_slides(title, bg, method, results, concl, degraded=None):
+def build_slides(title, bg, method, results, concl, prov=None, figures=None):
+    prov = prov or {}
+    figures = figures or {}
     data_pts = [p for p in results if DATA_RE.search(p)]
     other_pts = [p for p in results if not DATA_RE.search(p)]
     pages_res, take = [], data_pts + other_pts
@@ -130,8 +175,11 @@ def build_slides(title, bg, method, results, concl, degraded=None):
 
     def add(kind, title_t, bullets):
         s = make_script(kind, bullets, title, bg)
+        refs = refs_of(" ".join(bullets) + " " + s)
+        unreg = [r for r in refs if r not in figures]
         slides.append({"kind": kind, "t": title_t, "b": bullets, "s": s,
-                       "fig": fig_suggestion(kind, bullets)})
+                       "fig": fig_suggestion(kind, bullets, figures),
+                       "evid": evidence_of(bullets, prov), "refs": refs, "unreg": unreg})
 
     add("封面", title, ["汇报人：____", "日期：____"])
     if bg:
@@ -162,7 +210,9 @@ def render_marp(slides):
         note = f"讲稿: {s['s']}"
         if s["fig"] and s["kind"] not in ("封面", "Q&A"):
             note += f" ｜ 配图建议: {s['fig']}"
-        out.append(f"\n<!-- {note} -->\n")
+        out.append(f"\n<!-- {note} -->")
+        if s.get("evid"):
+            out.append(f"<!-- 证据: {s['evid']} -->")
         out += ["---", ""]
     return "\n".join(out)
 
@@ -201,6 +251,8 @@ def parse_slides_text(text):
             m = re.match(r"<!--\s*讲稿[:：]\s*(.*?)\s*-->", line)
             if m:
                 cur["script"] += m.group(1)
+            elif line.strip().startswith("<!--"):
+                continue    # 其他注释（证据: / 配图说明等）不参与体检
             elif line.strip() and not line.startswith(("---", "marp:", "theme:", "paginate:")):
                 if line.lstrip().startswith("_配图位"):
                     continue
@@ -269,6 +321,9 @@ def main():
     ap.add_argument("--review", action="store_true", help="生成后自动五维自检")
     ap.add_argument("--out", default=None, help="把 Marp 大纲（不带代码围栏）写到文件")
     ap.add_argument("--review-only", metavar="slides.md", help="只体检已有 Marp 大纲")
+    ap.add_argument("--case-id", default=None, help="案例 ID；给定则同时写 result.json（平台契约）")
+    ap.add_argument("--result", default=None, help="result.json 输出路径（默认 <out 目录>/result.json）")
+    ap.add_argument("--pptx", default=None, help="已导出的可编辑 pptx 路径（可选，如实写入契约）")
     args = ap.parse_args()
 
     if args.review_only:
@@ -283,21 +338,26 @@ def main():
     if not os.path.exists(args.notes):
         sys.exit(f"错误：找不到输入文件 {args.notes}")
 
-    title, sections, order = parse_notes(args.notes)
+    title, sections, order, prov, figures = parse_notes(args.notes)
     if not title:
         print("警告：未找到 '# 标题' 行，封面用文件名占位")
         title = "（待补标题）"
     bg, method, results, concl = (pick(sections, *SECTION_ALIASES[k]) for k in ("背景", "方法", "结果", "结论"))
+    degraded = False
     if not (bg or method or results or concl):
         print("警告：未识别到规范章节（## 背景/方法/结果/结论），已按关键词降级分桶，请人工复核分页是否合理")
         b = bucketize(sections, order)
         bg, method, results, concl = b["背景"], b["方法"], b["结果"], b["结论"]
+        degraded = True
     if not results:
         print("警告：没有'结果'要点，结果页将降级为'待补数据'占位")
     if not concl:
         print("提示：没有'结论'章节，结论页将缺失（自检会扣分）")
 
-    slides = build_slides(title, bg, method, results, concl)
+    slides = build_slides(title, bg, method, results, concl, prov=prov, figures=figures)
+    unreg_used = sorted({r for s in slides for r in s["unreg"]})
+    if unreg_used:
+        print(f"警告：正文/讲稿引用了未在「图表登记」登记的编号 {','.join(unreg_used)}，图号与正文引用一致性待确认")
     marp = render_marp(slides)
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
@@ -322,6 +382,50 @@ def main():
     if args.review:
         parsed = [{"title": s["t"], "lines": s["b"], "script": s["s"]} for s in slides]
         review(parsed)
+
+    if args.case_id:
+        uncertainty = []
+        if degraded:
+            uncertainty.append("笔记无规范章节，分页来自关键词降级分桶，必须人工复核")
+        if not results:
+            uncertainty.append("无'结果'要点，结果页为'待补数据'占位")
+        if unreg_used:
+            uncertainty.append(f"图号 {','.join(unreg_used)} 未登记，图号与正文引用一致性待确认")
+        long_pts = sum(1 for s in slides for b in s["b"] if len(b) > 30)
+        if long_pts:
+            uncertainty.append(f"{long_pts} 条要点超 30 字，上片前需压缩")
+        pptx_ok = bool(args.pptx and os.path.exists(args.pptx))
+        if not pptx_ok:
+            uncertainty.append("可编辑 pptx 未导出（可用 outline_to_pptx.py）")
+        result = {
+            "case_id": args.case_id,
+            "status": "complete" if not uncertainty else "partial",
+            "main_result": {
+                "outline": args.out or "(stdout)",
+                "pages": len(slides),
+                "bullets_total": sum(len(s["b"]) for s in slides),
+                "pages_with_notes": len(slides),
+                "pages_with_evidence": sum(1 for s in slides if s.get("evid") != "备页（无正文对应）"),
+            },
+            "evidence_mapping": [
+                {"page": i, "title": s["t"], "evidence": s["evid"], "figure_refs": s["refs"]}
+                for i, s in enumerate(slides, 1)],
+            "figure_registry": [{"no": k, **v} for k, v in figures.items()],
+            "render_and_versions": {
+                "marp_outline": args.out,
+                "pptx": args.pptx if pptx_ok else None,
+                "preview_status": "not-rendered",
+            },
+            "sources": [args.notes],
+            "uncertainty": uncertainty or ["无"],
+            "change_log": [],
+        }
+        rpath = args.result or (os.path.join(os.path.dirname(os.path.abspath(args.out)), "result.json")
+                                if args.out else "result.json")
+        with open(rpath, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(result, f, ensure_ascii=False, indent=2)
+        print(f"\nresult.json：{rpath}  status={result['status']}"
+              + (f"（{'；'.join(uncertainty)}）" if uncertainty else "（无缺口）"))
 
 
 if __name__ == "__main__":

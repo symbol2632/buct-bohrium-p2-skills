@@ -5,11 +5,12 @@ import csv, os, matplotlib
 matplotlib.use('Agg')  # 无界面环境也能出图；需要弹窗预览时改为 TkAgg 并取消最后一行注释
 import matplotlib.pyplot as plt
 
-DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'D:\\AI中转站\\tasks\\20261214-玻尔赛定稿深挖5题\\成果\\challenge-9562cc8d-final\\示例输入\\fig3_gcd.csv')
+DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'D:\\AI中转站\\tasks\\20261216-玻尔赛第二轮迭代\\成果\\challenge-9562cc8d\\示例输入\\fig3_gcd.csv')
 SERIES_COL = 'sample_id'
 XCOL, YCOL = 'capacity_mAh_g', 'voltage_V'
 SORT_BY_X = False
 PALETTE = ['#222222', '#C0392B', '#2471A3', '#1E8449', '#B7950B', '#7D3C98', '#E67E22', '#16A085']
+LINE_STYLES = ['-', '--', '-.', ':']
 
 series = {}
 with open(DATA_FILE, encoding='utf-8-sig') as f:
@@ -31,11 +32,13 @@ plt.rcParams.update({
 fig, ax = plt.subplots(figsize=(6.85, 4.3))
 for i, (sid, pts) in enumerate(series.items()):
     ax.plot([p[0] for p in pts], [p[1] for p in pts], color=PALETTE[i % len(PALETTE)],
+            linestyle=LINE_STYLES[i % len(LINE_STYLES)],
             linewidth=1.2, label=sid)
 ax.set_xlabel('Capacity (mAh g$^{-1}$)')
 ax.set_ylabel('Voltage (V vs. Li/Li$^{+}$)')
 ax.legend(frameon=False, fontsize=7)
 ax.tick_params(direction='in', top=True, right=True)
+ax.text(0.02, 0.98, '(c)', transform=ax.transAxes, va='top', fontweight='bold')  # 面板编号
 fig.tight_layout()
 fig.savefig('plot_code_fig3_gcd.png', dpi=300)
 fig.savefig('plot_code_fig3_gcd.pdf')

@@ -1,30 +1,32 @@
 ---
 name: deck-builder-editor
-description: 学术 PPT 生成与编辑工具：把结构化大纲（JSON）或 "## 第N页" 文本稿生成为可编辑的演示稿源（Marp 兼容 Markdown，纯文本），再用命令做增删页、改标题/要点、调顺序等编辑并自动留版本记录与快照；新旧版本可做 git 式逐页 diff；可选转成真正可编辑的 .pptx。适合组会/答辩 PPT 从大纲到改稿的全流程，不产二进制进包。
+description: 学术 PPT 生成与编辑工具：把结构化大纲（JSON）或 "## 第N页" 文本稿生成为可编辑的演示稿源（Marp 兼容 Markdown，纯文本），每页可挂论文图/表/章节级证据定位；再用命令做增删页、改标题/要点、调顺序等编辑并自动留版本记录与快照；新旧版本可做 git 式逐页 diff；一键汇总 result.json（含 case_id、证据映射、渲染与版本记录、不确定性）；可选转成真正可编辑的 .pptx。适合组会/答辩 PPT 从大纲到改稿的全流程，不产二进制进包。
 ---
 
 # SKILL：演示稿生成与编辑器（学术 PPT · 生成 / 编辑 / 改稿对照）
 
-
-
 ## 触发场景
 - 有了大纲或论文笔记，要先出一版能放映的 PPT 骨架，后面再慢慢改；
 - 导师/合作者提了修改意见，要增删页、改标题、补要点、调页序，并留下"每一版改了什么"的记录；
-- 改完要给导师一份"这版改了哪几页"的对照报告。
+- 改完要给导师一份"这版改了哪几页"的对照报告；
+- 正式案例要求每页内容能回溯到论文的图/表/章节，并按平台契约交付 result.json。
 
 ## 正式入口与流程
 ```
 大纲 JSON ──deck_build.py──▶ slides.md（演示稿源，Marp 兼容 Markdown）
                                  │
-            deck_edit.py ◀───────┘  每次编辑自动追加 版本记录.jsonl + 版本/vNNN.md 快照
+            deck_edit.py ◀───────┘  每次编辑自动追加 版本记录.md + 版本/vNNN.md 快照
    add-page / delete-page / set-title / add-bullet / remove-bullet / move-page / reorder / show / history
                                  │
             slide_diff_report.py ◀── 新旧两版 slides.md（或 "## 第N页" 文本稿）→ 逐页 diff 报告
                                  │
+            deck_result.py ──▶ result.json（case_id + 主结果 + 页级证据映射 + 渲染/版本记录 + 不确定性）
+                                 │
             deck_to_pptx.py（可选，需 python-pptx）──▶ 真正可编辑的 .pptx（文字为文本框）
 ```
 1. **生成**：`python -X utf8 deck_build.py 示例输入/大纲-模拟.json --out slides.md --check`
-   - 大纲 schema：`{title, meta:{presenter,date,theme}, pages:[{id, layout, title, bullets:[…], note}]}`；layout 取 `title / content / section / end`；
+   - 大纲 schema：`{title, meta:{presenter,date,theme}, pages:[{id, layout, title, bullets:[…], note, evidence}]}`；
+     layout 取 `title / content / section / end`；`evidence` 是本页对应的论文定位（图/表/章节/数据），缺省时生成后标 ⚠ 无证据；
    - 已有 `## 第N页` 文本稿（PowerPoint 大纲视图复制）：`python -X utf8 deck_build.py --from-slides 旧版.md --title 标题 --out slides.md`；
    - `--check` 写出后回读，核对标题/要点/讲稿一致。
 2. **编辑**（页码从 1 起，按文件顺序）：
@@ -33,11 +35,19 @@ description: 学术 PPT 生成与编辑工具：把结构化大纲（JSON）或 
    - `python -X utf8 deck_edit.py slides.md add-bullet 3 "升温速率 5 度每分钟" --at 3`
    - `python -X utf8 deck_edit.py slides.md remove-bullet 2 3`
    - `python -X utf8 deck_edit.py slides.md delete-page 5` / `move-page 7 6` / `reorder 1,3,2,4`
-   - `--message "按导师意见…"` 写进版本记录；`show` 看当前结构，`history` 看版本列表。
-   - 版本记录：`版本记录.jsonl` 每行一个版本（序号、时间、命令、参数、变更摘要、页数前后、内容哈希）；`版本/v000.md` 为首次编辑前的原件，之后每个版本一份完整快照，可直接回滚（复制回来即可）。
+   - `--message "按导师意见…"` 写进版本记录；`show` 看当前结构（含每页证据），`history` 看版本列表。
+   - 版本记录：`版本记录.md` 每行一个版本（`- v序号 | 时间 | 命令 | 页数前→后 | 内容哈希 | 变更摘要 | 说明`，Markdown 纯文本、人和程序都能直接读）；
+     `版本/v000.md` 为首次编辑前的原件，之后每个版本一份完整快照，可直接回滚（复制回来即可）。
 3. **改稿对照**：`python -X utf8 slide_diff_report.py 旧版.md 新版.md > 改稿报告.txt`
    - 两版可以是演示稿源，也可以是 `## 第N页` 文本稿（自动识别）；演示稿源按页序编号，标题 + 要点参与比对，讲稿不参与。
-4. **转成 .pptx（可选）**：`python -X utf8 deck_to_pptx.py slides.md --out slides.pptx`（需 `pip install python-pptx`）
+4. **页级证据映射**：演示稿源每页可写 `<!-- 证据: 论文图3 / 第4章 4.2节 -->`（生成时由大纲 `evidence` 字段自动写入）；
+   `deck_result.py` 汇总为逐页 evidence_mapping，缺证据的页自动标"待确认"并把 status 降为 partial。
+5. **汇总 result.json（平台契约）**：
+   `python -X utf8 deck_result.py --case-id <案例ID> --deck slides.md --out result.json [--pptx slides.pptx] --preview-status rendered --source "论文标题"`
+   - 字段：`case_id`、`status`（complete/partial，自动判定）、`main_result`（页数/要点/讲稿统计/内容哈希）、
+     `evidence_mapping`（逐页证据定位）、`render_and_versions`（pptx、预览状态、版本记录、快照目录）、
+     `sources`、`uncertainty`（缺口如实列出）、`change_log`（版本记录摘要）。
+6. **转成 .pptx（可选）**：`python -X utf8 deck_to_pptx.py slides.md --out slides.pptx`（需 `pip install python-pptx`）
    - 产出 16:9，标题/要点为可编辑文本框，讲稿写入备注栏；脚本回读核对"文本框数/图片数"。
 
 ## 演示稿源格式（Marp 兼容，纯文本）
@@ -52,20 +62,44 @@ paginate: true
 - 要点一
 - 要点二
 <!-- 讲稿备注 -->
+<!-- 证据: 论文图3 / 第2章 2.1 节 -->
 ---
 ```
-- 用 `---` 分页，`# ` 是标题，`- ` 是要点，`<!-- … -->` 是讲稿（Marp 会把它放进演讲者备注）。
-- 渲染/转换路径：**Marp CLI**（`marp slides.md --pdf / --pptx / --html`，本机未安装，未实跑；注意其 `--pptx` 导出为图片型幻灯片，文字不可在 PowerPoint 内编辑）；**pandoc**（`pandoc slides.md -o slides.pptx`，本机未安装，未实跑）；需要真正可编辑的文字型 pptx 用本包的 `deck_to_pptx.py`（已实跑）。按比赛要求，转换产物不放进提交包。
+- 用 `---` 分页，`# ` 是标题，`- ` 是要点，`<!-- … -->` 是讲稿（Marp 会把它放进演讲者备注）；
+  以 `证据:` 开头的注释是页级证据定位，不进讲稿。
+- 渲染/转换路径：**Marp CLI**（`marp slides.md --pdf / --pptx / --html`，注意其 `--pptx` 导出为图片型幻灯片，文字不可在 PowerPoint 内编辑）；**pandoc**（`pandoc slides.md -o slides.pptx`）；
+  需要真正可编辑的文字型 pptx 用本包的 `deck_to_pptx.py`（已实跑）。按比赛要求，转换产物不放进提交包。
 
 ## 输出格式
-- `slides.md` 演示稿源、`版本记录.jsonl`、`版本/vNNN.md`、改稿报告 txt，均为纯文本；不产 .pptx 进包。
+- `slides.md` 演示稿源、`版本记录.md`、`版本/vNNN.md`、改稿报告 txt、`result.json`，均为纯文本；不产 .pptx 进包。
+
+## 正式案例强执行流程（Harbor 运行时）
+按顺序执行，每一步都要实际运行、留痕，不许跳步：
+1. **读输入**：读 `/input/case.json` 与 `task.md`（以案例实际文件为准），确认论文/材料、页数上限、受众、模板要求；用平台工具（pdf-text-tool 等）提取正文与图表标注，不要凭标签猜内容。
+2. **提主线**：从正文划出问题、方法、关键结果、限制，列出每个结果对应的图/表/数据位置（这决定每页 evidence）。
+3. **建页**：写大纲 JSON（每页含 title/bullets/note/evidence），`deck_build.py --check` 生成并回读；核对页数不超上限、每页一个主张。
+4. **编辑迭代**：按案例指令用 `deck_edit.py` 逐条执行，每步留版本记录与快照；改动来源写进 `--message`。
+5. **逐页核对**：`slide_diff_report.py` 对照改前改后；逐页检查数字/单位/图号与论文一致（与正文原文比对，不按印象取整）。
+6. **产出与渲染**：能装 python-pptx 则 `deck_to_pptx.py` 生成可编辑 pptx 并回读核对；用平台 office-renderer 渲染 PDF/PNG 预览，检查塌版/字体替换/裁切，预览状态如实填 `--preview-status`。
+7. **交付**：最终产物放 `/app/output`，`deck_result.py` 写 `result.json`（含 case_id 与全部必需字段）；缺口写进 uncertainty，部分完成也交付，不编造分数或数据。
+
+**异常处置**：
+| 情况 | 处置 |
+|---|---|
+| 论文缺图 / 图为位图无法取数 | 该页 evidence 标"位图，无法重取数据，仅引用原图"；不凭空生成曲线 |
+| 页数超上限 | 合并支撑页（方法页、次要结果），在版本记录 `--message` 里写明合并原因 |
+| python-pptx 不可用 | 跳过 pptx，result.json 的 uncertainty 写明，演示稿源照常交付 |
+| 渲染预览不可用 | `--preview-status not-rendered`，uncertainty 写明未做渲染检查 |
+| 模板槽位不足 / 字体缺失 | 本工具不接管模板样式，如实标注限制，不硬塞改坏母版 |
+| 运行中途失败 | 版本快照保证回到上一版；失败步骤如实写进 uncertainty |
 
 ## 边界与失败处理
-- 大纲缺 title / layout 不在四类之内 / bullets 非字符串数组：报错并列出所有问题，不写文件；
+- 大纲缺 title / layout 不在四类之内 / bullets 非字符串数组 / evidence 非字符串：报错并列出所有问题，不写文件；
 - 页码越界、reorder 不是 1..N 的排列、空标题/空要点：报错，不写文件（编辑前先校验，文件不会被改一半）；
 - 文本稿缺 `## 第N页` 结构或页码重复：报错并指出行号；两版页码完全不相交：仍输出全删/全增报告；
 - 页序调整在 diff 中显示为"修改 + 新增/删除"（diff 按页码对齐，不跟踪页面身份）；只比标题与要点，配色/版式/图片不在范围；
-- 演示稿源里以 `# ` 开头但不是首个标题的行按要点处理；讲稿里的 `-->` 会提前结束注释，写入前请避免。
+- 演示稿源里以 `# ` 开头但不是首个标题的行按要点处理；讲稿里的 `-->` 会提前结束注释，写入前请避免；
+- 新增页（add-page）不带证据，需要补 `<!-- 证据: … -->` 或在 result.json 里接受"待确认"标记。
 
 ## 平台运行时约定（Harbor）
 

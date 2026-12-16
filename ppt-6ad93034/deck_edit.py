@@ -16,10 +16,38 @@
   history                    打印版本记录
 页码从 1 起，按文件中的先后顺序。纯标准库；产出纯文本。
 """
-import argparse, datetime, hashlib, json, os, sys
+import argparse, datetime, hashlib, os, sys
 from deck_source import load_deck, save_deck, save_text, export_slides_text, content_hash
 
 MUTATING = {"add-page", "delete-page", "set-title", "add-bullet", "remove-bullet", "move-page", "reorder"}
+
+
+HIST_NAME = "版本记录.md"   # 版本记录统一用 Markdown 纯文本（.jsonl 等格式不在提交包允许类型内）
+
+
+def hist_line(entry):
+    """一条版本记录 → Markdown 单行（| 分隔，便于人和程序都读）。"""
+    parts = [f"v{entry['version']}", entry["time"], entry["op"],
+             f"页数 {entry['pages_before']}→{entry['pages_after']}",
+             entry["content_hash"], entry["summary"]]
+    if entry.get("message"):
+        parts.append(entry["message"])
+    return "- " + " | ".join(parts) + "\n"
+
+
+def parse_hist_line(line):
+    """Markdown 单行 → dict（缺字段容错）。"""
+    parts = [p.strip() for p in line.strip().split(" | ")]
+    if parts and parts[0].startswith("- "):
+        parts[0] = parts[0][2:].strip()
+    if len(parts) < 6 or not parts[0].startswith("v"):
+        return None
+    e = {"version": int(parts[0][1:]), "time": parts[1], "op": parts[2]}
+    m = parts[3]
+    e["pages_before"], e["pages_after"] = (int(x) for x in m.replace("页数", "").split("→"))
+    e["content_hash"], e["summary"] = parts[4], parts[5]
+    e["message"] = parts[6] if len(parts) > 6 else ""
+    return e
 
 
 def get_page(pages, n, what="页码"):
@@ -36,6 +64,10 @@ def show(meta, pages):
             print(f"      {k}. {b}")
         if p["note"]:
             print(f"      讲稿：{p['note'][:40]}{'…' if len(p['note']) > 40 else ''}")
+        if p.get("evidence"):
+            print(f"      证据：{p['evidence'][:40]}{'…' if len(p['evidence']) > 40 else ''}")
+        else:
+            print("      证据：（待补）")
 
 
 def apply(pages, cmd, args):
@@ -84,8 +116,8 @@ def main():
     ap.add_argument("deck"); ap.add_argument("cmd")
     ap.add_argument("args", nargs="*")
     ap.add_argument("--message", default="", help="版本说明（如：按导师意见补 Q&A 页）")
-    ap.add_argument("--history", default=None, help="版本记录文件（默认 <deck目录>/版本记录.jsonl）")
-    ap.add_argument("--no-snapshot", action="store_true", help="不写版本快照（只记 jsonl）")
+    ap.add_argument("--history", default=None, help="版本记录文件（默认 <deck目录>/版本记录.md）")
+    ap.add_argument("--no-snapshot", action="store_true", help="不写版本快照（只记版本记录.md）")
     a, unknown = ap.parse_known_args()   # 子命令自己的选项（--at/--layout/--note）交给下面处理
     a.args = list(a.args) + unknown
 
@@ -94,14 +126,15 @@ def main():
         if a.cmd == "show":
             show(meta, pages); return
         if a.cmd == "history":
-            hist = a.history or os.path.join(os.path.dirname(os.path.abspath(a.deck)), "版本记录.jsonl")
+            hist = a.history or os.path.join(os.path.dirname(os.path.abspath(a.deck)), HIST_NAME)
             if not os.path.exists(hist):
                 print("（尚无版本记录）"); return
             with open(hist, encoding="utf-8") as f:
                 for line in f:
                     if line.strip():
-                        e = json.loads(line)
-                        print(f"v{e['version']:<3} {e['time']}  {e['op']:<13} {e['summary']}" + (f"  ／{e['message']}" if e.get("message") else ""))
+                        e = parse_hist_line(line)
+                        if e:
+                            print(f"v{e['version']:<3} {e['time']}  {e['op']:<13} {e['summary']}" + (f"  ／{e['message']}" if e.get("message") else ""))
             return
         if a.cmd == "export-slides":
             if not a.args:
@@ -132,11 +165,11 @@ def main():
         print(f"错误：{e}"); sys.exit(1)
 
     deck_dir = os.path.dirname(os.path.abspath(a.deck))
-    hist = a.history or os.path.join(deck_dir, "版本记录.jsonl")
+    hist = a.history or os.path.join(deck_dir, HIST_NAME)
     versions = 0
     if os.path.exists(hist):
         with open(hist, encoding="utf-8") as f:
-            versions = sum(1 for line in f if line.strip())
+            versions = sum(1 for line in f if line.strip().startswith("- v"))
     snap_dir = os.path.join(deck_dir, "版本")
     if not a.no_snapshot:
         if versions == 0:   # 首次编辑前，把原始文件留底
@@ -148,7 +181,7 @@ def main():
              "op": a.cmd, "args": [str(x) for x in a.args], "message": a.message, "summary": summary,
              "pages_before": before, "pages_after": len(pages), "content_hash": content_hash(meta, pages)}
     with open(hist, "a", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        f.write(hist_line(entry))
     print(f"v{entry['version']}  {summary}  （{before}→{len(pages)} 页，记录于 {os.path.relpath(hist, deck_dir)}）")
 
 

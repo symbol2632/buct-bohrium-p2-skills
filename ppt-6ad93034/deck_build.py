@@ -30,13 +30,17 @@ def load_outline(path):
         b = p.get("bullets", [])
         if not isinstance(b, list) or any(not isinstance(x, str) for x in b):
             problems.append(f"{pid}: bullets 必须是字符串数组")
+        e = p.get("evidence", "")
+        if e is not None and not isinstance(e, str):
+            problems.append(f"{pid}: evidence 必须是字符串（论文图/表/章节/数据定位）")
     if problems:
         print("错误：大纲不符合 schema：\n  " + "\n  ".join(problems)); sys.exit(1)
     norm = []
     for i, p in enumerate(pages, 1):
         norm.append({"layout": p.get("layout", "content"), "title": str(p["title"]).strip(),
                      "bullets": [x.strip() for x in p.get("bullets", []) if str(x).strip()],
-                     "note": str(p.get("note", "")).strip()})
+                     "note": str(p.get("note", "")).strip(),
+                     "evidence": str(p.get("evidence", "") or "").strip()})
     meta = {"marp": "true", "theme": data.get("meta", {}).get("theme", "default"), "paginate": "true"}
     if data.get("title"):
         meta["title"] = data["title"]
@@ -48,11 +52,16 @@ def load_outline(path):
 
 def summarize(meta, pages, ids):
     n_notes = sum(1 for p in pages if p["note"])
+    n_evid = sum(1 for p in pages if p.get("evidence"))
     print(f"已生成 {len(pages)} 页：")
     for pid, p in zip(ids, pages):
-        flag = "" if p["note"] else "  ⚠ 无讲稿"
-        print(f"  {pid:<4} [{p['layout']:<7}] {p['title'] or '(无标题)'} · 要点 {len(p['bullets'])} 条{flag}")
-    print(f"要点合计 {sum(len(p['bullets']) for p in pages)} 条；带讲稿 {n_notes}/{len(pages)} 页；{content_hash(meta, pages)}")
+        flags = ""
+        if not p["note"]:
+            flags += "  ⚠ 无讲稿"
+        if not p.get("evidence"):
+            flags += "  ⚠ 无证据"
+        print(f"  {pid:<4} [{p['layout']:<7}] {p['title'] or '(无标题)'} · 要点 {len(p['bullets'])} 条{flags}")
+    print(f"要点合计 {sum(len(p['bullets']) for p in pages)} 条；带讲稿 {n_notes}/{len(pages)} 页；带证据 {n_evid}/{len(pages)} 页；{content_hash(meta, pages)}")
 
 
 def main():

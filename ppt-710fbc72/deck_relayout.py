@@ -16,7 +16,7 @@
   - 标题超 title_max → 默认只列入待办；--fix-titles 时截断加"…"
 纯标准库；产出纯文本。示例数据为模拟数据。
 """
-import argparse, os, re, subprocess, sys
+import argparse, json, os, re, subprocess, sys
 from deck_source import dump_deck, save_text
 from deck_template_adapter import parse_mini_yaml
 
@@ -174,8 +174,18 @@ def marp_size(S):
     return None
 
 
-def dump_pages_yaml(pages):
-    out = ["pages:"]
+def dump_pages_yaml(pages, figures=None):
+    out = []
+    if figures:
+        out.append("figures:")
+        for f in figures:
+            if isinstance(f, dict):
+                out.append(f"  - no: {f.get('no', '')}")
+                if f.get("title"):
+                    out.append(f"    title: {f['title']}")
+                if f.get("source"):
+                    out.append(f"    source: {f['source']}")
+    out.append("pages:")
     for p in pages:
         out += [f"  - id: {p['id']}", f"    layout: {p['layout']}", f"    title: {p['title']}"]
         out.append("    bullets: [" + ", ".join(p["bullets"]) + "]")
@@ -209,12 +219,77 @@ def write_report(path, tpl_path, deck_path, S, pages_in, pages_out, rows, todos,
     save_text(path, "\n".join(L) + "\n")
 
 
+def write_result_json(path, case_id, S, pages_in, pages_out, rows, todos, figures, deck_path, tpl_path,
+                      check_stdout=None, check_exit=None, out_dir="."):
+    """汇总一次重排运行 → result.json（平台契约：case_id + 主结果 + 模板套用记录 + 渲染/版本 + 不确定性）。"""
+    passed = total = None
+    bad_lines = []
+    if check_stdout is not None:
+        m = re.search(r"(\d+)/(\d+) 页合规", check_stdout)
+        if m:
+            passed, total = int(m.group(1)), int(m.group(2))
+        bad_lines = [l.strip() for l in check_stdout.splitlines() if l.strip().startswith("✘")]
+
+    uncertainty = []
+    status = "complete"
+    if check_stdout is None:
+        uncertainty.append("未运行自检（--check），结构合规未经校验")
+        status = "partial"
+    if passed is not None and passed < total:
+        uncertainty.append(f"自检 {passed}/{total} 页合规，存在未修复违规")
+        status = "partial"
+    if todos:
+        uncertainty.append(f"{len(todos)} 项人工待办未完成（占位讲稿/续页过渡/超长标题）")
+        status = "partial"
+    fig_bad = [l for l in bad_lines if "figures 登记" in l]
+    if fig_bad:
+        uncertainty.append(f"{len(fig_bad)} 处图表编号未登记，图号与正文引用一致性待确认")
+        status = "partial"
+    if not bad_lines and check_stdout is not None:
+        pass
+
+    result = {
+        "case_id": case_id,
+        "status": status,
+        "main_result": {
+            "pages_in": len(pages_in),
+            "pages_out": len(pages_out),
+            "template_compliance": f"{passed}/{total}" if passed is not None else None,
+            "manual_todos": list(todos),
+        },
+        "template_application": {
+            "slide": {"width_mm": S["w"], "height_mm": S["h"]},
+            "margins_mm": {"top": S["top"], "right": S["right"], "bottom": S["bottom"], "left": S["left"]},
+            "fonts": {"title": S["title_font"], "body": S["body_font"],
+                      "title_size_pt": S["title_size"], "body_size_pt": S["body_size"]},
+            "colors": {"background": S["bg"], "title": S["c_title"], "body": S["c_body"], "accent": S["accent"]},
+            "per_page": [{"id": p["id"], "layout": p["layout"], "font_size_pt": p["font_size"]} for p in pages_out],
+        },
+        "figure_registry": [dict(f) for f in (figures or []) if isinstance(f, dict)],
+        "render_and_versions": {
+            "deck_source": os.path.join(out_dir, "重排后", "slides.md"),
+            "relayout_report": os.path.join(out_dir, "重排对照.md"),
+            "check_report": os.path.join(out_dir, "重排后", "校验报告.txt") if check_stdout is not None else None,
+            "check_exit": check_exit,
+            "pptx": None,
+            "preview_status": "not-rendered",
+        },
+        "sources": [tpl_path, deck_path],
+        "uncertainty": uncertainty or ["无"],
+        "change_log": [f"{r['id']}：{'；'.join(r['acts'])}" for r in rows if r["acts"] != ["按模板套用布局"]],
+    }
+    save_text(path, json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    return result
+
+
 def main():
     ap = argparse.ArgumentParser(description="按模板规范重排文本稿，产出演示稿源")
     ap.add_argument("template"); ap.add_argument("deck")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--check", action="store_true", help="重排后调用 deck_template_adapter.py 自检")
     ap.add_argument("--fix-titles", action="store_true", help="超长标题自动截断（默认只列待办）")
+    ap.add_argument("--case-id", default=None, help="案例 ID；给定则同时写 result.json（平台契约）")
+    ap.add_argument("--result", default=None, help="result.json 输出路径（默认 <out-dir>/result.json）")
     a = ap.parse_args()
     try:
         tpl = parse_mini_yaml(open(a.template, encoding="utf-8").read())
@@ -245,7 +320,7 @@ def main():
         p["class"] = f"{p['layout']}" + (f" fs{p['font_size']}" if p["font_size"] != S["body_size"] else "")
     save_text(os.path.join(after_dir, "slides.md"),
               dump_deck(meta, [{"layout": p["class"], "title": p["title"], "bullets": p["bullets"], "note": p["note"]} for p in pages_out]))
-    save_text(os.path.join(after_dir, "文本稿.yaml"), dump_pages_yaml(pages_out))
+    save_text(os.path.join(after_dir, "文本稿.yaml"), dump_pages_yaml(pages_out, deck.get("figures", [])))
     write_report(os.path.join(a.out_dir, "重排对照.md"), a.template, a.deck, S, pages_in, pages_out, rows, todos, size)
 
     print(f"重排完成：{len(pages_in)} 页 → {len(pages_out)} 页；输出目录 {a.out_dir}")
@@ -255,16 +330,25 @@ def main():
     for t in todos:
         print(f"  - {t}")
 
+    check_stdout, check_exit = None, None
     if a.check:
         here = os.path.dirname(os.path.abspath(__file__))
         res = subprocess.run([sys.executable, "-X", "utf8", os.path.join(here, "deck_template_adapter.py"), a.template,
                               os.path.join(after_dir, "文本稿.yaml")], capture_output=True, text=True, encoding="utf-8")
+        check_stdout, check_exit = res.stdout, res.returncode
         save_text(os.path.join(after_dir, "校验报告.txt"), res.stdout)
         tail = [l for l in res.stdout.splitlines() if l.strip()][-1]
         print(f"自检（deck_template_adapter.py）exit={res.returncode}：{tail}")
         bad = [l for l in res.stdout.splitlines() if l.startswith("✘")]
         for l in bad:
             print(f"  {l}")
+
+    if a.case_id:
+        rj = write_result_json(a.result or os.path.join(a.out_dir, "result.json"), a.case_id, S, pages_in, pages_out,
+                               rows, todos, deck.get("figures", []), a.deck, a.template,
+                               check_stdout=check_stdout, check_exit=check_exit, out_dir=a.out_dir)
+        print(f"result.json：{a.result or os.path.join(a.out_dir, 'result.json')}  status={rj['status']}"
+              f"（{'；'.join(rj['uncertainty']) if rj['uncertainty'] != ['无'] else '无缺口'}）")
 
 
 if __name__ == "__main__":
