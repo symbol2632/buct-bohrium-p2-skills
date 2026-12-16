@@ -80,9 +80,9 @@ def main():
         "render_and_versions": {
             "editable_pptx": a.pptx if pptx_ok else None,
             "preview_status": a.preview_status,
-            "version_record": hist if os.path.exists(hist) else None,
+            "version_record": os.path.basename(hist) if os.path.exists(hist) else None,
             "versions": len(versions),
-            "snapshots_dir": os.path.join(os.path.dirname(os.path.abspath(a.deck)), "版本"),
+            "snapshots_dir": "版本",
         },
         "sources": [s for s in (a.source,) if s] or ["（未提供来源说明）"],
         "uncertainty": uncertainty or ["无"],

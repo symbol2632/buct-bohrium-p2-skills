@@ -15,7 +15,7 @@
   4. `--render` 实跑绘图代码出 PNG/PDF 并回读核对；`--case-id` 写平台契约 `result.json`；
   5. 数据改动后 `python -X utf8 make_plot_spec.py 目录 --check 输出目录/captions.md` 校验图注。
 
-- **GitHub 公开链接**：https://github.com/symbol2632/buct-bohrium-p2-skills/tree/main/challenge-9562cc8d（仓库建好推送后请未登录打开验证）
+- **GitHub 公开链接**：https://github.com/symbol2632/buct-bohrium-p2-skills/tree/main/challenge-9562cc8d
 
 ## 好效果
 

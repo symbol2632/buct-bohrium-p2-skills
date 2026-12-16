@@ -47,13 +47,23 @@ description: 科研数据出版级绘图规格生成器：输入 CSV（循环容
 ## 边界与失败处理
 - 曲线数 > 8：只取前 8 条并提示，避免配色溢出；
 - 数值列缺失/非数值：该行跳过，`skipped_rows` 计数写进规格；
-- 列名不符合任一图型：报错并列出所需列，不猜；
+- 列名不符合任一图型：通用兜底——取前两个数值列作 x/y 轴出图并提示（轴标签用原列名），不因列名不匹配停摆；数值列不足两个才报错并列出所需列；
 - 未知风格档：argparse 直接拒绝并列出可用档名；
 - 多图清单里某图数据文件缺失：跳过该图、提示"不猜图注"，其余图继续；
 - `figures.yaml` 用极简解析（`- ` 条目 + `key: value`），不支持嵌套结构；`data_file` 为空报行号；
 - CV 峰位置取电流最大/最小点，峰电流相近时取到的是网格点，细分数据应先平滑（未实现）；
 - `--render` 时绘图代码按其所在目录的相对路径找 CSV，输出目录与数据不同处时需一并复制数据文件，子进程失败会如实记进 result.json 的 rendered 与 uncertainty；
 - 未加 `--render` 时 result.json 的 uncertainty 会注明"未实跑出图"，status 为 partial——这是如实标注，不是错误。
+
+## 正式案例强执行流程（Harbor 运行时）
+1. 读 `/input/case.json` 与 `task.md`，确认数据文件、图型要求、输出契约字段；数据在 `/input` 下逐个核对存在。
+2. 多图案例先写 `figures.yaml`（每图 fig_id/data_file/data_kind），单图直接跑 `make_plot_spec.py <csv> --out /app/output --render --case-id <case_id>`。
+3. 必须 `--render` 实跑出 PNG/PDF 并回读核对退出码；生成代码用相对路径定位数据（脚本目录→cwd→文件名兜底），不嵌入本机绝对路径。
+4. 列名不匹配电池图型时走通用兜底（前两个数值列作 x/y），在 result.json uncertainty 注明兜底口径，不停摆、不编造列义。
+5. 检查 dq_flags/gray_check：数据质量缺口如实写入图注与 uncertainty；灰度警告时靠线型轮换保可辨，必要时换风格档重跑。
+6. 交付 `/app/output`：plot_spec.json、plot_code*.py、captions.md、渲染 PNG/PDF、result.json（case_id/status/main_result/quality_checks/render_and_versions/sources/uncertainty 齐全）；部分完成也交付并说明缺口。
+
+**异常处置**：数据文件缺失 → 跳过该图并在 uncertainty 说明，不猜图注；matplotlib 缺失 → 交付代码与规格，status 降 partial 并注明未实跑；数值列不足 → 报错列出所需列，交付已完成部分。
 
 ## 平台运行时约定（Harbor）
 

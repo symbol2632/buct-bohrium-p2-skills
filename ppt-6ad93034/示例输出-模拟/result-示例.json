@@ -50,9 +50,9 @@
   "render_and_versions": {
     "editable_pptx": null,
     "preview_status": "not-rendered",
-    "version_record": "D:\\AI中转站\\tasks\\20261216-玻尔赛第二轮迭代\\成果\\ppt-6ad93034\\示例输出-模拟\\编辑后\\版本记录.md",
+    "version_record": "版本记录.md",
     "versions": 6,
-    "snapshots_dir": "D:\\AI中转站\\tasks\\20261216-玻尔赛第二轮迭代\\成果\\ppt-6ad93034\\示例输出-模拟\\编辑后\\版本"
+    "snapshots_dir": "版本"
   },
   "sources": [
     "模拟论文：钠离子电池层状氧化物正极（示例数据）"

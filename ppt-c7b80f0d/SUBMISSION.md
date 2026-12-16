@@ -14,7 +14,7 @@
   3. `slides.md` 用 Marp / Slidev 渲染放映；`--review-only 大纲.md` 可体检任何已有大纲；引用了未登记图号会打"待确认"警告；
   4. 可选 `python -X utf8 outline_to_pptx.py slides.md --out slides.pptx`（需 python-pptx）导出可编辑 pptx，讲稿与证据进备注栏，回读核对。
 
-- **GitHub 公开链接**：https://github.com/symbol2632/buct-bohrium-p2-skills/tree/main/ppt-c7b80f0d（仓库建好推送后请未登录打开验证）
+- **GitHub 公开链接**：https://github.com/symbol2632/buct-bohrium-p2-skills/tree/main/ppt-c7b80f0d
 
 ## 好效果
 
@@ -33,4 +33,4 @@
 
 ## 其他说明
 
-- **输入形态说明**：本 Skill 的输入是**整理好的论文笔记**（Markdown），不是 PDF 或论文全文；正式案例运行时用平台 pdf-text-tool 先提取整理。brief 对输入形态（是否要求直接读取 PDF）的要求尚未核对（待确认），此处不作断言。
+- **输入形态说明**：本 Skill 的输入是**整理好的论文笔记**（Markdown），不是 PDF 或论文全文；正式案例运行时用平台 pdf-text-tool 先提取整理。已对照 brief：正式案例先用平台 pdf-text-tool 提取论文文本，再整理成笔记输入本 Skill。

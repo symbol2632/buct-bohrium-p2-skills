@@ -413,7 +413,7 @@ def main():
             "figure_registry": [{"no": k, **v} for k, v in figures.items()],
             "render_and_versions": {
                 "marp_outline": args.out,
-                "pptx": args.pptx if pptx_ok else None,
+                "pptx": os.path.basename(args.pptx) if pptx_ok else None,
                 "preview_status": "not-rendered",
             },
             "sources": [args.notes],

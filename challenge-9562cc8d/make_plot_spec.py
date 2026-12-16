@@ -96,7 +96,8 @@ def detect_kind(rows, series_col):
     for k in ("cv", "gcd", "cycle"):
         if KINDS[k]["x"] in cols and KINDS[k]["y"] in cols:
             return k
-    sys.exit(f"错误：无法识别图型。需要以下列之一：cycle+capacity_mAh_g（循环）/ voltage_V+current_mA（CV）/ capacity_mAh_g+voltage_V（充放电）；实际列 {sorted(cols)}")
+    print(f"提示: 列名 {sorted(cols)} 不匹配已知电池图型，走通用兜底（前两个数值列作 x/y）")
+    return "cycle"  # 占位图型，load_series 随后按数值列重映射 x/y
 
 
 def load_series(path, kind, series_col=None):
@@ -106,7 +107,25 @@ def load_series(path, kind, series_col=None):
     if not series_col:
         series_col = next((c for c in SERIES_COLS if c in rows[0]), None)
     k = kind or detect_kind(rows, series_col)
-    spec = KINDS[k]
+    spec = dict(KINDS[k])
+    if spec["x"] not in rows[0] or spec["y"] not in rows[0]:
+        # 通用兜底：列名不匹配电池图型时，取前两个数值列作 x/y，不报错停摆
+        num_cols = []
+        for c in rows[0]:
+            if c == series_col:
+                continue
+            ok = 0
+            for r in rows[:20]:
+                try:
+                    float((r.get(c) or "").strip()); ok += 1
+                except ValueError:
+                    pass
+            if ok >= max(1, len(rows[:20]) // 2):
+                num_cols.append(c)
+        if len(num_cols) >= 2:
+            print(f"提示: 列名不匹配 {k} 图型，通用兜底用 {num_cols[0]} / {num_cols[1]} 作 x/y 轴")
+            spec["x"], spec["y"] = num_cols[0], num_cols[1]
+            spec["xlabel"], spec["ylabel"] = num_cols[0], num_cols[1]
     series, skipped = {}, 0
     for r in rows:
         try:
@@ -122,7 +141,7 @@ def load_series(path, kind, series_col=None):
             series[sid].sort()
     if not series:
         sys.exit("错误：没有一条有效数据点")
-    return series, series_col, k, skipped
+    return series, series_col, k, skipped, {"x": spec["x"], "y": spec["y"], "xlabel": spec["xlabel"], "ylabel": spec["ylabel"]}
 
 
 def caption_stats(kind, series):
@@ -155,8 +174,10 @@ def caption_stats(kind, series):
     return "；".join(parts)
 
 
-def build_code(style, kind, series, series_col, data_rel, out_stem, panel=None):
-    S, spec = STYLES[style], KINDS[kind]
+def build_code(style, kind, series, series_col, data_rel, out_stem, panel=None, xy=None):
+    S, spec = STYLES[style], dict(KINDS[kind])
+    if xy:  # 通用兜底的实际 x/y 列与轴标签
+        spec.update(xy)
     lines = [
         "# -*- coding: utf-8 -*-",
         f"# 自动生成 by make_plot_spec.py（style={style}, kind={kind}）。运行前 pip install matplotlib",
@@ -165,7 +186,13 @@ def build_code(style, kind, series, series_col, data_rel, out_stem, panel=None):
         "matplotlib.use('Agg')  # 无界面环境也能出图；需要弹窗预览时改为 TkAgg 并取消最后一行注释",
         "import matplotlib.pyplot as plt",
         "",
-        f"DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), {data_rel!r})",
+        f"_DATA_REL = {data_rel!r}",
+        "_HERE = os.path.dirname(os.path.abspath(__file__))",
+        "DATA_FILE = next((c for c in [os.path.join(_HERE, _DATA_REL),",
+        "    os.path.join(os.getcwd(), _DATA_REL),",
+        "    os.path.join(_HERE, os.path.basename(_DATA_REL)),",
+        "    os.path.join(os.getcwd(), os.path.basename(_DATA_REL))] if os.path.exists(c)),",
+        "    os.path.join(_HERE, _DATA_REL))",
         f"SERIES_COL = {series_col!r}",
         f"XCOL, YCOL = {spec['x']!r}, {spec['y']!r}",
         "SORT_BY_X = " + ("True" if spec["sort"] else "False"),
@@ -233,15 +260,15 @@ def read_figures_yaml(path):
 
 
 def rel_or_abs(path, base):
+    """始终返回相对路径（允许 ../），绝不嵌入本机绝对路径。"""
     try:
-        rel = os.path.relpath(path, base)
-        return rel.replace("\\", "/") if not rel.startswith("..") else path
-    except ValueError:
-        return path
+        return os.path.relpath(path, base).replace("\\", "/")
+    except ValueError:  # 跨盘符等：退回文件名，运行时在脚本目录/cwd 定位
+        return os.path.basename(path)
 
 
 def process_one(csv_path, style, kind, fig_title, fig_id, outdir, series_col=None, panel=None):
-    series, series_col, kind, skipped = load_series(csv_path, kind, series_col)
+    series, series_col, kind, skipped, xy = load_series(csv_path, kind, series_col)
     S = STYLES[style]
     if len(series) > 8:
         keep = sorted(series)[:8]
@@ -272,7 +299,7 @@ def process_one(csv_path, style, kind, fig_title, fig_id, outdir, series_col=Non
     code = None
     if outdir:
         stem = f"plot_code_fig{fig_id}_{kind}"
-        code = build_code(style, kind, series, series_col, rel_or_abs(csv_path, outdir), stem, panel=panel)
+        code = build_code(style, kind, series, series_col, rel_or_abs(csv_path, outdir), stem, panel=panel, xy=xy)
     return spec, caption, code, stem if outdir else None
 
 
@@ -429,7 +456,8 @@ def main():
     print(json.dumps(spec, ensure_ascii=False, indent=2))
     print("\n== plot_code.py（读 CSV 出图，可直接保存运行）==")
     print(code if code else build_code(args.style, spec["kind"], load_series(args.input, spec["kind"], spec["series_col"])[0],
-                                        spec["series_col"], rel_or_abs(args.input, os.getcwd()), "plot_code"))
+                                        spec["series_col"], rel_or_abs(args.input, os.getcwd()), "plot_code",
+                                        xy=load_series(args.input, spec["kind"], spec["series_col"])[4]))
     print("\n== caption_draft.md ==")
     print(caption)
     if outdir:

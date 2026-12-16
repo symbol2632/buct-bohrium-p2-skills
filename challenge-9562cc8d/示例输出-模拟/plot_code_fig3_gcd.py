@@ -5,7 +5,13 @@ import csv, os, matplotlib
 matplotlib.use('Agg')  # 无界面环境也能出图；需要弹窗预览时改为 TkAgg 并取消最后一行注释
 import matplotlib.pyplot as plt
 
-DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'D:\\AI中转站\\tasks\\20261216-玻尔赛第二轮迭代\\成果\\challenge-9562cc8d\\示例输入\\fig3_gcd.csv')
+_DATA_REL = '../示例输入/fig3_gcd.csv'
+_HERE = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = next((c for c in [os.path.join(_HERE, _DATA_REL),
+    os.path.join(os.getcwd(), _DATA_REL),
+    os.path.join(_HERE, os.path.basename(_DATA_REL)),
+    os.path.join(os.getcwd(), os.path.basename(_DATA_REL))] if os.path.exists(c)),
+    os.path.join(_HERE, _DATA_REL))
 SERIES_COL = 'sample_id'
 XCOL, YCOL = 'capacity_mAh_g', 'voltage_V'
 SORT_BY_X = False
