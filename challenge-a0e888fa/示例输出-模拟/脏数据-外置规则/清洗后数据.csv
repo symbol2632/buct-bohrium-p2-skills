@@ -1,0 +1,10 @@
+cycle,value_mg_L,flag,source_row
+1,1.234,outlier,2
+2,0.120,ok,3
+3,,below_lod,4
+4,,below_lod,5
+5,0.121,ok,6
+2,,duplicate,7
+6,,missing,8
+7,0.124,ok,9
+8,,missing,10

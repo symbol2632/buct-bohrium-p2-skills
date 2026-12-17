@@ -1,23 +1,62 @@
 [
   {
     "fig_id": "1",
-    "data_file": "fig1_cycle.csv",
-    "data_sha256_8": "90b63896",
-    "kind": "cycle",
-    "series_col": "cell_id",
-    "n_series": 3,
-    "skipped_rows": 0,
+    "data_file": "concrete_like.csv",
+    "data_sha256_8": "e04b1175",
+    "kind": "heatmap_corr",
+    "chart_choice": {
+      "selected": "heatmap_corr",
+      "reason": "无分类列且有 6 个数值列：相关矩阵热图一次呈现两两相关，色标固定 -1~1 并逐格标注，避免逐张散点翻看",
+      "rejected": [
+        {
+          "chart": "pie",
+          "reason": "饼图用角度编码数值，人眼对角度差异不敏感，类别≥3 时夸大或掩盖差异；构成比较改用带百分比标注的条形图"
+        },
+        {
+          "chart": "scatter",
+          "reason": "6 个数值列两两组合有 15 张散点，翻看成本高；已选热图汇总，个别关系可再补散点"
+        }
+      ],
+      "purpose": "correlation",
+      "wide": true
+    },
+    "n_rows": 51,
+    "columns_profile": {
+      "水泥_kg": {
+        "type": "numeric",
+        "n_missing": 0
+      },
+      "矿渣_kg": {
+        "type": "numeric",
+        "n_missing": 0
+      },
+      "水_kg": {
+        "type": "numeric",
+        "n_missing": 0
+      },
+      "减水剂_kg": {
+        "type": "numeric",
+        "n_missing": 0
+      },
+      "龄期_day": {
+        "type": "numeric",
+        "n_missing": 1
+      },
+      "抗压强度_MPa": {
+        "type": "numeric",
+        "n_missing": 0
+      }
+    },
+    "skipped_or_missing_cells": 1,
     "dq_flags": [
-      "A 有效点仅 4 个（<5，统计结论可信度低）",
-      "B 有效点仅 4 个（<5，统计结论可信度低）",
-      "C 有效点仅 4 个（<5，统计结论可信度低）"
+      "列 龄期_day 缺失 1 个值（按缺失跳过，不插补）"
     ],
     "gray_check": {
-      "min_lum_diff": 0.061,
-      "warn": "相邻曲线亮度差 0.06 < 0.1，灰度打印可能难分（绘图代码已轮换线型，仍建议核灰度稿）"
+      "min_lum_diff": 0.023,
+      "warn": "相邻系列亮度差 0.02 < 0.1，灰度打印可能难分（绘图代码已轮换线型，仍建议核灰度稿）"
     },
     "panel": "(a)",
-    "error_bars": "无（单条曲线，非平行样均值；统计值见图注文字）",
+    "error_bars": "无（该图型不涉及组内重复）",
     "style": "joule",
     "style_note": "Cell Press 全宽：宽 174 mm",
     "style_source": "Cell Press 图件指南（单栏 8.5 cm / 1.5 栏 11.4 cm / 全宽 17.4 cm，Arial 6–8 pt）：https://www.cell.com/information-for-authors/figure-guidelines",
@@ -26,52 +65,117 @@
     "dpi": 300,
     "font": "Arial",
     "font_size": 8,
-    "line_w": 1.2,
-    "xlabel": "Cycle number",
-    "ylabel": "Capacity (mAh g$^{-1}$)"
+    "line_w": 1.2
   },
   {
     "fig_id": "2",
-    "data_file": "fig2_cv.csv",
-    "data_sha256_8": "ab58f0c3",
-    "kind": "cv",
-    "series_col": "scan_rate",
-    "n_series": 3,
-    "skipped_rows": 0,
-    "dq_flags": [],
+    "data_file": "iris_like.csv",
+    "data_sha256_8": "122e559a",
+    "kind": "box",
+    "chart_choice": {
+      "selected": "box",
+      "reason": "分类组内的数值分布：箱线图给出中位数/四分位距/离群点，比逐组直方图省空间",
+      "rejected": [
+        {
+          "chart": "pie",
+          "reason": "饼图用角度编码数值，人眼对角度差异不敏感，类别≥3 时夸大或掩盖差异；构成比较改用带百分比标注的条形图"
+        },
+        {
+          "chart": "histogram",
+          "reason": "每组一张直方图占用面板多，组间对齐困难"
+        }
+      ],
+      "purpose": "distribution",
+      "wide": false
+    },
+    "n_rows": 92,
+    "columns_profile": {
+      "sepal_length_cm": {
+        "type": "numeric",
+        "n_missing": 0
+      },
+      "sepal_width_cm": {
+        "type": "numeric",
+        "n_missing": 0
+      },
+      "petal_length_cm": {
+        "type": "numeric",
+        "n_missing": 1
+      },
+      "petal_width_cm": {
+        "type": "numeric",
+        "n_missing": 0
+      },
+      "species": {
+        "type": "categorical",
+        "n_unique": 3,
+        "n_missing": 0
+      }
+    },
+    "skipped_or_missing_cells": 1,
+    "dq_flags": [
+      "列 petal_length_cm 缺失 1 个值（按缺失跳过，不插补）"
+    ],
     "gray_check": {
-      "min_lum_diff": 0.232,
-      "warn": null
+      "min_lum_diff": 0.023,
+      "warn": "相邻系列亮度差 0.02 < 0.1，灰度打印可能难分（绘图代码已轮换线型，仍建议核灰度稿）"
     },
     "panel": "(b)",
-    "error_bars": "无（曲线图，不加误差线）",
-    "style": "nature",
-    "style_note": "Nature 单栏：宽 89 mm",
-    "style_source": "Nature 图件指南（单栏 89 mm / 双栏 183 mm，字号 5–7 pt）：https://www.nature.com/nature/for-authors/final-submission",
-    "width_in": 3.5,
-    "height_in": 2.6,
+    "error_bars": "组内重复值取均值±标准差（bar/box 场景自动计算）",
+    "style": "joule",
+    "style_note": "Cell Press 全宽：宽 174 mm",
+    "style_source": "Cell Press 图件指南（单栏 8.5 cm / 1.5 栏 11.4 cm / 全宽 17.4 cm，Arial 6–8 pt）：https://www.cell.com/information-for-authors/figure-guidelines",
+    "width_in": 6.85,
+    "height_in": 4.3,
     "dpi": 300,
     "font": "Arial",
-    "font_size": 7,
-    "line_w": 1.0,
-    "xlabel": "Voltage (V vs. Li/Li$^{+}$)",
-    "ylabel": "Current (mA)"
+    "font_size": 8,
+    "line_w": 1.2
   },
   {
     "fig_id": "3",
-    "data_file": "fig3_gcd.csv",
-    "data_sha256_8": "22663c79",
-    "kind": "gcd",
-    "series_col": "sample_id",
-    "n_series": 2,
-    "skipped_rows": 0,
+    "data_file": "sales_monthly.csv",
+    "data_sha256_8": "7f517a31",
+    "kind": "line",
+    "chart_choice": {
+      "selected": "line",
+      "reason": "存在日期/时间列 + 数值列：趋势随时间连续变化，折线沿时间轴连线最直观；散点不体现先后顺序",
+      "rejected": [
+        {
+          "chart": "pie",
+          "reason": "饼图用角度编码数值，人眼对角度差异不敏感，类别≥3 时夸大或掩盖差异；构成比较改用带百分比标注的条形图"
+        },
+        {
+          "chart": "bar",
+          "reason": "并列柱把连续时间切成离散块，且点数多时柱体拥挤"
+        },
+        {
+          "chart": "heatmap_corr",
+          "reason": "热图表达变量间相关，不表达随时间的变化"
+        }
+      ],
+      "purpose": "trend",
+      "wide": false
+    },
+    "n_rows": 18,
+    "columns_profile": {
+      "月份": {
+        "type": "datetime",
+        "n_missing": 0
+      },
+      "销售额_万元": {
+        "type": "numeric",
+        "n_missing": 0
+      }
+    },
+    "skipped_or_missing_cells": 0,
     "dq_flags": [],
     "gray_check": {
       "min_lum_diff": 0.199,
       "warn": null
     },
     "panel": "(c)",
-    "error_bars": "无（曲线图，不加误差线）",
+    "error_bars": "无（该图型不涉及组内重复）",
     "style": "joule",
     "style_note": "Cell Press 全宽：宽 174 mm",
     "style_source": "Cell Press 图件指南（单栏 8.5 cm / 1.5 栏 11.4 cm / 全宽 17.4 cm，Arial 6–8 pt）：https://www.cell.com/information-for-authors/figure-guidelines",
@@ -80,8 +184,6 @@
     "dpi": 300,
     "font": "Arial",
     "font_size": 8,
-    "line_w": 1.2,
-    "xlabel": "Capacity (mAh g$^{-1}$)",
-    "ylabel": "Voltage (V vs. Li/Li$^{+}$)"
+    "line_w": 1.2
   }
 ]

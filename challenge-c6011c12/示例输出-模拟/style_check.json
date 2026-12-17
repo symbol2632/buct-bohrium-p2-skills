@@ -3,7 +3,7 @@
   "case_id": "0103-mock",
   "figures": [
     {
-      "figure": "示例输出-模拟\\figures\\unified_fig1.svg",
+      "figure": "unified_fig1.svg",
       "figure_id": "fig1",
       "status": "PASS",
       "object_counts": {
@@ -18,10 +18,11 @@
         "研磨",
         "900 °C, 10 h（模拟条件）"
       ],
-      "issues": []
+      "issues": [],
+      "asset_notes": []
     },
     {
-      "figure": "示例输出-模拟\\figures\\unified_fig2.svg",
+      "figure": "unified_fig2.svg",
       "figure_id": "fig2",
       "status": "PASS",
       "object_counts": {
@@ -36,10 +37,11 @@
         "Raman",
         "依次进行（模拟）"
       ],
-      "issues": []
+      "issues": [],
+      "asset_notes": []
     },
     {
-      "figure": "示例输出-模拟\\figures\\unified_fig3.svg",
+      "figure": "unified_fig3.svg",
       "figure_id": "fig3",
       "status": "PASS",
       "object_counts": {
@@ -56,10 +58,11 @@
         "5C",
         "模拟数据，仅用于演示"
       ],
-      "issues": []
+      "issues": [],
+      "asset_notes": []
     },
     {
-      "figure": "示例输出-模拟\\figures\\unified_fig4.svg",
+      "figure": "unified_fig4.svg",
       "figure_id": "fig4",
       "status": "PASS",
       "object_counts": {
@@ -74,7 +77,8 @@
         "负极",
         "示意，非按比例"
       ],
-      "issues": []
+      "issues": [],
+      "asset_notes": []
     }
   ],
   "summary": {

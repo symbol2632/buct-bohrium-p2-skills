@@ -1,33 +1,17 @@
 {
+  "case_id": "0103-mock",
   "figures": [
-    {
-      "figure_id": "fig1",
-      "svg": "figures/unified_fig1.svg",
-      "png": null,
-      "role": "unify"
-    },
-    {
-      "figure_id": "fig2",
-      "svg": "figures/unified_fig2.svg",
-      "png": null,
-      "role": "unify"
-    },
-    {
-      "figure_id": "fig3",
-      "svg": "figures/unified_fig3.svg",
-      "png": null,
-      "role": "unify"
-    },
-    {
-      "figure_id": "fig4",
-      "svg": "figures/unified_fig4.svg",
-      "png": null,
-      "role": "add"
-    }
+    "figures/unified_fig1.svg",
+    "figures/unified_fig2.svg",
+    "figures/unified_fig3.svg",
+    "figures/unified_fig4.svg",
+    "figures/unified_fig1.png",
+    "figures/unified_fig2.png",
+    "figures/unified_fig3.png",
+    "figures/unified_fig4.png"
   ],
   "style_config": "style_config.json",
   "asset_mapping": "asset_mapping.json",
   "check_report": "style_check.json",
-  "notes": "模拟案例。4 张 SVG 均由 series_style.py apply 按案例 style_reference 套用配色/字体/线宽/画布；fig4 为新增图，先按配置重排为横向（3 个节点，文字不变），再套用样式；check 4/4 PASS（原图 0/4）。本机无 SVG→PNG 转换器，PNG 预览未生成（png 字段为 null）。本例未调用生图模型。",
-  "case_id": "0103-mock"
+  "notes": "模拟示例：SVG 经 series_style.py apply 确定性统一（含素材图标注入），check 4/4 PASS；PNG 预览由 resvg_py 实测生成；add 图 fig4 先按配置重排为横向再 apply。模拟数据，非真实研究。"
 }

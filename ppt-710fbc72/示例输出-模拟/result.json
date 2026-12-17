@@ -1,14 +1,11 @@
 {
-  "case_id": "CASE-DEMO-001",
-  "status": "partial",
+  "case_id": "CASE-DEMO-TPL",
+  "status": "complete",
   "main_result": {
-    "pages_in": 6,
-    "pages_out": 7,
-    "template_compliance": "7/7",
-    "manual_todos": [
-      "p4-续2：续页讲稿为占位「（承接上页）」，需补写",
-      "p5：原稿无讲稿，已放占位「（待补讲稿）」，需人工补写"
-    ]
+    "pages_in": 3,
+    "pages_out": 3,
+    "template_compliance": "3/3",
+    "manual_todos": []
   },
   "template_application": {
     "slide": {
@@ -22,83 +19,50 @@
       "left": 20
     },
     "fonts": {
-      "title": "Microsoft YaHei",
-      "body": "Microsoft YaHei",
+      "title": "sans-serif",
+      "body": "sans-serif",
       "title_size_pt": 32,
       "body_size_pt": 22
     },
     "colors": {
       "background": "#FFFFFF",
-      "title": "#1F3864",
+      "title": "#333333",
       "body": "#333333",
-      "accent": "#C00000"
+      "accent": null
     },
     "per_page": [
       {
         "id": "p1",
-        "layout": "title",
+        "layout": "Title Slide",
         "font_size_pt": 22
       },
       {
         "id": "p2",
-        "layout": "content",
-        "font_size_pt": 20
+        "layout": "Title and Content",
+        "font_size_pt": 22
       },
       {
         "id": "p3",
-        "layout": "content",
-        "font_size_pt": 22
-      },
-      {
-        "id": "p4",
-        "layout": "content",
-        "font_size_pt": 20
-      },
-      {
-        "id": "p4-续2",
-        "layout": "content",
-        "font_size_pt": 22
-      },
-      {
-        "id": "p5",
-        "layout": "content",
-        "font_size_pt": 22
-      },
-      {
-        "id": "p6",
-        "layout": "end",
+        "layout": "Title and Content",
         "font_size_pt": 22
       }
     ]
   },
-  "figure_registry": [
-    {
-      "no": "图3",
-      "title": "循环 200 次充放电曲线",
-      "source": "论文图3（模拟）"
-    }
-  ],
+  "figure_registry": [],
   "render_and_versions": {
-    "deck_source": "示例输出-模拟\\重排后\\slides.md",
-    "relayout_report": "示例输出-模拟\\重排对照.md",
-    "check_report": "示例输出-模拟\\重排后\\校验报告.txt",
+    "deck_source": "slides.md",
+    "relayout_report": "重排对照.md",
+    "check_report": "校验报告.txt",
     "check_exit": 0,
     "pptx": null,
     "preview_status": "not-rendered"
   },
   "sources": [
-    "示例输入/模板规范-模拟.yaml",
-    "示例输入/文本稿-待重排-模拟.yaml"
+    "template_spec_draft.yaml",
+    "deck_draft.yaml"
   ],
   "uncertainty": [
-    "2 项人工待办未完成（占位讲稿/续页过渡/超长标题）",
-    "1 处图表编号未登记，图号与正文引用一致性待确认"
+    "无"
   ],
-  "change_log": [
-    "p1：布局 'cover' 不在模板中→改用 content；首页规则→title",
-    "p2：要点1 45 字>30→保留 30 字（截断），全文移入讲稿",
-    "p4：要点 8 条>6→拆为 2 页（本页 6 条）",
-    "p4-续2：要点 8 条>6→拆为续页（本页 2 条）",
-    "p5：缺讲稿→放占位"
-  ]
+  "change_log": []
 }

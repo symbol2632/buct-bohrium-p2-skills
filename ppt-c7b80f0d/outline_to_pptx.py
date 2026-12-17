@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-大纲导出器：paper_to_outline.py 生成的 Marp 大纲 → 真正可编辑的 .pptx（16:9，文字为文本框）
-用法: python -X utf8 outline_to_pptx.py slides.md --out slides.pptx
+大纲导出器 v4：paper_to_outline.py 生成的 Marp 大纲 → 真正可编辑的 .pptx
+用法:
+  python -X utf8 outline_to_pptx.py slides.md --out slides.pptx                        （v3：新建 16:9，文字为文本框）
+  python -X utf8 outline_to_pptx.py slides.md --out slides.pptx --pptx-template 真实模板.pptx
+      （v4 新增：写进真实模板——首页用含居中标题的版式、其余页用含正文占位符的版式，内容写进真实占位符，
+        母版/版式/主题继承真实发生；版式匹配不上回退并逐页记录；回读版式继承序列/标题填充/备注覆盖/整册几何一致性）
 依赖: python-pptx（pip install python-pptx）。产物为二进制，按比赛要求放临时目录，不进提交包。
 规则：`## 标题` → 页标题；`- ` 行 → 要点文本框；`_配图位：…_` → 要点框末尾灰色占位行；
 `<!-- 讲稿: … -->` → 演讲者备注；`<!-- 证据: … -->` → 追加进备注，页级证据随片可查。
-回读核对页数 / 文本框数 / 备注覆盖。
 """
 import argparse, os, re, sys
 
@@ -53,6 +56,8 @@ def parse_outline(text):
 def main():
     ap = argparse.ArgumentParser(description="Marp 大纲 → 可编辑 pptx（讲稿/证据入备注）")
     ap.add_argument("outline"); ap.add_argument("--out", required=True)
+    ap.add_argument("--pptx-template", default=None,
+                    help="真实 pptx 模板：按版式写入并继承占位符（v4；不给则走 v3 新建 16:9）")
     a = ap.parse_args()
     try:
         from pptx import Presentation
@@ -69,6 +74,64 @@ def main():
         print("错误：未解析到任何 '## ' 页"); sys.exit(1)
 
     GRAY = RGBColor(0x88, 0x88, 0x88)
+    note_of = lambda p: p["note"] + (f" ｜ 证据: {p['evid']}" if p["evid"] else "")
+
+    if a.pptx_template:
+        # ---- v4：写进真实模板（占位符继承真实发生）----
+        prs = Presentation(a.pptx_template)
+        layouts = list(prs.slide_masters[0].slide_layouts)
+        title_lay = next((l for l in layouts if any(str(ph.placeholder_format.type).startswith("CENTER_TITLE") for ph in l.placeholders)), None)
+        body_lay = next((l for l in layouts if any(str(ph.placeholder_format.type) in ("BODY", "OBJECT", "TEXT")
+                                                   or "BODY" in str(ph.placeholder_format.type) for ph in l.placeholders)), None)
+        if title_lay is None:
+            title_lay = layouts[0]
+        if body_lay is None:
+            body_lay = title_lay
+        used = []
+        for i, p in enumerate(pages):
+            lay = title_lay if i == 0 else body_lay
+            s = prs.slides.add_slide(lay)
+            tph = next((ph for ph in s.placeholders
+                        if ph.placeholder_format.idx == 0 or str(ph.placeholder_format.type).startswith("TITLE")), None)
+            if tph is not None and tph.has_text_frame:
+                tph.text_frame.text = p["title"]
+            bph = next((ph for ph in s.placeholders
+                        if ph is not tph and ("BODY" in str(ph.placeholder_format.type) or "OBJECT" in str(ph.placeholder_format.type)
+                                              or "TEXT" in str(ph.placeholder_format.type))), None)
+            if bph is not None and bph.has_text_frame:
+                items = list(p["bullets"]) or ["（本页无要点）"]
+                bf = bph.text_frame
+                bf.text = items[0]
+                for b in items[1:]:
+                    bf.add_paragraph().text = b
+            n = note_of(p)
+            if n.strip():
+                s.notes_slide.notes_text_frame.text = n
+            used.append(lay.name)
+        prs.save(a.out)
+
+        chk = Presentation(a.out)
+        n = len(chk.slides)
+        filled, notes_n, geo = 0, 0, set()
+        for sl in chk.slides:
+            t = next((ph for ph in sl.placeholders
+                      if ph.placeholder_format.idx == 0 or str(ph.placeholder_format.type).startswith("TITLE")), None)
+            if t is not None:
+                filled += 1 if t.has_text_frame and t.text_frame.text.strip() else 0
+                if t.left is not None:
+                    geo.add((round(t.left.mm), round(t.top.mm), round(t.width.mm), round(t.height.mm)))
+            if sl.has_notes_slide and sl.notes_slide.notes_text_frame.text.strip():
+                notes_n += 1
+        print(f"已生成 {a.out}（真实模板模式）：{n} 页（源 {len(pages)} 页）")
+        print(f"版式继承：首页 {used[0]}，其余 {used[1] if len(used) > 1 else '-'}（逐页序列 {used}）")
+        print(f"标题占位符填充 {filled}/{n} 页；备注 {notes_n}/{n} 页")
+        print(f"批量一致性：整册正文页标题框几何 {'一致 ✔' if len(geo) <= len(set(used)) else f'{len(geo)} 种（逐页版式继承已记录）'}")
+        if n != len(pages) or filled < n:
+            print("回读不一致 ✘"); sys.exit(1)
+        print("真实模板套用回读：一致 ✔")
+        return
+
+    # ---- v3：新建 16:9 ----
     prs = Presentation()
     W, H = Mm(338.3), Mm(190.5)
     prs.slide_width, prs.slide_height = W, H
@@ -97,7 +160,7 @@ def main():
         s.shapes.title.width, s.shapes.title.height = W - 2 * M_SIDE, TITLE_H
         body.left, body.top = M_SIDE, M_TOP + TITLE_H + GAP
         body.width, body.height = W - 2 * M_SIDE, H - M_TOP - TITLE_H - GAP - Mm(14)
-        note = p["note"] + (f" ｜ 证据: {p['evid']}" if p["evid"] else "")
+        note = note_of(p)
         if note.strip():
             s.notes_slide.notes_text_frame.text = note
     prs.save(a.out)

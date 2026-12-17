@@ -8,11 +8,13 @@ series_style.py —— 系列图样式配置：生成 / 套用 / 核对 / 转 PN
   python series_style.py png   <in.svg> <out.png>
 
 init  ：从案例（参考样式、素材、图稿列表）生成 style_config.json 骨架；能自动填的填上，填不上的写 null 并在终端列出「待确认」；
-        同时读取每张原图的文字，写进 figures[i].labels，供 check 核对「原有内容未丢失」。
-apply ：把样式配置确定性套用到一张 SVG（按 data-object 上色、统一字体字号线宽画布），其余内容不动 —— 兜底方案 / 新图落地用。
-check ：逐图核对画布、颜色是否出自色板、字体族与字号、线宽、对象数量、布局方向、原有文字是否保留；不通过 exit 1。
-png   ：SVG 转 PNG 预览：依次尝试 cairosvg / rsvg-convert / inkscape / magick，都不可用 exit 2。
-纯标准库（png 子命令依赖外部工具）。示例数据为模拟数据。
+        同时读取每张原图的文字，写进 figures[i].labels，供 check 核对「原有内容未丢失」；素材清单与目录写进配置。
+apply ：把样式配置确定性套用到一张 SVG（按 data-object 上色、统一字体字号线宽画布、圆角），并把配置的素材图标注入对应对象组
+        （嵌套 <svg data-asset>，颜色跟随对象色）；其余内容不动 —— 兜底方案 / 新图落地用。
+check ：逐图核对画布、颜色是否出自色板、字体族与字号、线宽、圆角、对象数量、布局方向、原有文字是否保留，
+        以及素材落实（配置了素材的对象缺图标 / 素材用错对象 / 素材替代节点文字）；不通过 exit 1。
+png   ：SVG 转 PNG 预览：依次尝试 cairosvg / resvg_py / svglib / rsvg-convert / inkscape / magick，都不可用 exit 2。
+纯标准库（png 子命令依赖可选渲染库或外部工具）。示例数据为模拟数据。
 """
 import json
 import os
@@ -26,6 +28,26 @@ SVG_NS = "http://www.w3.org/2000/svg"
 XLINK_NS = "http://www.w3.org/1999/xlink"
 ET.register_namespace("", SVG_NS)
 ET.register_namespace("xlink", XLINK_NS)
+
+
+def clean_path(p):
+    """产物 JSON 里的路径一律相对化：Windows 绝对路径只留目录名/文件名，其余原样（含 /input 这类 POSIX 路径）。"""
+    if not isinstance(p, str) or not p:
+        return p
+    if re.match(r"^[A-Za-z]:[\\/]", p):
+        base = os.path.basename(p.rstrip("\\/"))
+        return base if base else p
+    return p
+
+
+def resolve_dir(p, anchor=None):
+    """把配置里的目录解析回可用路径：原值 / 相对 anchor（配置文件所在目录）/ 相对 cwd。"""
+    if not isinstance(p, str) or not p:
+        return p
+    for c in (p, os.path.join(anchor, p) if anchor else None, os.path.join(os.getcwd(), p)):
+        if c and os.path.isdir(c):
+            return c
+    return p
 NS = {"s": SVG_NS}
 SHAPES = {"rect", "circle", "ellipse", "path", "polygon", "polyline"}
 ORIENT_ALIAS = {"horizontal": "left-to-right", "lr": "left-to-right", "横向": "left-to-right",
@@ -75,6 +97,8 @@ def svg_texts(path):
 def cmd_init(a):
     plan = json.load(open(a[0], encoding="utf-8"))
     out = a[a.index("--out") + 1] if "--out" in a else os.path.join(os.path.dirname(os.path.abspath(a[0])), "style_config.json")
+    plan_dir = os.path.dirname(os.path.abspath(a[0]))
+    input_dir = resolve_dir(plan.get("input_dir", "."), anchor=plan_dir)
     st = plan.get("style_reference") or {}
     rules = st.get("rules", st) if isinstance(st, dict) else {}
     src = plan.get("style_reference_source") or "待确认"
@@ -95,7 +119,7 @@ def cmd_init(a):
     figures = []
     for fg in plan.get("figures", []):
         p = fg.get("path")
-        labels = svg_texts(os.path.join(plan.get("input_dir", "."), p)) if p and fg.get("exists") else []
+        labels = svg_texts(os.path.join(input_dir, p)) if p and fg.get("exists") else []
         figures.append({"figure_id": fg["figure_id"], "source_path": p, "role": fg.get("role"), "orientation": fg.get("orientation"),
                         "object_counts": fg.get("object_counts") or {}, "keep": fg.get("keep") or {}, "labels": labels,
                         "output_svg": f"unified_{fg['figure_id']}.svg", "output_png": f"unified_{fg['figure_id']}.png"})
@@ -107,6 +131,9 @@ def cmd_init(a):
         "line": {"stroke_px": line.get("stroke_px"), "color": line.get("color", "#333333"), "arrow": line.get("arrow", True)},
         "layout": {"orientation": layout.get("orientation"), "node_shape": layout.get("node_shape", "rounded-rect"), "rx": layout.get("rx", 10)},
         "objects": objects, "figures": figures,
+        "assets": {"dir": clean_path(plan.get("input_dir", ".")), "list": plan.get("assets", []),
+                   "embed": True, "size_px": 24, "required": False,
+                   "_说明": "embed=apply 是否把素材注入对象组；size_px=图标边长；required=True 时缺图标算 FAIL，False 时只提示（素材可选）"},
     }
     todo = []
     if not cfg["font"]["family"]:
@@ -139,7 +166,7 @@ def cmd_init(a):
         json.dump(cfg, f, ensure_ascii=False, indent=2)
     am_path = os.path.join(os.path.dirname(os.path.abspath(out)), "asset_mapping.json")
     with open(am_path, "w", encoding="utf-8") as f:
-        json.dump({"schema": "asset-mapping/1", "case_id": plan.get("case_id"), "input_dir": plan.get("input_dir"),
+        json.dump({"schema": "asset-mapping/1", "case_id": plan.get("case_id"), "input_dir": clean_path(plan.get("input_dir")),
                    "objects": objects, "source": "case.assets + style_reference"}, f, ensure_ascii=False, indent=2)
     print(f"素材对应关系已写出 {am_path}")
     print(f"style_config 骨架已写出 {out}：对象 {len(objects)} 类，图稿 {len(figures)} 张，已自动读取原图文字 {sum(len(f['labels']) for f in figures)} 条")
@@ -148,6 +175,66 @@ def cmd_init(a):
         print(f"  ? {t}")
     print("填完后删除 _todo 字段，再执行 apply / check。")
     sys.exit(0)
+
+
+def embed_assets(root, cfg, assets_dir):
+    """把配置的素材图标注入对应对象组（嵌套 <svg data-asset>，currentColor 跟随对象色）。幂等：已有 data-asset 的组跳过。"""
+    acfg = cfg.get("assets") or {}
+    if not acfg.get("embed", True):
+        return {"embedded": [], "skipped": ["素材注入已关闭（assets.embed=false）"]}
+    size = float(acfg.get("size_px") or 24)
+    rep = {"embedded": [], "skipped": []}
+    for g in root.iter(f"{{{SVG_NS}}}g"):
+        obj = g.get("data-object")
+        if not obj or any(el.get("data-asset") for el in g.iter()):
+            continue
+        spec = cfg.get("objects", {}).get(obj) or {}
+        asset_rel = spec.get("asset")
+        if not asset_rel:
+            continue
+        apath = os.path.join(assets_dir or acfg.get("dir") or ".", asset_rel)
+        if not os.path.exists(apath):
+            rep["skipped"].append(f"{obj}: 素材不存在 {asset_rel}")
+            continue
+        if not asset_rel.lower().endswith(".svg"):
+            rep["skipped"].append(f"{obj}: 非 SVG 素材，不内嵌（{asset_rel}），请在生成时由执行者放置")
+            continue
+        try:
+            aroot = ET.parse(apath).getroot()
+        except Exception as e:  # noqa: BLE001
+            rep["skipped"].append(f"{obj}: 素材解析失败 {asset_rel}（{e}）")
+            continue
+        xs, ys = [], []
+        for el in g.iter():
+            if q(el.tag) in SHAPES:
+                for k in ("x", "cx"):
+                    if el.get(k):
+                        try:
+                            xs.append(float(el.get(k)) + (float(el.get("width") or 0) if k == "x" else 0))
+                        except ValueError:
+                            pass
+                for k in ("y", "cy"):
+                    if el.get(k):
+                        try:
+                            ys.append(float(el.get(k)) + (float(el.get("height") or 0) if k == "y" else 0))
+                        except ValueError:
+                            pass
+        if not (xs and ys):
+            rep["skipped"].append(f"{obj}: 无法定位对象组边界，未注入素材")
+            continue
+        inner = ET.SubElement(g, f"{{{SVG_NS}}}svg")
+        inner.set("data-asset", obj)
+        inner.set("x", str(min(xs) + 4))
+        inner.set("y", str(min(ys) + 4))
+        inner.set("width", str(size))
+        inner.set("height", str(size))
+        inner.set("viewBox", aroot.get("viewBox") or f"0 0 {aroot.get('width') or size} {aroot.get('height') or size}")
+        inner.set("color", spec.get("color") or cfg["line"]["color"])
+        inner.set("stroke-width", "2")
+        for child in list(aroot):
+            inner.append(child)
+        rep["embedded"].append(f"{obj} ← {asset_rel}")
+    return rep
 
 
 def cmd_apply(a):
@@ -188,7 +275,19 @@ def cmd_apply(a):
             report["unknown_objects"].append(obj)
             continue
         report["restyled_groups"] += 1
+        gparents = {c: p for p in g.iter() for c in p}
+
+        def in_asset_subtree(el):
+            cur = gparents.get(el)
+            while cur is not None:
+                if cur.get("data-asset"):
+                    return True
+                cur = gparents.get(cur)
+            return False
+
         for el in g.iter():
+            if in_asset_subtree(el):
+                continue  # 素材图标内部不改：图标颜色经 currentColor 跟随对象色
             tag = q(el.tag)
             if tag in SHAPES:
                 if tag in ("rect", "circle", "ellipse") or el.get("fill") not in (None, "none"):
@@ -230,9 +329,23 @@ def cmd_apply(a):
         if ln.get("stroke") not in (None, "none") and parents.get(ln) is not None and not parents[ln].get("data-object"):
             ln.set("stroke", cfg["line"]["color"])
             ln.set("stroke-width", str(cfg["line"]["stroke_px"]))
+    # 素材注入（配置了 asset 的对象组左上角嵌套图标；--assets-dir 覆盖素材目录）
+    assets_dir = cfg.get("assets", {}).get("dir") if isinstance(cfg.get("assets"), dict) else None
+    if assets_dir:
+        assets_dir = resolve_dir(assets_dir, anchor=os.path.dirname(os.path.abspath(cfg_path)))
+    if "--assets-dir" in a:
+        assets_dir = resolve_dir(a[a.index("--assets-dir") + 1])
+    arep = embed_assets(root, cfg, assets_dir)
     os.makedirs(os.path.dirname(os.path.abspath(out_svg)), exist_ok=True)
     tree.write(out_svg, encoding="utf-8", xml_declaration=True)
-    print(f"已套用样式 → {out_svg}：对象组 {report['restyled_groups']} 个" + (f"；未配置颜色的对象 {report['unknown_objects']}（未改）" if report["unknown_objects"] else ""))
+    msg = f"已套用样式 → {out_svg}：对象组 {report['restyled_groups']} 个"
+    if arep["embedded"]:
+        msg += f"；注入素材 {len(arep['embedded'])} 处（{'；'.join(arep['embedded'])}）"
+    if arep["skipped"]:
+        msg += f"；素材未注入 {len(arep['skipped'])} 处（{'；'.join(arep['skipped'])}）"
+    if report["unknown_objects"]:
+        msg += f"；未配置颜色的对象 {report['unknown_objects']}（未改）"
+    print(msg)
     sys.exit(1 if report["unknown_objects"] else 0)
 
 
@@ -278,7 +391,19 @@ def cmd_check(a):
             counts[obj] = counts.get(obj, 0) + 1
             spec = cfg["objects"].get(obj)
             want = parse_color(spec["color"]) if spec and spec.get("color") else None
+            gparents = {c: p for p in g.iter() for c in p}
+
+            def in_asset_subtree(el):
+                cur = gparents.get(el)
+                while cur is not None:
+                    if cur.get("data-asset"):
+                        return True
+                    cur = gparents.get(cur)
+                return False
+
             for el in g.iter():
+                if in_asset_subtree(el):
+                    continue  # 素材图标内部几何/颜色不按节点画法核对
                 tag = q(el.tag)
                 if tag not in SHAPES:
                     continue
@@ -288,6 +413,34 @@ def cmd_check(a):
                 sw = el.get("stroke-width")
                 if sw and abs(float(sw) - float(cfg["line"]["stroke_px"])) > 0.1:
                     issues.append(f"对象「{obj}」线宽 {sw} ≠ 配置 {cfg['line']['stroke_px']}")
+                if tag == "rect" and cfg["layout"].get("node_shape") == "rounded-rect" and cfg["layout"].get("rx") is not None:
+                    anc, keep = parents.get(el), False
+                    while anc is not None:
+                        if anc.get("data-keep-shape"):
+                            keep = True
+                            break
+                        anc = parents.get(anc)
+                    rx = el.get("rx")
+                    if rx is not None and not keep and abs(float(rx) - float(cfg["layout"]["rx"])) > 0.1:
+                        issues.append(f"对象「{obj}」圆角 rx {rx} ≠ 配置 {cfg['layout']['rx']}")
+        # 素材落实（brief 维度1：指定对象与素材用对）
+        acfg = cfg.get("assets") or {}
+        asset_required = bool(acfg.get("required"))
+        asset_notes = []
+        configured_assets = {o: (s or {}).get("asset") for o, s in (cfg.get("objects") or {}).items() if (s or {}).get("asset")}
+        for g in root.iter(f"{{{SVG_NS}}}g"):
+            obj = g.get("data-object")
+            if not obj:
+                continue
+            has_icon = any(el.get("data-asset") for el in g.iter())
+            has_text = any(q(el.tag) == "text" for el in g.iter())
+            if obj in configured_assets and not has_icon:
+                msg = f"对象「{obj}」缺素材图标（配置 {configured_assets[obj]}）"
+                (issues if asset_required else asset_notes).append(msg if asset_required else f"△ {msg}（素材可选）")
+            if has_icon and obj not in configured_assets:
+                issues.append(f"素材出现在未配置素材的对象「{obj}」上（素材用错对象）")
+            if has_icon and not has_text:
+                issues.append(f"对象「{obj}」只有图标没有文字（素材不得替代节点文字）")
         want_counts = fc.get("object_counts") or {}
         for k, n in want_counts.items():
             got = sum(counts.values()) if k == "_total" else counts.get(k, 0)
@@ -359,11 +512,14 @@ def cmd_check(a):
         issues = [f"{k} ×{v}" if v > 1 else k for k, v in uniq.items()]
         ok = not issues
         n_fail += 0 if ok else 1
-        results.append({"figure": p, "figure_id": fid, "status": "PASS" if ok else "FAIL", "object_counts": counts,
-                        "orientation": orient, "texts": texts, "issues": issues})
+        results.append({"figure": clean_path(p), "figure_id": fid, "status": "PASS" if ok else "FAIL", "object_counts": counts,
+                        "orientation": orient, "texts": texts, "issues": issues,
+                        "asset_notes": asset_notes})
         print(f"\n== 校验 {os.path.basename(p)} ==")
         for it in issues:
             print(f"✘ {it}")
+        for it in asset_notes:
+            print(f"  {it}")
         print("✔ 全部符合样式配置。结论：PASS" if ok else f"结论：FAIL（{len(issues)} 处）")
     doc = {"schema": "series-style-check/1", "case_id": cfg.get("case_id"), "figures": results,
            "summary": {"total": len(results), "pass": len(results) - n_fail, "fail": n_fail}}
@@ -386,7 +542,30 @@ def cmd_png(a):
         cairosvg.svg2png(url=in_svg, write_to=out_png, output_width=1200)
         print(f"PNG 预览（cairosvg）→ {out_png}")
         sys.exit(0)
-    except ImportError:
+    except Exception:  # noqa: BLE001  ImportError 或缺系统 DLL 都降级
+        pass
+    try:
+        import resvg_py  # type: ignore
+        b = resvg_py.svg_to_bytes(svg_path=in_svg, width=1200)
+        b = bytes(b) if not isinstance(b, (bytes, bytearray)) else b
+        with open(out_png, "wb") as f:
+            f.write(b)
+        print(f"PNG 预览（resvg_py）→ {out_png}")
+        sys.exit(0)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from svglib.svglib import svg2rlg  # type: ignore
+        from reportlab.graphics import renderPM  # type: ignore
+        d = svg2rlg(in_svg)
+        k = 1200.0 / d.width if d.width else 1.0
+        d.scale(k)
+        d.width *= k
+        d.height *= k
+        renderPM.drawToFile(d, out_png, fmt="PNG")
+        print(f"PNG 预览（svglib+reportlab）→ {out_png}")
+        sys.exit(0)
+    except Exception:  # noqa: BLE001
         pass
     for tool, cmd in (("rsvg-convert", ["rsvg-convert", in_svg, "-o", out_png]), ("inkscape", ["inkscape", in_svg, "--export-type=png", f"--export-filename={out_png}"]),
                      ("magick", ["magick", "-density", "200", in_svg, out_png])):
@@ -394,7 +573,7 @@ def cmd_png(a):
             subprocess.run(cmd, check=True)
             print(f"PNG 预览（{tool}）→ {out_png}")
             sys.exit(0)
-    print("无可用 SVG→PNG 转换器（cairosvg / rsvg-convert / inkscape / magick）：请用生图模型按 SVG 原样渲染，并在 result.json 说明。")
+    print("无可用 SVG→PNG 渲染（cairosvg / resvg_py / svglib / rsvg-convert / inkscape / magick）：请用生图模型按 SVG 原样渲染，并在 result.json 说明。")
     sys.exit(2)
 
 

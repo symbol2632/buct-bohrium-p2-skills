@@ -1,0 +1,5 @@
+{
+  "unit_scale": {"ug/mL": {"to": "mg/L", "factor": 0.001}, "ug/ml": {"to": "mg/L", "factor": 0.001}},
+  "na_tokens": ["tbd"],
+  "lod_tokens": ["n.d."]
+}

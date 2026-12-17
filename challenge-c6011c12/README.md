@@ -26,7 +26,7 @@ python scripts/write_result.py write /app/work/case_plan.json /app/work/result_v
 |---|---|
 | `SKILL.md` | 执行流程、硬规则、两张提示词模板、核对清单、重试、产出清单 |
 | `scripts/case_parser.py` | 发现式解析 case.json / task.md（图稿列表、素材、参考样式、交付格式） |
-| `scripts/series_style.py` | `init` 配置骨架；`apply` 确定性套用样式到 SVG；`check` 逐图核对；`png` 转预览 |
+| `scripts/series_style.py` | `init` 配置骨架（含素材注入开关）；`apply` 确定性套用样式到 SVG 并注入素材图标；`check` 逐图核对（含素材落实与圆角）；`png` 转预览 |
 | `scripts/write_result.py` | 按 output_contract 生成 / 校验 result.json |
 | `示例输入/` | 模拟 case.json、task.md、4 张图稿 SVG、2 个图标素材 |
 | `示例输出.md` / `示例输出-模拟/` | 实跑记录与产物（统一后 4 张 SVG、配置、素材对应、核对报告、result.json、提示词示例） |

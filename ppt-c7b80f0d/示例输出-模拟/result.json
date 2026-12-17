@@ -1,45 +1,44 @@
 {
-  "case_id": "CASE-DEMO-001",
+  "case_id": "CASE-DEMO-PAPER",
   "status": "partial",
   "main_result": {
-    "outline": "示例输出-模拟/slides.md",
+    "outline": "slides.md",
     "pages": 6,
-    "bullets_total": 16,
+    "max_slides": 6,
+    "audience": "课题组组会",
+    "bullets_total": 21,
     "pages_with_notes": 6,
     "pages_with_evidence": 4
   },
   "evidence_mapping": [
     {
       "page": 1,
-      "title": "磷酸铁锂碳包覆改性研究笔记（模拟）",
+      "title": "基于硅碳复合负极的锂离子电池性能研究",
       "evidence": "备页（无正文对应）",
       "figure_refs": []
     },
     {
       "page": 2,
       "title": "研究背景与目的",
-      "evidence": "「背景」第1条,第2条,第3条",
+      "evidence": "「背景」第1条,第2条,第3条,第4条",
       "figure_refs": []
     },
     {
       "page": 3,
       "title": "实验/计算方法",
-      "evidence": "「方法」第1条,第2条,第3条",
+      "evidence": "「方法」第1条,第2条,第3条,第4条",
       "figure_refs": []
     },
     {
       "page": 4,
       "title": "结果 1（数据支撑）",
-      "evidence": "「结果」第1条,第2条,第3条,第4条",
-      "figure_refs": [
-        "图3",
-        "图4"
-      ]
+      "evidence": "「结果」第3条,第5条,第6条,第1条",
+      "figure_refs": []
     },
     {
       "page": 5,
       "title": "结论与下一步",
-      "evidence": "「结论」第1条,第2条,第3条",
+      "evidence": "「结论」第1条,第2条,第3条,第4条",
       "figure_refs": []
     },
     {
@@ -51,22 +50,36 @@
   ],
   "figure_registry": [
     {
+      "no": "图1",
+      "title": "图1：不同循环次数下的充放电曲线",
+      "section": "图表登记"
+    },
+    {
+      "no": "图2",
+      "title": "图2：循环保持率曲线",
+      "section": "图表登记"
+    },
+    {
       "no": "图3",
-      "title": "10 wt% 与 5 wt% 样品的首圈充放电曲线（模拟，沿用论文原图编号）",
+      "title": "图3：倍率性能柱状图",
       "section": "图表登记"
     }
   ],
   "render_and_versions": {
-    "marp_outline": "示例输出-模拟/slides.md",
-    "pptx": "c7-slides.pptx",
+    "marp_outline": "slides.md",
+    "pptx": null,
     "preview_status": "not-rendered"
   },
   "sources": [
-    "示例输入/论文笔记-模拟.md"
+    "笔记草案.md"
   ],
   "uncertainty": [
-    "图号 图4 未登记，图号与正文引用一致性待确认",
-    "7 条要点超 30 字，上片前需压缩"
+    "4 条要点超 30 字，上片前需压缩",
+    "可编辑 pptx 未导出（可用 outline_to_pptx.py）"
   ],
-  "change_log": []
+  "change_log": [
+    "合并「方法（续）：关键条件」入「实验/计算方法」",
+    "删非数据结果页「结果 2（待补数据）」（4 条要点摘要移入前一页讲稿）",
+    "删非数据结果页「结果 3（待补数据）」（3 条要点摘要移入前一页讲稿）"
+  ]
 }

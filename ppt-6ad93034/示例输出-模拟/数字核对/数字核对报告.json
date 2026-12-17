@@ -1,0 +1,39 @@
+{
+  "schema": "deck-verify/1",
+  "deck": "slides.md",
+  "source": "论文源文-模拟.txt",
+  "pages": [
+    {
+      "page": 1,
+      "title": "锂离子电池高镍正极研究",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "page": 2,
+      "title": "关键数据",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "page": 3,
+      "title": "阻抗与表征",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "page": 4,
+      "title": "有问题的一页",
+      "issues": [
+        "「250」源文未找到（页 4 要点：电阻 250 Ω（源文无此数）…）",
+        "「图5」未在源文出现（页 4）"
+      ],
+      "warnings": [
+        "「183」疑似四舍五入（源文为 182.6）"
+      ]
+    }
+  ],
+  "issues": 2,
+  "warnings": 1,
+  "status": "fail"
+}

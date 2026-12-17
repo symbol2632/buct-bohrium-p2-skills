@@ -1,0 +1,76 @@
+# 模板规范草案（由 deck_ingest.py 从真实 pptx 自动生成，可人工修订后投给重排器）
+layouts:
+  - name: Title Slide
+    title_max: 18
+    bullets_max: 8
+    bullet_max: 40
+    note_required: false
+  - name: Title and Content
+    title_max: 18
+    bullets_max: 8
+    bullet_max: 40
+    note_required: true
+  - name: Section Header
+    title_max: 18
+    bullets_max: 8
+    bullet_max: 40
+    note_required: true
+  - name: Two Content
+    title_max: 18
+    bullets_max: 8
+    bullet_max: 40
+    note_required: true
+  - name: Comparison
+    title_max: 18
+    bullets_max: 8
+    bullet_max: 40
+    note_required: true
+  - name: Title Only
+    title_max: 18
+    bullets_max: 8
+    bullet_max: 40
+    note_required: false
+  - name: Blank
+    title_max: 40
+    bullets_max: 8
+    bullet_max: 40
+    note_required: false
+  - name: Content with Caption
+    title_max: 18
+    bullets_max: 8
+    bullet_max: 40
+    note_required: true
+  - name: Picture with Caption
+    title_max: 18
+    bullets_max: 8
+    bullet_max: 40
+    note_required: true
+  - name: Title and Vertical Text
+    title_max: 18
+    bullets_max: 8
+    bullet_max: 40
+    note_required: true
+  - name: Vertical Title and Text
+    title_max: 18
+    bullets_max: 8
+    bullet_max: 40
+    note_required: true
+rules:
+  default_layout: Title and Content
+  first_layout: Title Slide
+style:
+  slide.width: 338
+  slide.height: 190
+  margins.top: 16
+  margins.right: 20
+  margins.bottom: 16
+  margins.left: 20
+  fonts.title: Calibri
+  fonts.body: Calibri
+  fonts.title_size: 32
+  fonts.body_size: 20
+  colors.background: "#FFFFFF"
+  colors.title: "#000000"
+  colors.body: "#000000"
+  colors.accent: "#4F81BD"
+# 注：以上 colors 取自模板 clrScheme；属性级落地用 deck_export.py，占位符级继承用 --pptx-template

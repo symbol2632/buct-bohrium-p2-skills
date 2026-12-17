@@ -1,0 +1,8 @@
+{
+  "deck_title": "数字核对自测演示-干净",
+  "pages": [
+    {"layout": "title", "title": "锂离子电池高镍正极研究", "bullets": ["模拟研究汇报"], "note": "开场"},
+    {"layout": "content", "title": "关键数据", "bullets": ["首次放电比容量 182.6 mAh/g", "库仑效率 91.4%", "500 圈后容量保持率 84.2%", "电荷转移电阻 156.3 Ω"], "note": "全部可溯源"},
+    {"layout": "content", "title": "图表引用", "bullets": ["CV 曲线见图1", "循环性能见图2", "XRD 见表1"], "note": "图号核对"}
+  ]
+}

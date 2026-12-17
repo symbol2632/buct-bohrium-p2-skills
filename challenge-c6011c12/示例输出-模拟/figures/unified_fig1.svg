@@ -15,11 +15,15 @@
   <g data-object="process">
     <rect x="225" y="90" width="150" height="70" rx="10" fill="#2E86C1" stroke="#333333" stroke-width="2" />
     <text class="label" x="300" y="131" font-size="14" text-anchor="middle" fill="#FFFFFF" font-family="Arial">煅烧</text>
-  </g>
+  <svg data-asset="process" x="379.0" y="164.0" width="24.0" height="24.0" viewBox="0 0 48 48" color="#2E86C1" stroke-width="2"><path d="M19 6h10M21 6v12L10 38a3 3 0 0 0 3 4h22a3 3 0 0 0 3-4L27 18V6" />
+  <path d="M15 30h18" />
+</svg></g>
   <line x1="375" y1="125" x2="415" y2="125" stroke="#333333" stroke-width="2" marker-end="url(#arrow)" />
   <g data-object="process">
     <rect x="420" y="90" width="150" height="70" rx="10" fill="#2E86C1" stroke="#333333" stroke-width="2" />
     <text class="label" x="495" y="131" font-size="14" text-anchor="middle" fill="#FFFFFF" font-family="Arial">研磨</text>
-  </g>
+  <svg data-asset="process" x="574.0" y="164.0" width="24.0" height="24.0" viewBox="0 0 48 48" color="#2E86C1" stroke-width="2"><path d="M19 6h10M21 6v12L10 38a3 3 0 0 0 3 4h22a3 3 0 0 0 3-4L27 18V6" />
+  <path d="M15 30h18" />
+</svg></g>
   <text class="note" x="30" y="200" font-size="11" fill="#666666" font-family="Arial">900 °C, 10 h（模拟条件）</text>
 </svg>

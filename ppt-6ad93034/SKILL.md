@@ -1,6 +1,6 @@
 ---
 name: deck-builder-editor
-description: 学术 PPT 生成与编辑工具：把结构化大纲（JSON）或 "## 第N页" 文本稿生成为可编辑的演示稿源（Marp 兼容 Markdown，纯文本），每页可挂论文图/表/章节级证据定位；再用命令做增删页、改标题/要点、调顺序等编辑并自动留版本记录与快照；新旧版本可做 git 式逐页 diff；一键汇总 result.json（含 case_id、证据映射、渲染与版本记录、不确定性）；可选转成真正可编辑的 .pptx。适合组会/答辩 PPT 从大纲到改稿的全流程，不产二进制进包。
+description: 学术 PPT 生成与编辑工具：把结构化大纲（JSON）或 "## 第N页" 文本稿生成为可编辑的演示稿源（Marp 兼容 Markdown，纯文本），每页可挂论文图/表/章节级证据定位；再用命令做增删页、改标题/要点、调顺序等编辑并自动留版本记录与快照；新旧版本可做 git 式逐页 diff；逐页数字/图号与论文原文溯源核对（防按印象取整）；一键汇总 result.json（含 case_id、证据映射、数字核对、渲染与版本记录、不确定性）；可选转成真正可编辑的 .pptx（独立 16:9，或 --pptx-template 写入真实模板继承母版样式）。适合组会/答辩 PPT 从大纲到改稿的全流程，不产二进制进包。
 ---
 
 # SKILL：演示稿生成与编辑器（学术 PPT · 生成 / 编辑 / 改稿对照）
@@ -20,9 +20,12 @@ description: 学术 PPT 生成与编辑工具：把结构化大纲（JSON）或 
                                  │
             slide_diff_report.py ◀── 新旧两版 slides.md（或 "## 第N页" 文本稿）→ 逐页 diff 报告
                                  │
-            deck_result.py ──▶ result.json（case_id + 主结果 + 页级证据映射 + 渲染/版本记录 + 不确定性）
+            deck_result.py ──▶ result.json（case_id + 主结果 + 页级证据映射 + 数字溯源核对 + 渲染/版本记录 + 不确定性）
                                  │
-            deck_to_pptx.py（可选，需 python-pptx）──▶ 真正可编辑的 .pptx（文字为文本框）
+            deck_verify.py ◀────── slides.md + 论文源文本 → 逐页数字/图号溯源核对（防"按印象取整"）
+                                 │
+            deck_to_pptx.py（可选，需 python-pptx）──▶ 真正可编辑的 .pptx
+              （独立新建 16:9 模式，或 --pptx-template 写入真实模板、继承母版样式）
 ```
 1. **生成**：`python -X utf8 deck_build.py 示例输入/大纲-模拟.json --out slides.md --check`
    - 大纲 schema：`{title, meta:{presenter,date,theme}, pages:[{id, layout, title, bullets:[…], note, evidence}]}`；
@@ -43,12 +46,22 @@ description: 学术 PPT 生成与编辑工具：把结构化大纲（JSON）或 
 4. **页级证据映射**：演示稿源每页可写 `<!-- 证据: 论文图3 / 第4章 4.2节 -->`（生成时由大纲 `evidence` 字段自动写入）；
    `deck_result.py` 汇总为逐页 evidence_mapping，缺证据的页自动标"待确认"并把 status 降为 partial。
 5. **汇总 result.json（平台契约）**：
-   `python -X utf8 deck_result.py --case-id <案例ID> --deck slides.md --out result.json [--pptx slides.pptx] --preview-status rendered --source "论文标题"`
+   `python -X utf8 deck_result.py --case-id <案例ID> --deck slides.md --out result.json [--pptx slides.pptx] --preview-status rendered --source "论文标题" [--verify 数字核对报告.json]`
    - 字段：`case_id`、`status`（complete/partial，自动判定）、`main_result`（页数/要点/讲稿统计/内容哈希）、
-     `evidence_mapping`（逐页证据定位）、`render_and_versions`（pptx、预览状态、版本记录、快照目录）、
+     `evidence_mapping`（逐页证据定位）、`number_check`（数字溯源核对结论，未运行时如实标注）、`render_and_versions`（pptx、预览状态、版本记录、快照目录）、
      `sources`、`uncertainty`（缺口如实列出）、`change_log`（版本记录摘要）。
-6. **转成 .pptx（可选）**：`python -X utf8 deck_to_pptx.py slides.md --out slides.pptx`（需 `pip install python-pptx`）
-   - 产出 16:9，标题/要点为可编辑文本框，讲稿写入备注栏；脚本回读核对"文本框数/图片数"。
+   - `--verify` 接 deck_verify.py 的 JSON：核对有硬伤（✘）时 status 降为 partial 并写 uncertainty。
+6. **数字溯源核对（防"按印象取整/抄错数字"）**：
+   `python -X utf8 deck_verify.py slides.md 论文源文本.txt --out 数字核对报告.txt [--json 数字核对.json]`
+   - 先用 pdf-text-tool 等提取论文正文存成 txt，再逐页核对页面里的数字与 图N/表N/Fig.N 引用；
+   - 全半角/千分位自动归一；页面数字在源文找不到 → ✘ 源文未找到；页面写 183 而源文是 182.6 → ⚠ 疑似四舍五入；
+     源文 15.23 页面写 15 → ⚠ 疑似取整；页面引用的图号表号源文中不存在 → ✘；
+   - exit 0 无硬伤；exit 1 有 ✘（此时必须逐条回源改正，不许带着硬伤交付）。
+7. **转成 .pptx（可选）**：`python -X utf8 deck_to_pptx.py slides.md --out slides.pptx`（需 `pip install python-pptx`）
+   - 独立模式：16:9，标题/要点为可编辑文本框，讲稿写入备注栏；脚本回读核对"文本框数/图片数"。
+   - **模板模式**（案例要求"既定母版下成稿"时必须用）：`python -X utf8 deck_to_pptx.py slides.md --out slides.pptx --pptx-template 模板.pptx`
+     —— 页面按版式写进真实模板（首页→首个含标题占位符的版式，正文页→首个含正文占位符的版式），继承母版字体/配色/页脚，**不修改任何母版与版式**，讲稿进备注；
+     生成后逐页回读：版式继承序列、标题填充、备注覆盖、整册正文页标题框几何一致性；核对不一致 exit 1。
 
 ## 演示稿源格式（Marp 兼容，纯文本）
 ```markdown
@@ -79,8 +92,8 @@ paginate: true
 2. **提主线**：从正文划出问题、方法、关键结果、限制，列出每个结果对应的图/表/数据位置（这决定每页 evidence）。
 3. **建页**：写大纲 JSON（每页含 title/bullets/note/evidence），`deck_build.py --check` 生成并回读；核对页数不超上限、每页一个主张。
 4. **编辑迭代**：按案例指令用 `deck_edit.py` 逐条执行，每步留版本记录与快照；改动来源写进 `--message`。
-5. **逐页核对**：`slide_diff_report.py` 对照改前改后；逐页检查数字/单位/图号与论文一致（与正文原文比对，不按印象取整）。
-6. **产出与渲染**：能装 python-pptx 则 `deck_to_pptx.py` 生成可编辑 pptx 并回读核对；用平台 office-renderer 渲染 PDF/PNG 预览，检查塌版/字体替换/裁切，预览状态如实填 `--preview-status`。
+5. **逐页核对**：`slide_diff_report.py` 对照改前改后；`deck_verify.py` 逐页核对数字/单位/图号与论文正文一致（与原文比对，不按印象取整；有 ✘ 必须改到 0 处再交付）。
+6. **产出与渲染**：案例给了模板 pptx 则 `deck_to_pptx.py --pptx-template` 在既定母版下成稿（改一页不改坏母版）；没给模板可用独立 16:9 模式。用平台 office-renderer 渲染 PDF/PNG 预览，检查塌版/字体替换/裁切，预览状态如实填 `--preview-status`。
 7. **交付**：最终产物放 `/app/output`，`deck_result.py` 写 `result.json`（含 case_id 与全部必需字段）；缺口写进 uncertainty，部分完成也交付，不编造分数或数据。
 
 **异常处置**：
@@ -88,9 +101,12 @@ paginate: true
 |---|---|
 | 论文缺图 / 图为位图无法取数 | 该页 evidence 标"位图，无法重取数据，仅引用原图"；不凭空生成曲线 |
 | 页数超上限 | 合并支撑页（方法页、次要结果），在版本记录 `--message` 里写明合并原因 |
+| 数字核对报 ✘ | 该数字回源改正或删除，不按印象取整；改正后重跑 deck_verify.py 至 0 处硬伤 |
+| 数字核对报 ⚠ 取整 | 补全小数或改写为"约 183 mAh/g"并在讲稿注明是约数 |
 | python-pptx 不可用 | 跳过 pptx，result.json 的 uncertainty 写明，演示稿源照常交付 |
 | 渲染预览不可用 | `--preview-status not-rendered`，uncertainty 写明未做渲染检查 |
-| 模板槽位不足 / 字体缺失 | 本工具不接管模板样式，如实标注限制，不硬塞改坏母版 |
+| 模板版式里找不到标题/正文占位符 | 换版式或该页跳过填充（不硬造文本框破坏版式），限制如实写进 uncertainty |
+| 模板文件损坏 / 不是 pptx | 报错退出；退回独立 16:9 模式并在 uncertainty 写明"未在既定母版下成稿" |
 | 运行中途失败 | 版本快照保证回到上一版；失败步骤如实写进 uncertainty |
 
 ## 边界与失败处理

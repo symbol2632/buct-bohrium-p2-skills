@@ -219,8 +219,17 @@ def write_report(path, tpl_path, deck_path, S, pages_in, pages_out, rows, todos,
     save_text(path, "\n".join(L) + "\n")
 
 
-def write_result_json(path, case_id, S, pages_in, pages_out, rows, todos, figures, deck_path, tpl_path,
-                      check_stdout=None, check_exit=None, out_dir="."):
+def rel_out(p):
+    """契约里的路径一律相对化，绝不嵌入本机绝对路径。"""
+    if not p:
+        return p
+    try:
+        return os.path.relpath(p).replace("\\", "/")
+    except ValueError:
+        return os.path.basename(p)
+
+
+def write_result_json(path, case_id, S, pages_in, pages_out, rows, todos, figures, deck_path, tpl_path,                      check_stdout=None, check_exit=None, out_dir="."):
     """汇总一次重排运行 → result.json（平台契约：case_id + 主结果 + 模板套用记录 + 渲染/版本 + 不确定性）。"""
     passed = total = None
     bad_lines = []
@@ -267,14 +276,14 @@ def write_result_json(path, case_id, S, pages_in, pages_out, rows, todos, figure
         },
         "figure_registry": [dict(f) for f in (figures or []) if isinstance(f, dict)],
         "render_and_versions": {
-            "deck_source": os.path.join(out_dir, "重排后", "slides.md"),
-            "relayout_report": os.path.join(out_dir, "重排对照.md"),
-            "check_report": os.path.join(out_dir, "重排后", "校验报告.txt") if check_stdout is not None else None,
+            "deck_source": rel_out(os.path.join(out_dir, "重排后", "slides.md")),
+            "relayout_report": rel_out(os.path.join(out_dir, "重排对照.md")),
+            "check_report": rel_out(os.path.join(out_dir, "重排后", "校验报告.txt")) if check_stdout is not None else None,
             "check_exit": check_exit,
             "pptx": None,
             "preview_status": "not-rendered",
         },
-        "sources": [tpl_path, deck_path],
+        "sources": [rel_out(tpl_path), rel_out(deck_path)],
         "uncertainty": uncertainty or ["无"],
         "change_log": [f"{r['id']}：{'；'.join(r['acts'])}" for r in rows if r["acts"] != ["按模板套用布局"]],
     }

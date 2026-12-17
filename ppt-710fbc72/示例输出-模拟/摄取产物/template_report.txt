@@ -1,0 +1,92 @@
+== 模板摄取报告 ==
+文件: 测试模板.pptx
+页面尺寸: 338.0 x 190.0 mm
+主题字体: 标题(majorFont)=Calibri, 正文(minorFont)=Calibri
+主题色: {'dk1': '000000', 'lt1': 'FFFFFF', 'dk2': '1F497D', 'lt2': 'EEECE1', 'accent1': '4F81BD', 'accent2': 'C0504D', 'accent3': '9BBB59', 'accent4': '8064A2', 'accent5': '4BACC6', 'accent6': 'F79646', 'hlink': '0000FF', 'folHlink': '800080'}
+母版数: 1
+
+版式[0] 名称: 'Title Slide'  占位符 5 个
+    idx=0 type=CENTER_TITLE 几何=19,59,216x41mm
+    idx=1 type=SUBTITLE 几何=38,108,178x49mm
+    idx=10 type=DATE 几何=13,177,59x10mm
+    idx=11 type=FOOTER 几何=87,177,80x10mm
+    idx=12 type=SLIDE_NUMBER 几何=182,177,59x10mm
+
+版式[1] 名称: 'Title and Content'  占位符 5 个
+    idx=0 type=TITLE 几何=13,8,229x32mm
+    idx=1 type=OBJECT 几何=13,44,229x126mm
+    idx=10 type=DATE 几何=13,177,59x10mm
+    idx=11 type=FOOTER 几何=87,177,80x10mm
+    idx=12 type=SLIDE_NUMBER 几何=182,177,59x10mm
+
+版式[2] 名称: 'Section Header'  占位符 5 个
+    idx=0 type=TITLE 几何=20,122,216x38mm
+    idx=1 type=BODY 几何=20,81,216x42mm
+    idx=10 type=DATE 几何=13,177,59x10mm
+    idx=11 type=FOOTER 几何=87,177,80x10mm
+    idx=12 type=SLIDE_NUMBER 几何=182,177,59x10mm
+
+版式[3] 名称: 'Two Content'  占位符 6 个
+    idx=0 type=TITLE 几何=13,8,229x32mm
+    idx=1 type=OBJECT 几何=13,44,112x126mm
+    idx=2 type=OBJECT 几何=129,44,112x126mm
+    idx=10 type=DATE 几何=13,177,59x10mm
+    idx=11 type=FOOTER 几何=87,177,80x10mm
+    idx=12 type=SLIDE_NUMBER 几何=182,177,59x10mm
+
+版式[4] 名称: 'Comparison'  占位符 8 个
+    idx=0 type=TITLE 几何=13,8,229x32mm
+    idx=1 type=BODY 几何=13,43,112x18mm
+    idx=2 type=OBJECT 几何=13,60,112x110mm
+    idx=3 type=BODY 几何=129,43,112x18mm
+    idx=4 type=OBJECT 几何=129,60,112x110mm
+    idx=10 type=DATE 几何=13,177,59x10mm
+    idx=11 type=FOOTER 几何=87,177,80x10mm
+    idx=12 type=SLIDE_NUMBER 几何=182,177,59x10mm
+
+版式[5] 名称: 'Title Only'  占位符 4 个
+    idx=0 type=TITLE 几何=13,8,229x32mm
+    idx=10 type=DATE 几何=13,177,59x10mm
+    idx=11 type=FOOTER 几何=87,177,80x10mm
+    idx=12 type=SLIDE_NUMBER 几何=182,177,59x10mm
+
+版式[6] 名称: 'Blank'  占位符 3 个
+    idx=10 type=DATE 几何=13,177,59x10mm
+    idx=11 type=FOOTER 几何=87,177,80x10mm
+    idx=12 type=SLIDE_NUMBER 几何=182,177,59x10mm
+
+版式[7] 名称: 'Content with Caption'  占位符 6 个
+    idx=0 type=TITLE 几何=13,8,84x32mm
+    idx=1 type=OBJECT 几何=99,8,142x163mm
+    idx=2 type=BODY 几何=13,40,84x130mm
+    idx=10 type=DATE 几何=13,177,59x10mm
+    idx=11 type=FOOTER 几何=87,177,80x10mm
+    idx=12 type=SLIDE_NUMBER 几何=182,177,59x10mm
+
+版式[8] 名称: 'Picture with Caption'  占位符 6 个
+    idx=0 type=TITLE 几何=50,133,152x16mm
+    idx=1 type=PICTURE 几何=50,17,152x114mm
+    idx=2 type=BODY 几何=50,149,152x22mm
+    idx=10 type=DATE 几何=13,177,59x10mm
+    idx=11 type=FOOTER 几何=87,177,80x10mm
+    idx=12 type=SLIDE_NUMBER 几何=182,177,59x10mm
+
+版式[9] 名称: 'Title and Vertical Text'  占位符 5 个
+    idx=0 type=TITLE 几何=13,8,229x32mm
+    idx=1 type=BODY 几何=13,44,229x126mm
+    idx=10 type=DATE 几何=13,177,59x10mm
+    idx=11 type=FOOTER 几何=87,177,80x10mm
+    idx=12 type=SLIDE_NUMBER 几何=182,177,59x10mm
+
+版式[10] 名称: 'Vertical Title and Text'  占位符 5 个
+    idx=0 type=TITLE 几何=184,8,57x163mm
+    idx=1 type=BODY 几何=13,8,167x163mm
+    idx=10 type=DATE 几何=13,177,59x10mm
+    idx=11 type=FOOTER 几何=87,177,80x10mm
+    idx=12 type=SLIDE_NUMBER 几何=182,177,59x10mm
+
+== 规范草案推导假设 ==
+- 字号基准：主题未声明字号，取标题 32pt / 正文 20pt（假设值，按实际模板核对）
+- bullets_max：正文版式占位符高度按行高约 27pt 估算（正文 20pt、行距 1.35）；实际可改
+- first_layout：取含居中标题占位符的版式；last_layout：未推导（缺省不校验，可手填）
+

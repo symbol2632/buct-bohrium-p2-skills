@@ -313,11 +313,48 @@ def review(slides):
 
 
 # ---------------- 主流程 ----------------
+def trim_to_max(slides, mx):
+    """硬页数上限（brief：fixed slide count）：超限自动删页，删了什么如实记录。
+    删页优先级：合并续页 → 删非数据结果页 → 删背景/方法正文页；封面/结论/Q&A 保留。"""
+    cuts = []
+    while len(slides) > mx:
+        cont = next((i for i, s in enumerate(slides) if "（续" in s["t"]), None)
+        if cont:
+            prev = slides[cont - 1]
+            prev["b"] = (prev["b"] + slides[cont]["b"])[:6]
+            prev["s"] += f"｜已并入「{slides[cont]['t']}」要点"
+            cuts.append(f"合并「{slides[cont]['t']}」入「{prev['t']}」")
+            slides.pop(cont)
+            continue
+        cand = next((i for i, s in enumerate(slides)
+                     if s["kind"] == "结果" and ("待补数据" in s["t"] or not any(DATA_RE.search(b) for b in s["b"]))), None)
+        if cand is not None:
+            s = slides[cand]
+            cuts.append(f"删非数据结果页「{s['t']}」（{len(s['b'])} 条要点摘要移入前一页讲稿）")
+            if cand > 0:
+                slides[cand - 1]["s"] += f"｜被删页「{s['t']}」要点：{'；'.join(s['b'][:2])}"
+            slides.pop(cand)
+            continue
+        cand = next((i for i, s in enumerate(slides) if s["kind"] in ("背景", "方法") and i > 1), None)
+        if cand is not None:
+            s = slides[cand]
+            cuts.append(f"删页「{s['t']}」（要点摘要保留在前页讲稿）")
+            if cand > 0:
+                slides[cand - 1]["s"] += f"｜被删页「{s['t']}」要点：{'；'.join(s['b'][:2])}"
+            slides.pop(cand)
+            continue
+        cuts.append("已达页数上限且无可安全删除页，剩余超限页如实标注（人工处理）")
+        break
+    return cuts
+
+
 def main():
     ap = argparse.ArgumentParser(description="论文笔记 → Marp 汇报大纲")
     ap.add_argument("notes", nargs="?", help="论文笔记 Markdown（# 标题 + ## 章节 + 要点行）")
     ap.add_argument("--minutes", type=float, default=10, help="目标讲时（分钟）")
     ap.add_argument("--rate", type=float, default=200, help="语速（字/分钟）")
+    ap.add_argument("--max-slides", type=int, default=None, help="页数硬上限（brief：fixed slide count）；超限自动删页并记录")
+    ap.add_argument("--audience", default=None, help="受众（如：课题组组会/学术会议/开题答辩）；写进封面页并影响删页口径")
     ap.add_argument("--review", action="store_true", help="生成后自动五维自检")
     ap.add_argument("--out", default=None, help="把 Marp 大纲（不带代码围栏）写到文件")
     ap.add_argument("--review-only", metavar="slides.md", help="只体检已有 Marp 大纲")
@@ -355,6 +392,14 @@ def main():
         print("提示：没有'结论'章节，结论页将缺失（自检会扣分）")
 
     slides = build_slides(title, bg, method, results, concl, prov=prov, figures=figures)
+    if args.audience:
+        slides[0]["b"].insert(1, f"受众：{args.audience}")
+    cuts = []
+    if args.max_slides and len(slides) > args.max_slides:
+        print(f"页数约束：{len(slides)} 页 > 上限 {args.max_slides}，自动删页（非数据页优先）：")
+        cuts = trim_to_max(slides, args.max_slides)
+        for c in cuts:
+            print(f"  - {c}")
     unreg_used = sorted({r for s in slides for r in s["unreg"]})
     if unreg_used:
         print(f"警告：正文/讲稿引用了未在「图表登记」登记的编号 {','.join(unreg_used)}，图号与正文引用一致性待确认")
@@ -384,6 +429,13 @@ def main():
         review(parsed)
 
     if args.case_id:
+        def rel(p):
+            if not p:
+                return p
+            try:
+                return os.path.relpath(p).replace("\\", "/")
+            except ValueError:
+                return os.path.basename(p)
         uncertainty = []
         if degraded:
             uncertainty.append("笔记无规范章节，分页来自关键词降级分桶，必须人工复核")
@@ -394,6 +446,8 @@ def main():
         long_pts = sum(1 for s in slides for b in s["b"] if len(b) > 30)
         if long_pts:
             uncertainty.append(f"{long_pts} 条要点超 30 字，上片前需压缩")
+        if args.max_slides and len(slides) > args.max_slides:
+            uncertainty.append(f"页数 {len(slides)} 仍超上限 {args.max_slides}（无可安全删除页），需人工处理")
         pptx_ok = bool(args.pptx and os.path.exists(args.pptx))
         if not pptx_ok:
             uncertainty.append("可编辑 pptx 未导出（可用 outline_to_pptx.py）")
@@ -401,8 +455,10 @@ def main():
             "case_id": args.case_id,
             "status": "complete" if not uncertainty else "partial",
             "main_result": {
-                "outline": args.out or "(stdout)",
+                "outline": rel(args.out) if args.out else "(stdout)",
                 "pages": len(slides),
+                "max_slides": args.max_slides,
+                "audience": args.audience,
                 "bullets_total": sum(len(s["b"]) for s in slides),
                 "pages_with_notes": len(slides),
                 "pages_with_evidence": sum(1 for s in slides if s.get("evid") != "备页（无正文对应）"),
@@ -412,13 +468,13 @@ def main():
                 for i, s in enumerate(slides, 1)],
             "figure_registry": [{"no": k, **v} for k, v in figures.items()],
             "render_and_versions": {
-                "marp_outline": args.out,
+                "marp_outline": rel(args.out) if args.out else None,
                 "pptx": os.path.basename(args.pptx) if pptx_ok else None,
                 "preview_status": "not-rendered",
             },
-            "sources": [args.notes],
+            "sources": [rel(args.notes)],
             "uncertainty": uncertainty or ["无"],
-            "change_log": [],
+            "change_log": cuts,
         }
         rpath = args.result or (os.path.join(os.path.dirname(os.path.abspath(args.out)), "result.json")
                                 if args.out else "result.json")

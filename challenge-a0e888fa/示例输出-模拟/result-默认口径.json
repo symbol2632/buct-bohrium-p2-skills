@@ -1,0 +1,55 @@
+{
+  "schema": "cycle-data-sentinel/2",
+  "case_id": null,
+  "input": "循环容量数据-模拟.csv",
+  "input_sha256": "e5de91b6e7d5d61431eda1993a9a53e31d95c11b22958907bf293c5df6bbce7b",
+  "encoding": "utf-8-sig",
+  "rules_source": "内置默认规则",
+  "environment": {
+    "python": "3.13.16",
+    "script": "cycle-data-sentinel/2"
+  },
+  "args_echo": {
+    "target_unit": "mAh/g",
+    "dedup": "key",
+    "impute": false,
+    "trend_aware": false,
+    "compare": false
+  },
+  "cleaning": {
+    "total_rows": 11,
+    "output_rows": 11,
+    "duplicates": 1,
+    "flags": {
+      "ok": 6,
+      "missing": 2,
+      "outlier": 2,
+      "duplicate": 1
+    },
+    "mad_bounds": [
+      83.20106288424456,
+      94.56013114560623
+    ],
+    "median": 88.8805970149254
+  },
+  "result": {
+    "effective_points": 6,
+    "first": 90.1492537313433,
+    "last": 87.61194029850748,
+    "retention_pct": 97.18543046357617
+  },
+  "outputs": {
+    "cleaned": "清洗后数据.csv",
+    "audit": "audit_log.txt",
+    "quality_report": "quality_report.txt"
+  },
+  "status": "ok",
+  "uncertainty": [
+    "异常值只标记不删除；真实阶跃与设备漂移的区分需人工确认",
+    "缺失/LOD/待确认单位行保留在表中不参与统计；默认不插补不推断源值",
+    "MAD=0 或全部判异常时阈值失效，已警告并按原样输出"
+  ],
+  "sources": [
+    "循环容量数据-模拟.csv"
+  ]
+}

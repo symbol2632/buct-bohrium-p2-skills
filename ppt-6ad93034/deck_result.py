@@ -29,6 +29,7 @@ def main():
     ap.add_argument("--note", action="append", default=[], help="补充说明，可多次")
     ap.add_argument("--force-status", default=None, choices=["complete", "partial"],
                     help="强制指定 status（默认自动判定）")
+    ap.add_argument("--verify", default=None, help="deck_verify.py 的数字核对 JSON；有硬伤时 status 降级并写 uncertainty")
     a = ap.parse_args()
 
     try:
@@ -62,7 +63,22 @@ def main():
     if a.preview_status != "rendered":
         uncertainty.append("导出渲染预览未完成，版式是否塌、字体是否替换未经渲染检查")
 
-    status = a.force_status or ("partial" if (missing or not pptx_ok or a.preview_status != "rendered") else "complete")
+    verify_res = None
+    if a.verify:
+        try:
+            with open(a.verify, encoding="utf-8-sig") as f:
+                verify_res = json.load(f)
+        except (OSError, ValueError) as e:
+            uncertainty.append(f"数字核对报告读取失败：{e}")
+            verify_res = None
+        if verify_res:
+            if verify_res.get("status") == "fail":
+                uncertainty.append(f"数字溯源核对存在 {verify_res.get('issues')} 处硬伤（源文未找到/图号缺失），需逐条回源核对")
+            elif verify_res.get("status") == "warn":
+                uncertainty.append(f"数字溯源核对有 {verify_res.get('warnings')} 处疑似取整/截断，建议补全小数或注明约数")
+
+    status = a.force_status or ("partial" if (missing or not pptx_ok or a.preview_status != "rendered"
+                                              or (verify_res and verify_res.get("status") == "fail")) else "complete")
 
     result = {
         "case_id": a.case_id,
@@ -77,6 +93,7 @@ def main():
             "content_hash": __import__("deck_source").content_hash(meta, pages),
         },
         "evidence_mapping": evidence_mapping,
+        "number_check": verify_res if verify_res else "未运行（--verify 未提供）",
         "render_and_versions": {
             "editable_pptx": a.pptx if pptx_ok else None,
             "preview_status": a.preview_status,

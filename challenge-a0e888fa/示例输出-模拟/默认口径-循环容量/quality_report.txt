@@ -1,0 +1,19 @@
+数据质量报告（cycle-data-sentinel/2）
+输入: 循环容量数据-模拟.csv (sha256 e5de91b6e7d5d61431eda1993a9a53e31d95c11b22958907bf293c5df6bbce7b)
+编码: utf-8-sig；规则: 内置默认规则
+去重策略: key；插补: 关（默认，不插补）
+
+总行数(含重复): 11；输出行数: 11；重复标记/删除: 1
+
+flag 分布（与 清洗后数据.csv 逐行一致）:
+  ok: 6
+  outlier: 2
+  missing: 2
+  duplicate: 1
+
+字段级: 数值列缺失(含 missing/gap) 2 条；低于检出限(below_lod) 0 条；重复(duplicate) 1 条；单位待确认(pending) 0 条；MAD 异常(outlier) 2 条
+MAD 稳健界: [83.20, 94.56] mAh/g (中位数 88.88，有效值 8 个)
+首点: 90.15 mAh/g（原始行 2）  末点: 87.61 mAh/g（原始行 11）  末/首 = 97.2%
+审计动作: 13 条（见 audit_log.txt）
+一致性自检: 通过 ✓（报告数字与清洗后表格一致）
+口径说明: 缺失/重复/LOD/待确认行保留在表中并带 flag，未参与统计；默认不插补不推断源值。

@@ -209,7 +209,8 @@ def main():
         unresolved.append("图稿列表：未识别，请阅读 case.json 并手工填写 figures（路径、角色、对象数量、布局方向）")
     for fg in figures:
         if not fg["exists"] and fg["role"] != "add":
-            unresolved.append(f"{fg['figure_id']}：图稿路径 {fg['path']} 不存在或需换算（按 {input_dir} 解析）")
+            _dir_name = os.path.basename(input_dir.rstrip("\\/")) if isinstance(input_dir, str) else input_dir
+            unresolved.append(f"{fg['figure_id']}：图稿路径 {fg['path']} 不存在或需换算（按 {_dir_name or '.'} 解析）")
         if fg["role"] == "待确认":
             unresolved.append(f"{fg['figure_id']}：角色未识别（keep/unify/add/replace）")
         if not fg["object_counts"]:
@@ -261,10 +262,13 @@ def main():
     if "svg" not in deliver:
         unresolved.append("交付格式：未在 task.md / 契约中找到 svg 要求；brief 要求可编辑 SVG + PNG 预览（如案例要求），请确认")
 
+    _out_input_dir = input_dir
+    if isinstance(_out_input_dir, str) and re.match(r"^[A-Za-z]:[\\/]", _out_input_dir):
+        _out_input_dir = os.path.basename(_out_input_dir.rstrip("\\/")) or "."
     plan = {"schema": "series-case-plan/1", "case_id": case_id, "case_id_source": id_path,
             "output_contract": contract, "figures": figures, "assets": assets,
             "style_reference": style, "style_reference_source": s_path, "deliverables": deliver,
-            "task_md_notes": task_lines, "input_dir": input_dir, "unresolved": unresolved}
+            "task_md_notes": task_lines, "input_dir": _out_input_dir, "unresolved": unresolved}
     out = out or os.path.join(os.path.dirname(case_path), "case_plan.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(plan, f, ensure_ascii=False, indent=2)

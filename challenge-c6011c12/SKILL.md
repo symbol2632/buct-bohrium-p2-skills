@@ -32,7 +32,7 @@ description: 科研系列图素材与风格统一执行流程。读取 /input/ca
 
 **输入**：case_plan.json。**动作**：
 1. `python /skills/weekly-skill/scripts/series_style.py init /app/work/case_plan.json --out /app/output/style_config.json`
-   生成配置骨架：`canvas`（画布与背景）、`palette`（对象→颜色）、`font`（字体族、标题/节点/注释字号）、`line`（线宽、颜色、箭头）、`layout`（方向、节点形状、圆角）、`objects`（每类对象的颜色、文字颜色、素材、用法）、`figures`（每张图的角色、对象数量、方向、需保留文字）；同时写出 asset_mapping.json。脚本会自动读取每张原图的文字写进 `figures[i].labels`。
+   生成配置骨架：`canvas`（画布与背景）、`palette`（对象→颜色）、`font`（字体族、标题/节点/注释字号）、`line`（线宽、颜色、箭头）、`layout`（方向、节点形状、圆角）、`objects`（每类对象的颜色、文字颜色、素材、用法）、`figures`（每张图的角色、对象数量、方向、需保留文字）、`assets`（素材目录与注入开关：`embed` 是否由 apply 注入图标、`size_px` 图标边长、`required` 缺图标是否算 FAIL——案例明确"必须使用素材"时改 true，写"可选"时保持 false）；同时写出 asset_mapping.json。脚本会自动读取每张原图的文字写进 `figures[i].labels`。
 2. 填写终端列出的「待确认」项（看参考图确定字体族、字号、线宽、画布、方向；看原图数出对象数量）。填完后删除 `_todo` 字段。
 3. 自检配置：每个案例里出现的对象都要在 `objects` 中有颜色；`font.family` 必须是具体字体族（不能只写字号）；`layout.orientation` 必须与案例一致。
 
@@ -45,7 +45,7 @@ description: 科研系列图素材与风格统一执行流程。读取 /input/ca
 | 角色 | 做法 |
 |---|---|
 | keep | 不改内容；跑 check 确认已符合配置，不符合也只统一样式（同 unify） |
-| unify（原图是 SVG） | **优先** `python /skills/weekly-skill/scripts/series_style.py apply /app/output/style_config.json /input/<原图>.svg /app/output/figures/unified_<id>.svg`：确定性上色、统一字体字号线宽画布，内容原样保留 |
+| unify（原图是 SVG） | **优先** `python /skills/weekly-skill/scripts/series_style.py apply /app/output/style_config.json /input/<原图>.svg /app/output/figures/unified_<id>.svg`：确定性上色、统一字体字号线宽圆角画布、**并把配置的素材图标注入对应对象组**（嵌套 `<svg data-asset>`，颜色经 currentColor 跟随对象色；素材目录不对时加 `--assets-dir /input`），内容原样保留 |
 | unify（原图是位图） | 用下方模板 A 调用生图模型（原图作参考），输出保存到 `/app/output/figures/unified_<id>.png`，案例要 SVG 时再让模型按同一提示词输出 SVG 版本并 apply |
 | add / replace | 按模板 B 生成：优先让模型输出 SVG（节点用 `<g data-object="对象名">` 包裹），或直接按配置手写 SVG；再用 `apply` 套用样式，保证与系列完全一致 |
 
@@ -83,7 +83,7 @@ description: 科研系列图素材与风格统一执行流程。读取 /input/ca
 
 **动作**：
 1. `python /skills/weekly-skill/scripts/series_style.py check /app/output/style_config.json /app/output/figures/unified_*.svg --out /app/output/style_check.json --md /app/output/style_check.md`
-   脚本逐图核对：画布尺寸、对象填充色是否等于配置、线宽、对象数量是否等于案例、布局方向、字体族与字号、原图文字是否全部保留、是否出现色板外颜色。**exit 0 才算通过**。
+   脚本逐图核对：画布尺寸、对象填充色是否等于配置、线宽、**圆角 rx**、对象数量是否等于案例、布局方向、字体族与字号、原图文字是否全部保留、是否出现色板外颜色，以及**素材落实**（配置了素材的对象缺图标 → `assets.required=true` 时 FAIL，否则提示 △；素材出现在未配置素材的对象上 → FAIL；对象组只有图标没有文字 → FAIL，素材不得替代节点文字）。**exit 0 才算通过**。素材几何 / 颜色 / 圆角核对均跳过图标内部（`data-asset` 子树），只核对节点本体。
 2. 位图输出无法被脚本解析时，逐项目视核对并把结果写进 `style_check.md`（每项写 ✓ / ✗ / 看不清）：
    - [ ] 对象类型与数量 = 案例（逐个数）
    - [ ] 每个节点文字与原图逐字一致，没有多出或缺失的文字
@@ -131,15 +131,16 @@ description: 科研系列图素材与风格统一执行流程。读取 /input/ca
 | 脚本 | 作用 |
 |---|---|
 | `scripts/case_parser.py` | 解析 case.json / task.md → case_plan.json，列出待确认项 |
-| `scripts/series_style.py init` | 生成 style_config.json 与 asset_mapping.json 骨架，自动读入原图文字 |
-| `scripts/series_style.py apply` | 把样式配置确定性套用到一张 SVG |
-| `scripts/series_style.py check` | 逐图核对画布 / 颜色 / 字体 / 线宽 / 对象数量 / 方向 / 原有文字 |
-| `scripts/series_style.py png` | SVG → PNG 预览（多转换器尝试） |
+| `scripts/series_style.py init` | 生成 style_config.json 与 asset_mapping.json 骨架，自动读入原图文字；素材清单与目录（assets.dir / embed / size_px / required）写进配置 |
+| `scripts/series_style.py apply` | 把样式配置确定性套用到一张 SVG（颜色 / 字体 / 字号 / 线宽 / 圆角 / 画布），并把配置的素材图标注入对应对象组（幂等，已有 data-asset 的组跳过） |
+| `scripts/series_style.py check` | 逐图核对画布 / 颜色 / 字体 / 线宽 / 圆角 / 对象数量 / 方向 / 原有文字 / 素材落实（缺图标、素材用错对象、素材替代文字） |
+| `scripts/series_style.py png` | SVG → PNG 预览（依次尝试 cairosvg / resvg_py / svglib / rsvg-convert / inkscape / magick） |
 | `scripts/write_result.py` | 按 output_contract 生成并校验 result.json |
 
 ## 附 C：限制
 
 - 脚本核对针对 SVG；位图输出需要目视核对并如实记录；
-- `apply` 只统一样式，不改变布局与内容；需要改布局的新增 / 替换图由执行者按模板 B 生成后再 apply；
+- `apply` 只统一样式与注入素材，不改变布局与内容；需要改布局的新增 / 替换图由执行者按模板 B 生成后再 apply；
+- 素材注入仅支持 SVG 图标（内嵌为嵌套 `<svg data-asset>`）；位图素材由执行者在生成时放置，check 只提示不核对；
 - 对象识别依赖 `data-object` 属性；案例原图没有该属性时，执行者需先给对象组补上（或在 check 时按颜色 / 文字人工核对）；
 - 颜色允许 40（RGB 距离）的容差，以容纳导出时的色值偏差。

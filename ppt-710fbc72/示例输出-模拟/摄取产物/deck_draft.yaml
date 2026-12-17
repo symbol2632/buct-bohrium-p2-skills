@@ -1,0 +1,27 @@
+# 文本稿草案（由 deck_ingest.py 从真实 pptx 起始稿自动生成，图表登记表 figures 需人工补编号与来源）
+pages:
+  - id: p1
+    layout: Title Slide
+    title: 新型锂离子电池负极材料研究进展
+    bullets: ["汇报人：张三"]
+    note: 开场30秒，致谢课题组。
+  - id: p2
+    layout: Title and Content
+    title: 研究背景与问题
+    bullets: ["现有石墨负极容量接近理论极限", "硅基负极理论容量高但体积膨胀严重", "本工作聚焦硅碳复合结构设计"]
+    note: 强调体积膨胀是核心矛盾。
+  - id: p3
+    layout: Title and Content
+    title: 实验方法
+    bullets: ["循环伏安与恒流充放电测试"]
+    note: 
+  - id: p4
+    layout: Title and Content
+    title: 结果与讨论
+    bullets: ["首圈放电比容量 1520 mAh/g", "50 圈保持率 88.3%"]
+    note: 
+  - id: p5
+    layout: Title and Content
+    title: 总结与展望
+    bullets: ["硅碳复合结构有效缓解体积膨胀"]
+    note: 

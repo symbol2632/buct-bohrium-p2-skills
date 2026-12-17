@@ -170,5 +170,38 @@
       "output_svg": "unified_fig4.svg",
       "output_png": "unified_fig4.png"
     }
-  ]
+  ],
+  "assets": {
+    "dir": "示例输入",
+    "list": [
+      {
+        "object": "process",
+        "asset": "assets/icon-flask.svg",
+        "usage": "流程节点图标（可选，不得替代节点文字）",
+        "source_path": "$.assets[0]",
+        "raw": {
+          "object": "process",
+          "asset": "assets/icon-flask.svg",
+          "usage": "流程节点图标（可选，不得替代节点文字）"
+        },
+        "asset_exists": true
+      },
+      {
+        "object": "electrode",
+        "asset": "assets/icon-battery.svg",
+        "usage": "电极图标（可选，不得替代节点文字）",
+        "source_path": "$.assets[1]",
+        "raw": {
+          "object": "electrode",
+          "asset": "assets/icon-battery.svg",
+          "usage": "电极图标（可选，不得替代节点文字）"
+        },
+        "asset_exists": true
+      }
+    ],
+    "embed": true,
+    "size_px": 24,
+    "required": false,
+    "_说明": "embed=apply 是否把素材注入对象组；size_px=图标边长；required=True 时缺图标算 FAIL，False 时只提示（素材可选）"
+  }
 }
