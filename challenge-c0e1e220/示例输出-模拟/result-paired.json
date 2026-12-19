@@ -1,0 +1,140 @@
+{
+  "schema": "experiment-judge/3",
+  "case_id": "mock-paired",
+  "input": "配对设计-模拟.csv",
+  "unit": "回收率 %",
+  "environment": {
+    "python": "3.13.16",
+    "script": "experiment-judge/3",
+    "seed": 42,
+    "stdlib_only": true
+  },
+  "args_echo": {
+    "alpha": 0.05,
+    "power": 0.8,
+    "dedup": "report",
+    "outlier": "report",
+    "unit": "回收率 %",
+    "case_id": "mock-paired",
+    "auto": false,
+    "paired": true,
+    "categorical": false,
+    "corr": false,
+    "nboot": 2000
+  },
+  "cleaning": {
+    "total_rows": 25,
+    "missing_rows": [
+      {
+        "line": 26,
+        "group": "材料B",
+        "value": "(空)"
+      }
+    ],
+    "nonnumeric_rows": [],
+    "duplicate_rows": [
+      {
+        "line": 4,
+        "group": "材料A",
+        "value": "82.61",
+        "first_line": 2
+      },
+      {
+        "line": 6,
+        "group": "材料A",
+        "value": "82.61",
+        "first_line": 2
+      },
+      {
+        "line": 24,
+        "group": "材料A",
+        "value": "83.76",
+        "first_line": 22
+      },
+      {
+        "line": 25,
+        "group": "材料A",
+        "value": "83.56",
+        "first_line": 23
+      }
+    ],
+    "outliers_iqr": {
+      "材料A": {
+        "bounds": [
+          78.46000000000002,
+          86.61999999999999
+        ],
+        "values": [
+          78.1
+        ]
+      },
+      "材料B": {
+        "bounds": [
+          78.41750000000002,
+          90.03749999999997
+        ],
+        "values": []
+      }
+    },
+    "policy": {
+      "dedup": "report",
+      "outlier": "report",
+      "dropped_duplicates": 0,
+      "dropped_outliers": {}
+    }
+  },
+  "mode": "paired",
+  "result": {
+    "mode": "paired",
+    "paired_t": {
+      "n_pairs": 9,
+      "mean_diff": -2.937777777777776,
+      "sd_diff": 1.0830948455442153,
+      "se": 0.3610316151814051,
+      "t": -8.137175954248912,
+      "df": 8,
+      "p": 3.863012218579685e-05,
+      "ci": [
+        -3.7703181746551473,
+        -2.105237380900405
+      ],
+      "cohen_dz": -2.712391984749637,
+      "dz_ci": [
+        -4.125546870959786,
+        -1.299237098539488
+      ]
+    },
+    "wilcoxon_signed_rank": {
+      "W_plus": 0,
+      "W_minus": 45.0,
+      "z": -2.606335062140006,
+      "p": 0.009151688852650077,
+      "rank_biserial": -1.0,
+      "n_pairs_nonzero": 9
+    },
+    "pairs_dropped": [
+      {
+        "pair": "p02",
+        "reason": "缺一侧"
+      },
+      {
+        "pair": "p11",
+        "reason": "缺一侧"
+      },
+      {
+        "pair": "p12",
+        "reason": "缺失/空值行"
+      }
+    ],
+    "significant": true,
+    "higher_group": "材料B",
+    "power_plan_note": null
+  },
+  "status": "ok",
+  "uncertainty": [
+    "无"
+  ],
+  "sources": [
+    "配对设计-模拟.csv"
+  ]
+}

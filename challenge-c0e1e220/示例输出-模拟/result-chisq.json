@@ -1,0 +1,2235 @@
+{
+  "schema": "experiment-judge/3",
+  "case_id": "mock-chisq",
+  "input": "分类偏好-模拟.csv",
+  "unit": null,
+  "environment": {
+    "python": "3.13.16",
+    "script": "experiment-judge/3",
+    "seed": 42,
+    "stdlib_only": true
+  },
+  "args_echo": {
+    "alpha": 0.05,
+    "power": 0.8,
+    "dedup": "report",
+    "outlier": "report",
+    "unit": null,
+    "case_id": "mock-chisq",
+    "auto": false,
+    "paired": false,
+    "categorical": true,
+    "corr": false,
+    "nboot": 2000
+  },
+  "cleaning": {
+    "total_rows": 200,
+    "missing_rows": [],
+    "nonnumeric_rows": [
+      {
+        "line": 2,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 3,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 4,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 5,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 6,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 7,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 8,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 9,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 10,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 11,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 12,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 13,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 14,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 15,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 16,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 17,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 18,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 19,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 20,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 21,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 22,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 23,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 24,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 25,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 26,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 27,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 28,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 29,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 30,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 31,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 32,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 33,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 34,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 35,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 36,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 37,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 38,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 39,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 40,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 41,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 42,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 43,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 44,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 45,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 46,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 47,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 48,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 49,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 50,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 51,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 52,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 53,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 54,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 55,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 56,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 57,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 58,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 59,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 60,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 61,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 62,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 63,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 64,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 65,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 66,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 67,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 68,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 69,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 70,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 71,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 72,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 73,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 74,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 75,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 76,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 77,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 78,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 79,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 80,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 81,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 82,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 83,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 84,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 85,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 86,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 87,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 88,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 89,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 90,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 91,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 92,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 93,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 94,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 95,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 96,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 97,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 98,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 99,
+        "group": "工艺A",
+        "value": "不合格"
+      },
+      {
+        "line": 100,
+        "group": "工艺A",
+        "value": "合格"
+      },
+      {
+        "line": 101,
+        "group": "工艺A",
+        "value": "优"
+      },
+      {
+        "line": 102,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 103,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 104,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 105,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 106,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 107,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 108,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 109,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 110,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 111,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 112,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 113,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 114,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 115,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 116,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 117,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 118,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 119,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 120,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 121,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 122,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 123,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 124,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 125,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 126,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 127,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 128,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 129,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 130,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 131,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 132,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 133,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 134,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 135,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 136,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 137,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 138,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 139,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 140,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 141,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 142,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 143,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 144,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 145,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 146,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 147,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 148,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 149,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 150,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 151,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 152,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 153,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 154,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 155,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 156,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 157,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 158,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 159,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 160,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 161,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 162,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 163,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 164,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 165,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 166,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 167,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 168,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 169,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 170,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 171,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 172,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 173,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 174,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 175,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 176,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 177,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 178,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 179,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 180,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 181,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 182,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 183,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 184,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 185,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 186,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 187,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 188,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 189,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 190,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 191,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 192,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 193,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 194,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 195,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 196,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 197,
+        "group": "工艺B",
+        "value": "合格"
+      },
+      {
+        "line": 198,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 199,
+        "group": "工艺B",
+        "value": "优"
+      },
+      {
+        "line": 200,
+        "group": "工艺B",
+        "value": "不合格"
+      },
+      {
+        "line": 201,
+        "group": "工艺B",
+        "value": "优"
+      }
+    ],
+    "duplicate_rows": [
+      {
+        "line": 3,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 4,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 5,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 7,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 8,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 9,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 10,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 11,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 12,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 13,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 14,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 15,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 16,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 18,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 19,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 20,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 21,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 22,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 23,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 24,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 25,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 26,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 27,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 28,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 29,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 30,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 31,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 32,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 33,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 34,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 35,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 36,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 37,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 38,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 39,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 40,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 41,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 42,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 43,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 44,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 45,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 46,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 47,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 48,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 49,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 50,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 51,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 52,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 53,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 54,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 55,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 56,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 57,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 58,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 59,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 60,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 61,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 62,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 63,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 64,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 65,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 66,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 67,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 68,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 69,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 70,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 71,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 72,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 73,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 74,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 75,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 76,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 77,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 78,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 79,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 80,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 81,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 82,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 83,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 84,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 85,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 86,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 87,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 88,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 89,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 90,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 91,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 92,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 93,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 94,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 95,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 96,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 97,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 98,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 99,
+        "group": "工艺A",
+        "value": "不合格",
+        "first_line": 17
+      },
+      {
+        "line": 100,
+        "group": "工艺A",
+        "value": "合格",
+        "first_line": 2
+      },
+      {
+        "line": 101,
+        "group": "工艺A",
+        "value": "优",
+        "first_line": 6
+      },
+      {
+        "line": 104,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 105,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 107,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 108,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 109,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 110,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 111,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 112,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 113,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 114,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 115,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 116,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 117,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 118,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 119,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 120,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 121,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 122,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 123,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 124,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 125,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 126,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 127,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 128,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 129,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 130,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 131,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 132,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 133,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 134,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 135,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 136,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 137,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 138,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 139,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 140,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 141,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 142,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 143,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 144,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 145,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 146,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 147,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 148,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 149,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 150,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 151,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 152,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 153,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 154,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 155,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 156,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 157,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 158,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 159,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 160,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 161,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 162,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 163,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 164,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 165,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 166,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 167,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 168,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 169,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 170,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 171,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 172,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 173,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 174,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 175,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 176,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 177,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 178,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 179,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 180,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 181,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 182,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 183,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 184,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 185,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 186,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 187,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 188,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 189,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 190,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 191,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 192,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 193,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 194,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 195,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 196,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 197,
+        "group": "工艺B",
+        "value": "合格",
+        "first_line": 103
+      },
+      {
+        "line": 198,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 199,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      },
+      {
+        "line": 200,
+        "group": "工艺B",
+        "value": "不合格",
+        "first_line": 102
+      },
+      {
+        "line": 201,
+        "group": "工艺B",
+        "value": "优",
+        "first_line": 106
+      }
+    ],
+    "outliers_iqr": {},
+    "policy": {
+      "dedup": "report",
+      "outlier": "report",
+      "dropped_duplicates": 0,
+      "dropped_outliers": {}
+    }
+  },
+  "mode": "chisq_independence",
+  "result": {
+    "chisq": {
+      "chi2": 10.051282051282051,
+      "df": 2,
+      "p": 0.00656737528937372,
+      "cramers_v": 0.224179415327122,
+      "n": 200,
+      "table": {
+        "工艺A": {
+          "不合格": 20,
+          "优": 45,
+          "合格": 35
+        },
+        "工艺B": {
+          "不合格": 40,
+          "优": 30,
+          "合格": 30
+        }
+      },
+      "small_expected_cells": 0,
+      "significant": true
+    }
+  },
+  "status": "ok",
+  "uncertainty": [
+    "无"
+  ],
+  "sources": [
+    "分类偏好-模拟.csv"
+  ]
+}

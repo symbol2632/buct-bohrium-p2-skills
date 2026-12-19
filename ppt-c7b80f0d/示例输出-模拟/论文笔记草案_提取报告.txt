@@ -1,0 +1,8 @@
+== PDF 提取报告 ==
+文件: 模拟论文.pdf
+页数: 2（空文本页 0）
+标题草案: High-Rate LiFePO4/C Cathode with a Carbon Nanotube Network
+
+第 1 页登记草案: 图1 ← Figure 1: cycling performance at 1C over
+第 1 页登记草案: 表1 ← Table 1: rate capability comparison with
+第 2 页登记草案: 图2 ← Figure 2: Nyquist plots before and after

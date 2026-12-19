@@ -1,0 +1,32 @@
+{
+  "schema": "experiment-judge/3",
+  "case_id": "mock-corr",
+  "input": "相关数据-模拟.csv",
+  "unit": "抗压强度 MPa",
+  "environment": {
+    "python": "3.13.16",
+    "script": "experiment-judge/3",
+    "seed": 42,
+    "stdlib_only": true
+  },
+  "mode": "correlation",
+  "result": {
+    "n": 40,
+    "pearson_r": 0.9368372844470505,
+    "p": 6.303050017998989e-19,
+    "r_ci": [
+      0.8830239914714011,
+      0.9663370379111615
+    ],
+    "spearman_rho": 0.9087942364029957,
+    "spearman_p": 5.288244940749656e-16,
+    "significant": true
+  },
+  "status": "ok",
+  "uncertainty": [
+    "相关≠因果；Spearman p 为 t 近似；r 的 CI 为 Fisher z 大样本近似"
+  ],
+  "sources": [
+    "相关数据-模拟.csv"
+  ]
+}

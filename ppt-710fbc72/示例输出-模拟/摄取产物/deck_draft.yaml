@@ -2,26 +2,26 @@
 pages:
   - id: p1
     layout: Title Slide
-    title: 新型锂离子电池负极材料研究进展
-    bullets: ["汇报人：张三"]
-    note: 开场30秒，致谢课题组。
+    title: 高性能水凝胶制备工艺优化研究
+    bullets: ["课题组中期汇报 · 2026-12"]
+    note: 
   - id: p2
     layout: Title and Content
-    title: 研究背景与问题
-    bullets: ["现有石墨负极容量接近理论极限", "硅基负极理论容量高但体积膨胀严重", "本工作聚焦硅碳复合结构设计"]
-    note: 强调体积膨胀是核心矛盾。
+    title: 制备工艺路线
+    bullets: ["预交联：NIPAM 单体 12wt%，40℃ 水浴搅拌 2h", "引发剂 APS 0.15wt%、TEMED 0.6vol% 逐滴加入", "交联剂 MBAA 0.06wt%，氮气保护 30min", "注模：硅橡胶模具，真空脱泡 15min", "凝胶化：55℃ 恒温 12h，氩气氛围", "洗涤：去离子水 48h，每 8h 换水，溶出残留单体", "冻融循环：-20℃/25℃ 三次循环提升物理交联密度", "冻干：-56℃ 冷阱 36h 得干凝胶样品"]
+    note: 工艺路线沿用组内 2025 年协议，本次将交联剂浓度从 0.08 降到 0.06。
   - id: p3
-    layout: Title and Content
-    title: 实验方法
-    bullets: ["循环伏安与恒流充放电测试"]
+    layout: Title Only
+    title: 图1 不同交联剂浓度下的溶胀率曲线
+    bullets: []
     note: 
   - id: p4
     layout: Title and Content
-    title: 结果与讨论
-    bullets: ["首圈放电比容量 1520 mAh/g", "50 圈保持率 88.3%"]
+    title: 力学性能初步结果
+    bullets: ["压缩模量 0.86 MPa（0.06wt% MBAA），较上一批提升 18%，压缩应变 60% 时未出现脆性开裂，循环加载 1000 次后残余应变 4.2%，能量耗散稳定"]
     note: 
   - id: p5
     layout: Title and Content
-    title: 总结与展望
-    bullets: ["硅碳复合结构有效缓解体积膨胀"]
+    title: 小结与下一步
+    bullets: ["溶胀率与力学性能达预期", "下一步：搭建细胞实验评价体系"]
     note: 

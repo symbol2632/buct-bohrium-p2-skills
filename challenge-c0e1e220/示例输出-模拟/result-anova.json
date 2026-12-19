@@ -1,0 +1,160 @@
+{
+  "schema": "experiment-judge/3",
+  "case_id": "mock-anova",
+  "input": "三组大样本-正态-模拟.csv",
+  "unit": "强度 MPa",
+  "environment": {
+    "python": "3.13.16",
+    "script": "experiment-judge/3",
+    "seed": 42,
+    "stdlib_only": true
+  },
+  "args_echo": {
+    "alpha": 0.05,
+    "power": 0.8,
+    "dedup": "report",
+    "outlier": "drop",
+    "unit": "强度 MPa",
+    "case_id": "mock-anova",
+    "auto": true,
+    "paired": false,
+    "categorical": false,
+    "corr": false,
+    "nboot": 2000
+  },
+  "cleaning": {
+    "total_rows": 120,
+    "missing_rows": [],
+    "nonnumeric_rows": [],
+    "duplicate_rows": [],
+    "outliers_iqr": {
+      "方案一": {
+        "bounds": [
+          24.036874999999995,
+          36.427875
+        ],
+        "values": []
+      },
+      "方案二": {
+        "bounds": [
+          24.948624999999993,
+          36.94562500000001
+        ],
+        "values": []
+      },
+      "方案三": {
+        "bounds": [
+          23.484500000000008,
+          40.8565
+        ],
+        "values": [
+          42.324
+        ]
+      }
+    },
+    "policy": {
+      "dedup": "report",
+      "outlier": "drop",
+      "dropped_duplicates": 0,
+      "dropped_outliers": {
+        "方案三": [
+          42.324
+        ]
+      }
+    }
+  },
+  "mode": "anova",
+  "result": {
+    "anova": {
+      "F": 9.148981719154987,
+      "df": [
+        2,
+        116
+      ],
+      "p": 0.00020442622896997358,
+      "significant": true,
+      "eta2": 0.13624900162179437,
+      "omega2": 0.12045978390311206,
+      "eta2_ci": [
+        0.04148683074666371,
+        0.27649521419842876
+      ],
+      "pairs_bonferroni": [
+        {
+          "pair": [
+            "方案一",
+            "方案二"
+          ],
+          "diff": -0.2891750000000002,
+          "p": 0.5710915013676686,
+          "d": -0.12719964928301128,
+          "sig_bonferroni": false
+        },
+        {
+          "pair": [
+            "方案一",
+            "方案三"
+          ],
+          "diff": -2.2732788461538433,
+          "p": 0.00042619497196399477,
+          "d": -0.8351442607912388,
+          "sig_bonferroni": true
+        },
+        {
+          "pair": [
+            "方案二",
+            "方案三"
+          ],
+          "diff": -1.9841038461538432,
+          "p": 0.0016575247604200094,
+          "d": -0.7397813809554127,
+          "sig_bonferroni": true
+        }
+      ]
+    },
+    "assumption_checks": {
+      "normality_k2": {
+        "方案一": {
+          "K2": 0.29208485075823926,
+          "p": 0.8641210419916062,
+          "normal_assumed": true
+        },
+        "方案二": {
+          "K2": 0.8661617080663039,
+          "p": 0.6485080561943258,
+          "normal_assumed": true
+        },
+        "方案三": {
+          "K2": 0.2602642066179821,
+          "p": 0.8779794393820421,
+          "normal_assumed": true
+        }
+      },
+      "variance_homogeneity": {
+        "method": "brown_forsythe",
+        "F": 2.5762046855449015,
+        "df": [
+          2,
+          116
+        ],
+        "p": 0.08040890736509411,
+        "homogeneous": true
+      },
+      "skewed_groups": []
+    },
+    "test_selection": {
+      "auto": true,
+      "chosen": "anova"
+    },
+    "power_plan_note": null
+  },
+  "status": "ok",
+  "uncertainty": [
+    "清洗策略：重复=report（0 行重复仅报告未删除，仍参与计算）；异常值=drop（IQR 1.5×，已删 1 个异常点）",
+    "正态性 K² 与方差齐性检验为统计判定，n<8 时不可靠（已标注）；置换检验 seed 固定，复跑一致",
+    "检验为 --auto 自动选择（选中 anova），选择依据已打印；人工复核选择依据后再写报告"
+  ],
+  "sources": [
+    "三组大样本-正态-模拟.csv"
+  ]
+}

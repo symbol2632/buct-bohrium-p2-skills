@@ -1,0 +1,158 @@
+{
+  "schema": "experiment-judge/3",
+  "case_id": "mock-kruskal",
+  "input": "三组大样本-偏态-模拟.csv",
+  "unit": "寿命 h",
+  "environment": {
+    "python": "3.13.16",
+    "script": "experiment-judge/3",
+    "seed": 42,
+    "stdlib_only": true
+  },
+  "args_echo": {
+    "alpha": 0.05,
+    "power": 0.8,
+    "dedup": "report",
+    "outlier": "report",
+    "unit": "寿命 h",
+    "case_id": "mock-kruskal",
+    "auto": true,
+    "paired": false,
+    "categorical": false,
+    "corr": false,
+    "nboot": 2000
+  },
+  "cleaning": {
+    "total_rows": 150,
+    "missing_rows": [],
+    "nonnumeric_rows": [],
+    "duplicate_rows": [],
+    "outliers_iqr": {
+      "工况一": {
+        "bounds": [
+          -4.778124999999999,
+          11.752875
+        ],
+        "values": [
+          13.616,
+          13.904
+        ]
+      },
+      "工况二": {
+        "bounds": [
+          -3.531124999999999,
+          14.835874999999998
+        ],
+        "values": [
+          19.211
+        ]
+      },
+      "工况三": {
+        "bounds": [
+          -1.1703750000000008,
+          14.590625000000003
+        ],
+        "values": [
+          14.68,
+          16.349,
+          15.733,
+          14.712,
+          16.751
+        ]
+      }
+    },
+    "policy": {
+      "dedup": "report",
+      "outlier": "report",
+      "dropped_duplicates": 0,
+      "dropped_outliers": {}
+    }
+  },
+  "mode": "kruskal_wallis",
+  "result": {
+    "kruskal": {
+      "H": 24.191766887417202,
+      "df": 2,
+      "p": 5.582446461421648e-06,
+      "significant": true,
+      "eta2_H": 0.15096440059467484,
+      "pairs_bonferroni": [
+        {
+          "pair": [
+            "工况一",
+            "工况二"
+          ],
+          "p": 0.0015004108476280847,
+          "rank_biserial": -0.3688,
+          "sig_bonferroni": true
+        },
+        {
+          "pair": [
+            "工况一",
+            "工况三"
+          ],
+          "p": 2.29308735847247e-06,
+          "rank_biserial": -0.5488,
+          "sig_bonferroni": true
+        },
+        {
+          "pair": [
+            "工况二",
+            "工况三"
+          ],
+          "p": 0.05314799708219471,
+          "rank_biserial": -0.2248,
+          "sig_bonferroni": false
+        }
+      ]
+    },
+    "assumption_checks": {
+      "normality_k2": {
+        "工况一": {
+          "K2": 9.657352812806025,
+          "p": 0.00799709917324622,
+          "normal_assumed": false
+        },
+        "工况二": {
+          "K2": 15.248035511868814,
+          "p": 0.0004885749077148978,
+          "normal_assumed": false
+        },
+        "工况三": {
+          "K2": 13.241352861188526,
+          "p": 0.0013325292771188678,
+          "normal_assumed": false
+        }
+      },
+      "variance_homogeneity": {
+        "method": "brown_forsythe",
+        "F": 0.10315449773877512,
+        "df": [
+          2,
+          147
+        ],
+        "p": 0.9020528409435692,
+        "homogeneous": true
+      },
+      "skewed_groups": [
+        "工况一",
+        "工况二",
+        "工况三"
+      ]
+    },
+    "test_selection": {
+      "auto": true,
+      "chosen": "kruskal"
+    },
+    "power_plan_note": null
+  },
+  "status": "ok",
+  "uncertainty": [
+    "清洗策略：重复=report（0 行重复仅报告未删除，仍参与计算）；异常值=report（IQR 1.5×，8 个异常点仅报告未删除）",
+    "正态性 K² 与方差齐性检验为统计判定，n<8 时不可靠（已标注）；置换检验 seed 固定，复跑一致",
+    "检验为 --auto 自动选择（选中 kruskal_wallis），选择依据已打印；人工复核选择依据后再写报告"
+  ],
+  "sources": [
+    "三组大样本-偏态-模拟.csv"
+  ]
+}

@@ -54,6 +54,8 @@ def parse_mini_yaml(text):
                         v2 = v2.strip()
                         if v2:
                             item[k2.strip()] = scal(v2)
+                        elif k2.strip() == "note" and pos < len(lines) and lines[pos][1].startswith("- ") and lines[pos][1][2:].strip().startswith("id:"):
+                            item[k2.strip()] = None   # v5 修复：同主分支，仅 note 键防吞并
                         else:
                             nxt = lines[pos][0] if pos < len(lines) else k2ind + 1
                             item[k2.strip()] = parse_block(nxt)
@@ -70,8 +72,13 @@ def parse_mini_yaml(text):
             if v:
                 d[k.strip()] = scal(v)
             else:
-                nxt = lines[pos][0] if pos < len(lines) else ind + 1
-                d[k.strip()] = parse_block(nxt)
+                # v5 修复：空值键仅对 note 生效——note: 空且后面紧跟 "- id:" 兄弟条目时视为同级，
+                # 不吞并后续页（pages:/figures:/layouts: 等"集合键"后面的 "- id:" 仍是其值）
+                if k.strip() == "note" and pos < len(lines) and lines[pos][1].startswith("- ") and lines[pos][1][2:].strip().startswith("id:"):
+                    d[k.strip()] = None
+                else:
+                    nxt = lines[pos][0] if pos < len(lines) else ind + 1
+                    d[k.strip()] = parse_block(nxt)
         return d
 
     return parse_block(0)
@@ -98,7 +105,7 @@ def main():
         issues = []
         title = p.get("title", "")
         bullets = p.get("bullets", []) or []
-        note = p.get("note", "")
+        note = p.get("note") or ""
         tm = lay.get("title_max")
         if tm and len(title) > tm:
             issues.append(f"标题 {len(title)} 字 > 上限 {tm} → 建议压缩为：{title[:tm]}…")

@@ -2,7 +2,7 @@
 """
 结构抽取师（定稿版）：论文笔记 Markdown → Marp 组会汇报大纲（讲稿引用本页实际要点 + 配图建议 + 讲时估算）
   默认          与毛坯 v1 一致：python paper_to_outline.py <论文笔记.md> [--minutes 10] [--rate 200] [--out slides.md]
-  --review      生成后自动做五维自检（并入自毛坯 v2「评审视角自检」），输出体检表、总分与修改清单
+  --review      生成后自动做六维自检（并入自毛坯 v2「评审视角自检」），输出体检表、总分与修改清单
   --review-only <大纲.md>   只体检一份已有 Marp 大纲，不生成
   --case-id     同时写 result.json（平台契约：页级证据映射 + 图表登记 + 不确定性）
   降级路径      笔记没有规范 ## 章节 时，按关键词把要点分桶并明确警告，请人工复核
@@ -10,6 +10,10 @@ v3 新增：① 页级证据映射——每页 `<!-- 证据: … -->` 注明内�
         ② 图表编号登记与对账——笔记「图表登记」章节（图N：标题）登记编号，正文/讲稿中的 图N/表N 引用逐一对账，
           未登记 → 待确认；结果页配图建议优先引用登记编号，不再凭空猜图；
         ③ --case-id 输出 result.json（case_id + 主结果 + evidence_mapping + figure_registry + 渲染状态 + uncertainty）。
+v5 新增：① 限制进主线（brief：提取研究问题、方法、结果和限制）——「限制/局限」章节独立成"研究局限与改进方向"页
+          （结论后、Q&A 前，删页保护），自检加限制覆盖维度，无局限页 result.json 写入 uncertainty；
+        ② 页级主张标题——结果页标题从首条数据要点生成主张句（如"结果 1：循环 500 圈保持率 93.4%"），不再是纯类型标签；
+        ③ --preview-record 渲染记录回填——preview_status 如实反映渲染状态，不再硬编码 not-rendered。
 纯标准库实现。输出 Marp 文本，不产出 .pptx（可选导出见 outline_to_pptx.py）。示例数据为模拟数据。
 """
 import argparse, json, os, re, sys
@@ -25,6 +29,7 @@ SECTION_ALIASES = {
     "方法": ("方法", "实验", "合成", "制备", "计算"),
     "结果": ("结果", "讨论", "性能", "表征结果"),
     "结论": ("结论", "总结", "展望"),
+    "限制": ("限制", "局限", "不足", "缺点"),
 }
 FIG_HINTS = [
     (("循环", "保持率", "衰减"), "循环容量衰减曲线"),
@@ -39,6 +44,7 @@ FIG_BY_PAGE = {
     "背景": "研究现状对比图 / 机理示意图",
     "方法": "合成路线流程图 / 实验装置照片",
     "结论": "与背景呼应的机理总结图（可选）",
+    "局限": "与局限对应的对照数据图 / 补测方案示意（可选）",
     "封面": "组徽或论文首页缩略图（可选）",
     "Q&A": "备用：方法细节与原始数据备份页",
 }
@@ -132,6 +138,20 @@ def fig_suggestion(kind, bullets, figures=None):
     return FIG_BY_PAGE.get(kind, "")
 
 
+def claim_title(kind, idx, bullets):
+    """v5：结果页标题从首条数据要点生成页级主张句（brief：设计页级主张），证据仍由映射逐条回溯。
+    无数据要点时保持"待补数据"占位。主张截断 20 字，截断与否在讲稿里由完整要点补齐。"""
+    if kind != "结果":
+        return None
+    for b in bullets:
+        if DATA_RE.search(b):
+            frag = re.sub(r"\s*\(p\d+\)\s*$", "", b).strip()
+            frag = re.sub(r"^[-*·•]\s*", "", frag)
+            claim = frag[:20] + ("…" if len(frag) > 20 else "")
+            return f"结果 {idx}：{claim}"
+    return f"结果 {idx}（待补数据）"
+
+
 def make_script(kind, bullets, title, bg=None):
     """讲稿引用本页实际要点/数据，而非纯模板句。"""
     nums = MEAS_RE.findall(" ".join(bullets))
@@ -156,13 +176,16 @@ def make_script(kind, bullets, title, bg=None):
     if kind == "结论":
         nxt = next((b for b in bullets if "下一步" in b), last)
         return f"逐条回应背景页提出的问题，先说主要结论：{first[:40]}；最后给下一步：{nxt[:40]}。"
+    if kind == "局限":
+        return ("主动交代研究边界，比被评委问出来更从容：先说局限（测试范围/条件外推），"
+                "再说对应的补测或改进计划。不放主结果数字，避免削弱结论页。")
     if kind == "Q&A":
         return "留白页；备好方法细节与原始数据的备份页，被问到再翻。"
     return "说明本页要点与前后页的关系。"
 
 
 # ---------------- 生成 ----------------
-def build_slides(title, bg, method, results, concl, prov=None, figures=None):
+def build_slides(title, bg, method, results, concl, limits=None, prov=None, figures=None):
     prov = prov or {}
     figures = figures or {}
     data_pts = [p for p in results if DATA_RE.search(p)]
@@ -192,9 +215,14 @@ def build_slides(title, bg, method, results, concl, prov=None, figures=None):
             add("方法", "方法（续）：关键条件", method[4:8])
     for i, pts in enumerate(pages_res, 1):
         has_data = any(DATA_RE.search(p) for p in pts)
-        add("结果", f"结果 {i}" + ("（数据支撑）" if has_data else "（待补数据）"), pts)
+        # v5：页级主张标题（brief：设计页级主张）；无数据要点保持"待补数据"占位
+        t = claim_title("结果", i, pts) if has_data else f"结果 {i}（待补数据）"
+        add("结果", t, pts)
     if concl:
         add("结论", "结论与下一步", concl[:4])
+    if limits:
+        # v5：限制进主线（brief：提取研究问题、方法、结果和限制形成主线）；独立页，删页保护
+        add("局限", "研究局限与改进方向", limits[:4])
     add("Q&A", "Q&A", ["欢迎提问"])
     return slides
 
@@ -233,7 +261,7 @@ def time_table(slides, rate, target_min):
     return rows, total
 
 
-# ---------------- 五维自检（并入自毛坯 v2） ----------------
+# ---------------- 六维自检（五维自毛坯 v2 + v5 限制覆盖） ----------------
 def parse_slides_text(text):
     slides, cur, in_fence = [], None, False
     for raw in text.splitlines():
@@ -263,7 +291,7 @@ def parse_slides_text(text):
 
 
 def review(slides):
-    print("\n== 逐页体检（五维自检）==")
+    print("\n== 逐页体检（六维自检）==")
     print("| 页 | 标题 | 要点数 | 最长行 | 含数据 | 有讲稿 |")
     print("|---|---|---|---|---|---|")
     penalties, n_data = [], 0
@@ -295,13 +323,18 @@ def review(slides):
     if not titles:
         penalties.append((5, 0, "缺'封面'页（-5 分）"))
         pen_struct += 5
+    # v5：限制覆盖（brief：限制是主线要素）——无"局限"页扣 3 分提示
+    has_limit = any("局限" in t for t in titles)
+    if not has_limit:
+        penalties.append((3, 0, "缺'研究局限'页：主动交代边界（测试范围/外推条件），比被评委问出来好（-3 分）"))
     total = max(100 - sum(p for p, _, _ in penalties), 0)
-    print("\n== 五维得分 ==")
+    print("\n== 六维得分 ==")
     print(f"- 页面密度（要点 ≤5/页）: {'达标' if not any('要点' in a for _, _, a in penalties) else '有超限页'}")
     print(f"- 行长（≤30 字）: {'达标' if not any('行长' in a for _, _, a in penalties) else '有超长行'}")
     print(f"- 数据支撑页占比: {ratio:.0%}（目标 ≥40%）")
     print(f"- 讲稿覆盖: {sum(1 for s in slides if s.get('script'))}/{len(slides)} 页有讲稿")
     print(f"- 结构完整度: {'齐全' if pen_struct == 0 else '缺项'}")
+    print(f"- 限制覆盖: {'有局限页' if has_limit else '缺研究局限页'}")
     print(f"总分: {total}/100")
     print("\n== 优先级修改清单（扣分大者在前）==")
     if penalties:
@@ -355,12 +388,14 @@ def main():
     ap.add_argument("--rate", type=float, default=200, help="语速（字/分钟）")
     ap.add_argument("--max-slides", type=int, default=None, help="页数硬上限（brief：fixed slide count）；超限自动删页并记录")
     ap.add_argument("--audience", default=None, help="受众（如：课题组组会/学术会议/开题答辩）；写进封面页并影响删页口径")
-    ap.add_argument("--review", action="store_true", help="生成后自动五维自检")
+    ap.add_argument("--review", action="store_true", help="生成后自动六维自检")
     ap.add_argument("--out", default=None, help="把 Marp 大纲（不带代码围栏）写到文件")
     ap.add_argument("--review-only", metavar="slides.md", help="只体检已有 Marp 大纲")
     ap.add_argument("--case-id", default=None, help="案例 ID；给定则同时写 result.json（平台契约）")
     ap.add_argument("--result", default=None, help="result.json 输出路径（默认 <out 目录>/result.json）")
     ap.add_argument("--pptx", default=None, help="已导出的可编辑 pptx 路径（可选，如实写入契约）")
+    ap.add_argument("--preview-record", default=None,
+                    help="渲染记录文件路径（outline_render.py 产物）；给定且存在则 preview_status 如实回填，不再写 not-rendered")
     args = ap.parse_args()
 
     if args.review_only:
@@ -380,6 +415,7 @@ def main():
         print("警告：未找到 '# 标题' 行，封面用文件名占位")
         title = "（待补标题）"
     bg, method, results, concl = (pick(sections, *SECTION_ALIASES[k]) for k in ("背景", "方法", "结果", "结论"))
+    limits = pick(sections, *SECTION_ALIASES["限制"])
     degraded = False
     if not (bg or method or results or concl):
         print("警告：未识别到规范章节（## 背景/方法/结果/结论），已按关键词降级分桶，请人工复核分页是否合理")
@@ -390,8 +426,10 @@ def main():
         print("警告：没有'结果'要点，结果页将降级为'待补数据'占位")
     if not concl:
         print("提示：没有'结论'章节，结论页将缺失（自检会扣分）")
+    if not limits:
+        print("提示：没有'限制/局限'章节（brief 要求限制进主线），自检会提示补充")
 
-    slides = build_slides(title, bg, method, results, concl, prov=prov, figures=figures)
+    slides = build_slides(title, bg, method, results, concl, limits=limits, prov=prov, figures=figures)
     if args.audience:
         slides[0]["b"].insert(1, f"受众：{args.audience}")
     cuts = []
@@ -451,6 +489,14 @@ def main():
         pptx_ok = bool(args.pptx and os.path.exists(args.pptx))
         if not pptx_ok:
             uncertainty.append("可编辑 pptx 未导出（可用 outline_to_pptx.py）")
+        # v5：渲染状态如实回填（v4 硬编码 not-rendered，即使渲染过契约也不反映）
+        preview_record = args.preview_record if (args.preview_record and os.path.exists(args.preview_record)) else None
+        if args.preview_record and not preview_record:
+            uncertainty.append(f"渲染记录 {args.preview_record} 不存在，preview 状态保持未渲染")
+        preview_status = (f"rendered（记录: {os.path.basename(preview_record)}）" if preview_record
+                          else ("未渲染（可用 outline_render.py 或平台 office-renderer）" if pptx_ok else "not-rendered"))
+        if "局限" not in " ".join(s["t"] for s in slides):
+            uncertainty.append("无'研究局限'页：笔记未提供限制内容或未人工补齐（brief 要求限制进主线）")
         result = {
             "case_id": args.case_id,
             "status": "complete" if not uncertainty else "partial",
@@ -470,7 +516,8 @@ def main():
             "render_and_versions": {
                 "marp_outline": rel(args.out) if args.out else None,
                 "pptx": os.path.basename(args.pptx) if pptx_ok else None,
-                "preview_status": "not-rendered",
+                "preview_status": preview_status,
+                "preview_record": rel(preview_record) if preview_record else None,
             },
             "sources": [rel(args.notes)],
             "uncertainty": uncertainty or ["无"],

@@ -73,7 +73,7 @@ def relayout(tpl, pages_in, fix_titles=False):
                 todos.append(f"{pid}：标题 {len(title)} 字 > 上限 {tmax}，需人工压缩（或加 --fix-titles 自动截断）")
 
         bullets = [str(b) for b in (p.get("bullets", []) or [])]
-        note0 = p.get("note", "")
+        note0 = p.get("note") or ""
         if isinstance(note0, list):
             note0 = ", ".join(str(x) for x in note0)
         note = str(note0).strip()
@@ -95,7 +95,8 @@ def relayout(tpl, pages_in, fix_titles=False):
                 todos.append(f"{pid}：讲稿仅由移入的长要点生成，建议补一句过渡")
 
         bmax = lay.get("bullets_max")
-        chunks = [bullets[i:i + int(bmax)] for i in range(0, len(bullets), int(bmax))] if bmax else [bullets]
+        # v5 修复：空要点页（如图片页/章节页）也要保留一页，不能被 range(0,0) 拆页逻辑静默丢弃
+        chunks = [bullets[i:i + int(bmax)] for i in range(0, max(len(bullets), 1), int(bmax))] if bmax else [bullets]
         if len(chunks) > 1:
             acts.append(f"要点 {len(bullets)} 条>{bmax}→拆为 {len(chunks)} 页（本页 {len(chunks[0])} 条）")
         for k, chunk in enumerate(chunks, 1):
@@ -110,7 +111,8 @@ def relayout(tpl, pages_in, fix_titles=False):
                 cacts.append("缺讲稿→放占位")
                 todos.append(f"{cid}：原稿无讲稿，已放占位「{PLACEHOLDER}」，需人工补写")
             fs = None
-            out.append({"id": cid, "layout": target, "title": ctitle, "bullets": chunk, "note": cnote, "font_size": fs})
+            out.append({"id": cid, "layout": target, "title": ctitle, "bullets": chunk, "note": cnote, "font_size": fs,
+                        "figure": p.get("figure")})
             rows.append({"src": pid, "id": cid, "layout_before": declared, "layout_after": target,
                          "title_before": str(p.get("title", "")), "title_after": ctitle,
                          "n_before": len(p.get("bullets", []) or []), "n_after": len(chunk),
@@ -122,13 +124,37 @@ def relayout(tpl, pages_in, fix_titles=False):
 
 def style_of(tpl):
     st = tpl.get("style", {}) or {}
-    sl, mg, ft, cl = st.get("slide", {}) or {}, st.get("margins", {}) or {}, st.get("fonts", {}) or {}, st.get("colors", {}) or {}
+    # v5 修复：兼容两种写法——嵌套 {slide:{width}} 与摄取草案的扁平键 {slide.width}
+    def pick(d, flat, key, dft):
+        if flat is not None:
+            return flat
+        v = (d or {}).get(key)
+        return dft if v is None else v
+    sl = st.get("slide", {}) or {}
+    mg = st.get("margins", {}) or {}
+    ft = st.get("fonts", {}) or {}
+    cl = st.get("colors", {}) or {}
+
+    def num(v, dft):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return float(dft)
     return {
-        "w": mm(sl.get("width", 338)), "h": mm(sl.get("height", 190)),
-        "top": mm(mg.get("top", 16)), "right": mm(mg.get("right", 20)), "bottom": mm(mg.get("bottom", 16)), "left": mm(mg.get("left", 20)),
-        "title_font": ft.get("title", "sans-serif"), "body_font": ft.get("body", ft.get("title", "sans-serif")),
-        "title_size": int(ft.get("title_size", 32)), "body_size": int(ft.get("body_size", 22)),
-        "bg": cl.get("background", "#FFFFFF"), "c_title": cl.get("title", "#333333"), "c_body": cl.get("body", "#333333"), "accent": cl.get("accent"),
+        "w": num(pick(sl, st.get("slide.width"), "width", None), 338),
+        "h": num(pick(sl, st.get("slide.height"), "height", None), 190),
+        "top": num(pick(mg, st.get("margins.top"), "top", None), 16),
+        "right": num(pick(mg, st.get("margins.right"), "right", None), 20),
+        "bottom": num(pick(mg, st.get("margins.bottom"), "bottom", None), 16),
+        "left": num(pick(mg, st.get("margins.left"), "left", None), 20),
+        "title_font": pick(ft, st.get("fonts.title"), "title", "sans-serif"),
+        "body_font": pick(ft, st.get("fonts.body") or st.get("fonts.title"), "body", "sans-serif"),
+        "title_size": int(num(pick(ft, st.get("fonts.title_size"), "title_size", None), 32)),
+        "body_size": int(num(pick(ft, st.get("fonts.body_size"), "body_size", None), 22)),
+        "bg": pick(cl, st.get("colors.background"), "background", "#FFFFFF"),
+        "c_title": pick(cl, st.get("colors.title"), "title", "#333333"),
+        "c_body": pick(cl, st.get("colors.body"), "body", "#333333"),
+        "accent": pick(cl, st.get("colors.accent"), "accent", None),
     }
 
 
@@ -181,13 +207,14 @@ def dump_pages_yaml(pages, figures=None):
         for f in figures:
             if isinstance(f, dict):
                 out.append(f"  - no: {f.get('no', '')}")
-                if f.get("title"):
-                    out.append(f"    title: {f['title']}")
-                if f.get("source"):
-                    out.append(f"    source: {f['source']}")
+                for k in ("title", "source", "image"):   # v5：image 路径透传，供 deck_export 等比落图
+                    if f.get(k):
+                        out.append(f"    {k}: {f[k]}")
     out.append("pages:")
     for p in pages:
         out += [f"  - id: {p['id']}", f"    layout: {p['layout']}", f"    title: {p['title']}"]
+        if p.get("figure"):
+            out.append(f"    figure: {p['figure']}")
         out.append("    bullets: [" + ", ".join(p["bullets"]) + "]")
         if p["note"]:
             out.append(f"    note: {p['note']}")
@@ -320,7 +347,8 @@ def main():
     save_text(os.path.join(before_dir, "slides.md"),
               dump_deck({"marp": "true", "theme": "default", "paginate": "true"},
                         [{"layout": p.get("layout", "content"), "title": str(p.get("title", "")),
-                          "bullets": [str(b) for b in (p.get("bullets", []) or [])], "note": str(p.get("note", "") or "")} for p in pages_in]))
+                          "bullets": [str(b) for b in (p.get("bullets", []) or [])], "note": str(p.get("note", "") or ""),
+                          "figure": p.get("figure")} for p in pages_in]))
     meta = {"marp": "true", "theme": "default", "paginate": "true", "style": build_css(S, pages_out)}
     size = marp_size(S)
     if size:
@@ -328,7 +356,8 @@ def main():
     for p in pages_out:
         p["class"] = f"{p['layout']}" + (f" fs{p['font_size']}" if p["font_size"] != S["body_size"] else "")
     save_text(os.path.join(after_dir, "slides.md"),
-              dump_deck(meta, [{"layout": p["class"], "title": p["title"], "bullets": p["bullets"], "note": p["note"]} for p in pages_out]))
+              dump_deck(meta, [{"layout": p["class"], "title": p["title"], "bullets": p["bullets"], "note": p["note"],
+                                "figure": p.get("figure")} for p in pages_out]))
     save_text(os.path.join(after_dir, "文本稿.yaml"), dump_pages_yaml(pages_out, deck.get("figures", [])))
     write_report(os.path.join(a.out_dir, "重排对照.md"), a.template, a.deck, S, pages_in, pages_out, rows, todos, size)
 

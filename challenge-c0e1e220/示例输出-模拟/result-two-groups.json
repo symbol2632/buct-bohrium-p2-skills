@@ -1,11 +1,11 @@
 {
-  "schema": "experiment-judge/2",
+  "schema": "experiment-judge/3",
   "case_id": "mock-two-groups",
   "input": "两组保持率-模拟.csv",
   "unit": "保持率 %",
   "environment": {
     "python": "3.13.16",
-    "script": "experiment-judge/2",
+    "script": "experiment-judge/3",
     "seed": 42,
     "stdlib_only": true
   },
@@ -15,7 +15,12 @@
     "dedup": "report",
     "outlier": "report",
     "unit": "保持率 %",
-    "case_id": "mock-two-groups"
+    "case_id": "mock-two-groups",
+    "auto": true,
+    "paired": false,
+    "categorical": false,
+    "corr": false,
+    "nboot": 2000
   },
   "cleaning": {
     "total_rows": 16,
@@ -45,18 +50,7 @@
       "dropped_outliers": {}
     }
   },
-  "groups": {
-    "涂层A": {
-      "n": 8,
-      "mean": 91.025,
-      "sd": 1.4058551032836089
-    },
-    "涂层B": {
-      "n": 8,
-      "mean": 93.5875,
-      "sd": 1.206455848460985
-    }
-  },
+  "mode": "welch_t",
   "result": {
     "mode": "welch_t",
     "welch": {
@@ -85,19 +79,44 @@
     "p_numeric": 0.0016275937080202608,
     "p_consistent": true,
     "permutation_p": 0.0032996700329967,
-    "skew_z": {
-      "涂层A": 0.06583095353385288,
-      "涂层B": -0.2565565117792434
-    },
     "significant": true,
     "higher_group": "涂层B",
+    "assumption_checks": {
+      "normality_k2": {
+        "涂层A": {
+          "K2": 0.11876018631548223,
+          "p": 0.9423485209104302,
+          "normal_assumed": true
+        },
+        "涂层B": {
+          "K2": 0.38390596434490093,
+          "p": 0.8253456735785073,
+          "normal_assumed": true
+        }
+      },
+      "variance_homogeneity": {
+        "method": "brown_forsythe",
+        "F": 0.2225776105362187,
+        "df": [
+          1,
+          14
+        ],
+        "p": 0.6443509856479356,
+        "homogeneous": true
+      },
+      "skewed_groups": []
+    },
+    "test_selection": {
+      "auto": true,
+      "chosen": "welch_t"
+    },
     "power_plan_note": "每组至少 5 个样本（α=0.05，目标功效 0.8，δ=2.562，σ=1.310）"
   },
   "status": "ok",
   "uncertainty": [
-    "偏度正态性粗筛只是提示，不是正态性检验；小样本时以置换检验方向为主要参考",
-    "功效附录基于已观测效应估计，偏乐观，仅供补样参考",
-    "清洗策略：重复=report（0 行重复仅报告未删除，仍参与计算）；异常值=report（IQR 1.5×，0 个异常点仅报告未删除，仍参与计算）"
+    "清洗策略：重复=report（0 行重复仅报告未删除，仍参与计算）；异常值=report（IQR 1.5×，0 个异常点仅报告未删除）",
+    "正态性 K² 与方差齐性检验为统计判定，n<8 时不可靠（已标注）；置换检验 seed 固定，复跑一致",
+    "检验为 --auto 自动选择（选中 welch_t），选择依据已打印；人工复核选择依据后再写报告"
   ],
   "sources": [
     "两组保持率-模拟.csv"

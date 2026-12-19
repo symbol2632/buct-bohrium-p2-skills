@@ -1,11 +1,11 @@
 {
-  "schema": "experiment-judge/2",
+  "schema": "experiment-judge/3",
   "case_id": "mock-dirty",
   "input": "脏数据-模拟.csv",
   "unit": "强度 MPa",
   "environment": {
     "python": "3.13.16",
-    "script": "experiment-judge/2",
+    "script": "experiment-judge/3",
     "seed": 42,
     "stdlib_only": true
   },
@@ -13,9 +13,14 @@
     "alpha": 0.05,
     "power": 0.8,
     "dedup": "drop",
-    "outlier": "report",
+    "outlier": "drop",
     "unit": "强度 MPa",
-    "case_id": "mock-dirty"
+    "case_id": "mock-dirty",
+    "auto": true,
+    "paired": false,
+    "categorical": false,
+    "corr": false,
+    "nboot": 2000
   },
   "cleaning": {
     "total_rows": 16,
@@ -55,65 +60,71 @@
     },
     "policy": {
       "dedup": "drop",
-      "outlier": "report",
+      "outlier": "drop",
       "dropped_duplicates": 1,
-      "dropped_outliers": {}
+      "dropped_outliers": {
+        "样品A": [
+          99.9
+        ]
+      }
     }
   },
-  "groups": {
-    "样品A": {
-      "n": 6,
-      "mean": 25.666666666666668,
-      "sd": 36.36958436202793
-    },
-    "样品B": {
-      "n": 8,
-      "mean": 12.825,
-      "sd": 0.4621378891320517
-    }
-  },
+  "mode": "mannwhitney",
   "result": {
-    "mode": "welch_t",
-    "welch": {
-      "n1": 6,
-      "m1": 25.666666666666668,
-      "s1": 36.36958436202793,
+    "mannwhitney": {
+      "U1": 0.0,
+      "U2": 40.0,
+      "mu_U": 20.0,
+      "sigma_U": 6.831300510639733,
+      "z": -2.8545077133744594,
+      "p": 0.0043103584995350525,
+      "rank_biserial": -1.0,
+      "median1": 10.8,
+      "median2": 12.95,
+      "n1": 5,
       "n2": 8,
-      "m2": 12.825,
-      "s2": 0.4621378891320517,
-      "se": 14.848719615049278,
-      "diff": 12.841666666666669,
-      "t": 0.864833265061558,
-      "df": 5.0012109751985925,
-      "p": 0.42665726626416034,
-      "sp": 23.479118973627983,
-      "d": 0.5469398865047098
+      "ties_corrected": 0
     },
-    "mean_diff_ci": [
-      -25.325402536256746,
-      51.00873586959008
-    ],
-    "cohen_d_ci": [
-      -0.5307934381722147,
-      1.6246732111816344
-    ],
-    "p_numeric": 0.42665733031395653,
-    "p_consistent": true,
-    "permutation_p": 0.42455754424557546,
-    "skew_z": {
-      "样品A": null,
-      "样品B": -0.9757055473002337
+    "welch_reference": {
+      "diff": -2.004999999999999,
+      "t": -7.174618121960034,
+      "df": 8.000811581070918,
+      "p": 9.472748179995502e-05,
+      "d": -4.186509627562391
     },
-    "significant": false,
-    "higher_group": null,
-    "power_plan_note": "每组至少 53 个样本（α=0.05，目标功效 0.8，δ=12.842，σ=23.479）"
+    "assumption_checks": {
+      "normality_k2": {
+        "样品A": null,
+        "样品B": {
+          "K2": 0.9734976591877437,
+          "p": 0.6146213909927531,
+          "normal_assumed": true
+        }
+      },
+      "variance_homogeneity": {
+        "method": "brown_forsythe",
+        "F": 0.03213242453748827,
+        "df": [
+          1,
+          11
+        ],
+        "p": 0.8609943718036857,
+        "homogeneous": true
+      },
+      "skewed_groups": []
+    },
+    "test_selection": {
+      "auto": true,
+      "chosen": "mannwhitney"
+    },
+    "power_plan_note": null
   },
-  "status": "ok_not_significant",
+  "status": "ok",
   "uncertainty": [
-    "偏度正态性粗筛只是提示，不是正态性检验；小样本时以置换检验方向为主要参考",
-    "功效附录基于已观测效应估计，偏乐观，仅供补样参考",
-    "清洗策略：重复=drop（已删 1 行重复记录，保留首次出现；重复行不再参与计算）；异常值=report（IQR 1.5×，1 个异常点仅报告未删除，仍参与计算）",
-    "输入含 1 行缺失值，不插补、未参与计算（逐行见清洗报告）"
+    "清洗策略：重复=drop（已删 1 行重复记录，保留首次出现）；异常值=drop（IQR 1.5×，已删 1 个异常点）",
+    "输入含 1 行缺失值，不插补、未参与计算（逐行见清洗报告）",
+    "正态性 K² 与方差齐性检验为统计判定，n<8 时不可靠（已标注）；置换检验 seed 固定，复跑一致",
+    "检验为 --auto 自动选择（选中 mannwhitney），选择依据已打印；人工复核选择依据后再写报告"
   ],
   "sources": [
     "脏数据-模拟.csv"

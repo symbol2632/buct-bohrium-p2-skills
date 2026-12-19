@@ -1,48 +1,60 @@
 {
-  "case_id": "CASE-DEMO-PAPER",
+  "case_id": "bore4-c7b80f0d",
   "status": "partial",
   "main_result": {
     "outline": "slides.md",
-    "pages": 6,
-    "max_slides": 6,
+    "pages": 8,
+    "max_slides": 12,
     "audience": "课题组组会",
     "bullets_total": 21,
-    "pages_with_notes": 6,
-    "pages_with_evidence": 4
+    "pages_with_notes": 8,
+    "pages_with_evidence": 6
   },
   "evidence_mapping": [
     {
       "page": 1,
-      "title": "基于硅碳复合负极的锂离子电池性能研究",
+      "title": "High-Rate LiFePO4/C Cathode with a Carbon Nanotube Network",
       "evidence": "备页（无正文对应）",
       "figure_refs": []
     },
     {
       "page": 2,
       "title": "研究背景与目的",
-      "evidence": "「背景」第1条,第2条,第3条,第4条",
+      "evidence": "「背景」第1条,第2条,第3条",
       "figure_refs": []
     },
     {
       "page": 3,
       "title": "实验/计算方法",
-      "evidence": "「方法」第1条,第2条,第3条,第4条",
+      "evidence": "「方法」第1条,第2条,第3条",
       "figure_refs": []
     },
     {
       "page": 4,
-      "title": "结果 1（数据支撑）",
-      "evidence": "「结果」第3条,第5条,第6条,第1条",
+      "title": "结果 1：The reversible capac…",
+      "evidence": "「结果」第5条,第1条,第2条,第3条",
       "figure_refs": []
     },
     {
       "page": 5,
-      "title": "结论与下一步",
-      "evidence": "「结论」第1条,第2条,第3条,第4条",
+      "title": "结果 2（待补数据）",
+      "evidence": "「结果」第4条",
       "figure_refs": []
     },
     {
       "page": 6,
+      "title": "结论与下一步",
+      "evidence": "「结论」第1条,第2条,第3条",
+      "figure_refs": []
+    },
+    {
+      "page": 7,
+      "title": "研究局限与改进方向",
+      "evidence": "「限制」第1条,第2条,第3条",
+      "figure_refs": []
+    },
+    {
+      "page": 8,
       "title": "Q&A",
       "evidence": "备页（无正文对应）",
       "figure_refs": []
@@ -51,35 +63,31 @@
   "figure_registry": [
     {
       "no": "图1",
-      "title": "图1：不同循环次数下的充放电曲线",
+      "title": "Figure 1: cycling performance at 1C over",
+      "section": "图表登记"
+    },
+    {
+      "no": "表1",
+      "title": "Table 1: rate capability comparison with",
       "section": "图表登记"
     },
     {
       "no": "图2",
-      "title": "图2：循环保持率曲线",
-      "section": "图表登记"
-    },
-    {
-      "no": "图3",
-      "title": "图3：倍率性能柱状图",
+      "title": "Figure 2: Nyquist plots before and after",
       "section": "图表登记"
     }
   ],
   "render_and_versions": {
     "marp_outline": "slides.md",
-    "pptx": null,
-    "preview_status": "not-rendered"
+    "pptx": "final.pptx",
+    "preview_status": "rendered（记录: 渲染记录.txt）",
+    "preview_record": "渲染记录.txt"
   },
   "sources": [
-    "笔记草案.md"
+    "论文笔记草案.md"
   ],
   "uncertainty": [
-    "4 条要点超 30 字，上片前需压缩",
-    "可编辑 pptx 未导出（可用 outline_to_pptx.py）"
+    "13 条要点超 30 字，上片前需压缩"
   ],
-  "change_log": [
-    "合并「方法（续）：关键条件」入「实验/计算方法」",
-    "删非数据结果页「结果 2（待补数据）」（4 条要点摘要移入前一页讲稿）",
-    "删非数据结果页「结果 3（待补数据）」（3 条要点摘要移入前一页讲稿）"
-  ]
+  "change_log": []
 }

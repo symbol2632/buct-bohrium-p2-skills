@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-大纲导出器 v4：paper_to_outline.py 生成的 Marp 大纲 → 真正可编辑的 .pptx
+大纲导出器 v5：paper_to_outline.py 生成的 Marp 大纲 → 真正可编辑的 .pptx
 用法:
   python -X utf8 outline_to_pptx.py slides.md --out slides.pptx                        （v3：新建 16:9，文字为文本框）
   python -X utf8 outline_to_pptx.py slides.md --out slides.pptx --pptx-template 真实模板.pptx
       （v4 新增：写进真实模板——首页用含居中标题的版式、其余页用含正文占位符的版式，内容写进真实占位符，
         母版/版式/主题继承真实发生；版式匹配不上回退并逐页记录；回读版式继承序列/标题填充/备注覆盖/整册几何一致性）
+  v5 新增：导出后字体可用性检查——读模板主题字体（majorFont/minorFont），与本机字体目录（%windir%/Fonts）
+      比对（含 FONT_ALIAS 别名映射），缺失预警并给回退链建议；渲染前替换风险提前暴露。
 依赖: python-pptx（pip install python-pptx）。产物为二进制，按比赛要求放临时目录，不进提交包。
 规则：`## 标题` → 页标题；`- ` 行 → 要点文本框；`_配图位：…_` → 要点框末尾灰色占位行；
 `<!-- 讲稿: … -->` → 演讲者备注；`<!-- 证据: … -->` → 追加进备注，页级证据随片可查。
@@ -14,6 +16,62 @@ import argparse, os, re, sys
 
 NOTE_RE = re.compile(r"<!--\s*讲稿[:：]\s*(.*?)\s*-->")
 EVID_RE = re.compile(r"<!--\s*证据[:：]\s*(.*?)\s*-->")
+
+# v5：字体可用性检查（与 ppt-710fbc72 同一套验证过的实现思路）
+FONT_ALIAS = {
+    "Calibri": ("Carlito",),
+    "Cambria": ("Caladea",),
+    "宋体": ("SimSun",),
+    "黑体": ("SimHei",),
+    "微软雅黑": ("msyh", "Microsoft YaHei"),
+    "等线": ("DengXian",),
+    "思源黑体 CN": ("SourceHanSansCN",),
+}
+
+
+def theme_fonts(prs):
+    """读模板主题字体（theme1.xml 的 majorFont/minorFont latin/ea）；读不到如实返回空表。
+    v5 修正：主题在母版的 THEME 关系 part 里，不是母版 XML 本身（首跑实测读空，复用 deck_ingest 已验证路径）。"""
+    try:
+        from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+        import xml.etree.ElementTree as ET
+        blob = prs.slide_masters[0].part.part_related_by(RT.THEME).blob
+    except Exception:
+        return []
+    NS_A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+    try:
+        root = ET.fromstring(blob)
+    except Exception:
+        return []
+    out = []
+    for tag in ("majorFont", "minorFont"):
+        node = root.find(f".//{NS_A}{tag}")
+        if node is None:
+            continue
+        for kind in ("latin", "ea"):
+            el = node.find(f"{NS_A}{kind}")
+            if el is not None and el.get("typeface"):
+                out.append(el.get("typeface"))
+    return list(dict.fromkeys(out))
+
+
+def check_fonts(font_names):
+    """与本机字体目录比对。返回 (缺失清单, 说明)。读不到字体目录返回 ([], '字体目录不可读，跳过检查')。"""
+    windir = os.environ.get("WINDIR")
+    fdir = os.path.join(windir, "Fonts") if windir else None
+    if not fdir or not os.path.isdir(fdir):
+        return [], "字体目录不可读，跳过检查"
+    files = " ".join(os.listdir(fdir)).lower()
+    missing = []
+    for name in font_names:
+        low = name.lower()
+        stem = low.split()[0] if low else low
+        if low in files or stem in files:
+            continue
+        if any(a.lower() in files for a in FONT_ALIAS.get(name, ())):
+            continue
+        missing.append(name)
+    return missing, f"比对目录 {fdir}（{len(os.listdir(fdir))} 个文件）"
 
 
 def parse_outline(text):
@@ -129,6 +187,16 @@ def main():
         if n != len(pages) or filled < n:
             print("回读不一致 ✘"); sys.exit(1)
         print("真实模板套用回读：一致 ✔")
+        tf_list = theme_fonts(chk)
+        if tf_list:
+            missing, fnote = check_fonts(tf_list)
+            if missing:
+                print(f"字体可用性预警：主题字体 {','.join(missing)} 本机未找到（{fnote}）；"
+                      "渲染时可能被替换——回退链建议：微软雅黑 / 等线（人工确认后可在模板内改）")
+            else:
+                print(f"字体可用性：主题字体 {'、'.join(tf_list)} 未见缺失 ✔（{fnote}）")
+        else:
+            print("字体可用性：模板主题未声明字体，跳过检查（如实记录）")
         return
 
     # ---- v3：新建 16:9 ----
@@ -170,6 +238,13 @@ def main():
     notes = sum(1 for sl in chk.slides if sl.has_notes_slide and sl.notes_slide.notes_text_frame.text.strip())
     print(f"已生成 {a.out}：{len(chk.slides)} 页（源 {len(pages)} 页），文本框 {texts} 个，备注 {notes}/{len(chk.slides)} 页")
     print("回读核对：" + ("一致 ✔" if len(chk.slides) == len(pages) else "不一致 ✘"))
+    tf_list = theme_fonts(chk)
+    if tf_list:
+        missing, fnote = check_fonts(tf_list)
+        if missing:
+            print(f"字体可用性预警：主题字体 {','.join(missing)} 本机未找到（{fnote}）；回退链建议：微软雅黑 / 等线")
+        else:
+            print(f"字体可用性：主题字体 {'、'.join(tf_list)} 未见缺失 ✔（{fnote}）")
     if len(chk.slides) != len(pages):
         sys.exit(1)
 

@@ -54,7 +54,7 @@ def parse_deck(text):
     for sl in slides:
         if not any(l.strip() for l in sl):
             continue
-        page = {"layout": "content", "title": "", "bullets": [], "note": ""}
+        page = {"layout": "content", "title": "", "bullets": [], "note": "", "figure": None}
         for l in sl:
             s = l.strip()
             if not s:
@@ -64,6 +64,9 @@ def parse_deck(text):
                 page["layout"] = m.group(1); continue
             if s.startswith("<!--") and s.endswith("-->"):
                 c = s[4:-3].strip()
+                if c.startswith("_figure:"):      # 图片页指令：_figure: 图N（导出时按登记表 image 等比落图）
+                    page["figure"] = c.split(":", 1)[1].strip()
+                    continue
                 if c.startswith("_"):           # 其他 Marp 指令，忽略
                     continue
                 page["note"] = (page["note"] + " " + c).strip()
@@ -96,6 +99,8 @@ def dump_deck(meta, pages):
     out.append("---")
     for p in pages:
         out += ["", f"<!-- _class: {p.get('layout') or 'content'} -->", ""]
+        if p.get("figure"):
+            out += [f"<!-- _figure: {p['figure']} -->", ""]
         if p.get("title"):
             out += [f"# {p['title']}", ""]
         for b in p.get("bullets", []):

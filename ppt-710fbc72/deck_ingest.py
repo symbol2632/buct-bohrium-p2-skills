@@ -63,17 +63,17 @@ def ph_kind(ph):
 
 
 def geom_or_inherit(ph, container):
-    """占位符几何：layout 里没有时查母版继承。"""
+    """占位符几何：layout 里没有时查母版继承。返回 (可解析几何串 'x,y,w×h' 或 None, 来源)。"""
     try:
         if ph.left is not None:
-            return f"{ph.left.mm:.0f},{ph.top.mm:.0f},{ph.width.mm:.0f}x{ph.height.mm:.0f}mm"
+            return f"{ph.left.mm:.0f},{ph.top.mm:.0f},{ph.width.mm:.0f}x{ph.height.mm:.0f}", "自身"
         idx = ph.placeholder_format.idx
         for mph in container.placeholders:
             if mph.placeholder_format.idx == idx and mph.left is not None:
-                return f"继承母版 {mph.left.mm:.0f},{mph.top.mm:.0f},{mph.width.mm:.0f}x{mph.height.mm:.0f}mm"
+                return f"{mph.left.mm:.0f},{mph.top.mm:.0f},{mph.width.mm:.0f}x{mph.height.mm:.0f}", "继承母版"
     except Exception:
         pass
-    return "几何未定义（运行时继承）"
+    return None, ""
 
 
 def ingest_template(path, outdir):
@@ -90,13 +90,21 @@ def ingest_template(path, outdir):
     layouts_meta = []
     for li, lay in enumerate(prs.slide_masters[0].slide_layouts if master else []):
         phs = []
+        title_geo = body_geo = None
         for ph in lay.placeholders:
-            phs.append((ph.placeholder_format.idx, ph_kind(ph), geom_or_inherit(ph, master)))
+            geo, origin = geom_or_inherit(ph, master)
+            kind = ph_kind(ph)
+            phs.append((ph.placeholder_format.idx, kind, geo or "几何未定义（运行时继承）"))
+            if geo:
+                if title_geo is None and "TITLE" in kind:
+                    title_geo = geo
+                if body_geo is None and kind in ("BODY", "OBJECT", "TEXT", "SUBTITLE"):
+                    body_geo = geo
         phs.sort()
         lines.append(f"版式[{li}] 名称: {esc(lay.name)!r}  占位符 {len(phs)} 个")
         for idx, kind, geo in phs:
             lines.append(f"    idx={idx} type={kind} 几何={geo}")
-        layouts_meta.append({"name": lay.name, "phs": phs})
+        layouts_meta.append({"name": lay.name, "phs": phs, "title_box": title_geo, "body_box": body_geo})
         lines.append("")
 
     # 规范草案推导（假设写明，可人工改）
@@ -115,7 +123,7 @@ def ingest_template(path, outdir):
         tmax = ""
         bmax = ""
         if has_body:
-            bh = next((g for i, k, g in m["phs"] if k in ("BODY", "OBJECT", "TEXT") and not str(g).startswith("继承") and "x" in str(g)), "")
+            bh = m.get("body_box")
             bh_mm = 0
             if bh and "x" in bh:
                 try:
@@ -123,13 +131,16 @@ def ingest_template(path, outdir):
                 except Exception:
                     bh_mm = 0
             if bh_mm > 0:
-                per = bsize * 1.35 / 25.4 * 25.4  # mm per line
                 n = max(3, int(bh_mm / (bsize * 1.35 / 72 * 25.4)))
                 bmax = f"{n}"
         draft.append(f"  - name: {esc(m['name'])}")
         draft.append(f"    title_max: {18 if has_title else 40}")
+        if m.get("title_box"):
+            draft.append(f"    title_box: {m['title_box']}")
         draft.append(f"    bullets_max: {bmax if bmax else 8}")
         draft.append(f"    bullet_max: {40}")
+        if m.get("body_box"):
+            draft.append(f"    body_box: {m['body_box']}")
         draft.append(f"    note_required: {'true' if has_body else 'false'}")
     draft += ["rules:",
               f"  default_layout: {esc((content_lay or layouts_meta[0])['name']) if layouts_meta else '空白'}"]
@@ -186,6 +197,14 @@ def ingest_deck(path, outdir):
         pics = sum(1 for sh in slide.shapes if sh.shape_type == MSO_SHAPE_TYPE.PICTURE)
         n_pics += pics
         lines.append(f"第 {i} 页: 版式 {lay!r} | 标题 {len(title)} 字 | 正文段 {len(bullets)} | 备注 {len(note)} 字 | 图片 {pics} 张")
+        for sh in slide.shapes:          # v5：图片清单（名称/尺寸/位置 mm），为图表适配与等比缩放提供事实依据
+            if sh.shape_type == MSO_SHAPE_TYPE.PICTURE:
+                try:
+                    ext = sh.image.ext
+                except Exception:
+                    ext = "?"
+                lines.append(f"    图片: {sh.name!r} 格式 {ext}，显示 {sh.width.mm:.0f}×{sh.height.mm:.0f}mm，"
+                             f"位置 ({sh.left.mm:.0f},{sh.top.mm:.0f})mm —— 搬运/缩放需人工或 deck_export --figure-images 处理")
         pages.append(f"  - id: p{i}")
         pages.append(f"    layout: {lay}")
         pages.append(f"    title: {esc(title)}")

@@ -1,0 +1,5 @@
+== 渲染记录（deck_render.py，PowerPoint COM）==
+源 pptx: final.pptx（6 页）
+PDF: final.pdf ✔ 262 KB
+PNG: 6 张（页数核对：一致 ✔）
+局限：字体替换需打开 PDF 逐页核对（渲染引擎本机为 PowerPoint，与打开方一致则无替换）；图片丢失/塌版可通过 PNG 页数与逐页大小异常初查；备注错位需在 PowerPoint 备注视图核对。

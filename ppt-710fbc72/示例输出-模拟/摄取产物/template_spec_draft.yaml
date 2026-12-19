@@ -2,31 +2,42 @@
 layouts:
   - name: Title Slide
     title_max: 18
+    title_box: 19,59,216x41
     bullets_max: 8
     bullet_max: 40
+    body_box: 38,108,178x49
     note_required: false
   - name: Title and Content
     title_max: 18
-    bullets_max: 8
+    title_box: 13,8,229x32
+    bullets_max: 13
     bullet_max: 40
+    body_box: 13,44,229x126
     note_required: true
   - name: Section Header
     title_max: 18
-    bullets_max: 8
+    title_box: 20,122,216x38
+    bullets_max: 4
     bullet_max: 40
+    body_box: 20,81,216x42
     note_required: true
   - name: Two Content
     title_max: 18
-    bullets_max: 8
+    title_box: 13,8,229x32
+    bullets_max: 13
     bullet_max: 40
+    body_box: 13,44,112x126
     note_required: true
   - name: Comparison
     title_max: 18
-    bullets_max: 8
+    title_box: 13,8,229x32
+    bullets_max: 3
     bullet_max: 40
+    body_box: 13,43,112x18
     note_required: true
   - name: Title Only
     title_max: 18
+    title_box: 13,8,229x32
     bullets_max: 8
     bullet_max: 40
     note_required: false
@@ -37,29 +48,37 @@ layouts:
     note_required: false
   - name: Content with Caption
     title_max: 18
-    bullets_max: 8
+    title_box: 13,8,84x32
+    bullets_max: 17
     bullet_max: 40
+    body_box: 99,8,142x163
     note_required: true
   - name: Picture with Caption
     title_max: 18
-    bullets_max: 8
+    title_box: 50,133,152x16
+    bullets_max: 3
     bullet_max: 40
+    body_box: 50,149,152x22
     note_required: true
   - name: Title and Vertical Text
     title_max: 18
-    bullets_max: 8
+    title_box: 13,8,229x32
+    bullets_max: 13
     bullet_max: 40
+    body_box: 13,44,229x126
     note_required: true
   - name: Vertical Title and Text
     title_max: 18
-    bullets_max: 8
+    title_box: 184,8,57x163
+    bullets_max: 17
     bullet_max: 40
+    body_box: 13,8,167x163
     note_required: true
 rules:
   default_layout: Title and Content
   first_layout: Title Slide
 style:
-  slide.width: 338
+  slide.width: 254
   slide.height: 190
   margins.top: 16
   margins.right: 20

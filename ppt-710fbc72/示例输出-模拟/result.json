@@ -1,68 +1,96 @@
 {
-  "case_id": "CASE-DEMO-TPL",
-  "status": "complete",
+  "case_id": "CASE-DEMO-V5",
+  "status": "partial",
   "main_result": {
-    "pages_in": 3,
-    "pages_out": 3,
-    "template_compliance": "3/3",
-    "manual_todos": []
+    "pages_in": 6,
+    "pages_out": 6,
+    "template_compliance": "6/6",
+    "manual_todos": [
+      "p4：讲稿仅由移入的长要点生成，建议补一句过渡",
+      "p5：原稿无讲稿，已放占位「（待补讲稿）」，需人工补写"
+    ]
   },
   "template_application": {
     "slide": {
-      "width_mm": 338,
-      "height_mm": 190
+      "width_mm": 254.0,
+      "height_mm": 190.0
     },
     "margins_mm": {
-      "top": 16,
-      "right": 20,
-      "bottom": 16,
-      "left": 20
+      "top": 16.0,
+      "right": 20.0,
+      "bottom": 16.0,
+      "left": 20.0
     },
     "fonts": {
-      "title": "sans-serif",
-      "body": "sans-serif",
+      "title": "Calibri",
+      "body": "Calibri",
       "title_size_pt": 32,
-      "body_size_pt": 22
+      "body_size_pt": 20
     },
     "colors": {
       "background": "#FFFFFF",
-      "title": "#333333",
-      "body": "#333333",
-      "accent": null
+      "title": "#000000",
+      "body": "#000000",
+      "accent": "#4F81BD"
     },
     "per_page": [
       {
         "id": "p1",
         "layout": "Title Slide",
-        "font_size_pt": 22
+        "font_size_pt": 20
       },
       {
         "id": "p2",
         "layout": "Title and Content",
-        "font_size_pt": 22
+        "font_size_pt": 16
       },
       {
         "id": "p3",
+        "layout": "Title Only",
+        "font_size_pt": 20
+      },
+      {
+        "id": "p4",
         "layout": "Title and Content",
-        "font_size_pt": 22
+        "font_size_pt": 18
+      },
+      {
+        "id": "p5",
+        "layout": "Title and Content",
+        "font_size_pt": 20
+      },
+      {
+        "id": "p6",
+        "layout": "Title and Content",
+        "font_size_pt": 16
       }
     ]
   },
-  "figure_registry": [],
+  "figure_registry": [
+    {
+      "no": "图1",
+      "title": "不同交联剂浓度下的溶胀率曲线",
+      "source": "论文图3（模拟源）",
+      "image": "_run/模拟图1.png"
+    }
+  ],
   "render_and_versions": {
-    "deck_source": "slides.md",
-    "relayout_report": "重排对照.md",
-    "check_report": "校验报告.txt",
+    "deck_source": "_run/重排/重排后/slides.md",
+    "relayout_report": "_run/重排/重排对照.md",
+    "check_report": "_run/重排/重排后/校验报告.txt",
     "check_exit": 0,
     "pptx": null,
     "preview_status": "not-rendered"
   },
   "sources": [
-    "template_spec_draft.yaml",
-    "deck_draft.yaml"
+    "_run/摄取/template_spec_draft.yaml",
+    "_run/文本稿.yaml"
   ],
   "uncertainty": [
-    "无"
+    "2 项人工待办未完成（占位讲稿/续页过渡/超长标题）"
   ],
-  "change_log": []
+  "change_log": [
+    "p4：要点1 85 字>40→保留 39 字，全文移入讲稿",
+    "p5：缺讲稿→放占位"
+  ]
 }
