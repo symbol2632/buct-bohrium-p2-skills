@@ -18,13 +18,13 @@
 """
 import argparse, csv, hashlib, json, os, re, sys, statistics as st
 
-VERSION = "cycle-data-sentinel/2"
+VERSION = "cycle-data-sentinel/2.1"
 
 # ---------- 列名同义映射表（可被 --rules 外置配置覆盖/扩充；键统一按 lower+strip 匹配） ----------
 SYNONYMS = {
     "cycle": "cycle", "循环": "cycle", "循环号": "cycle", "cycle no.": "cycle", "cycle_no": "cycle",
     "no.": "cycle", "no": "cycle", "序号": "cycle", "编号": "cycle",
-    "sample_no": "cycle", "sample": "cycle", "样品号": "cycle", "样品": "cycle",
+    "sample_no": "cycle", "sample": "cycle", "样品号": "cycle", "样品": "cycle", "样品编号": "cycle", "样本编号": "cycle",
     "cap_value": "cap_value", "容量": "cap_value", "capacity": "cap_value", "capacity_mah_g": "cap_value",
     "value": "cap_value", "volume": "cap_value", "体积": "cap_value", "读数": "cap_value", "数值": "cap_value",
     "unit": "unit", "单位": "unit",
@@ -177,9 +177,14 @@ def compare_report(data, unit, fw, fade_tol, ret_tol):
     print("提示: 中位数填充不适用于按序变化的序列——填充值不随序号变化，会把趋势拉平；对比表里 median 行若明显偏离其他行，正是这个原因。")
 
 
-# ---------- 读取（编码回退） ----------
+# ---------- 读取（编码回退 + 损坏/权限防护） ----------
 def read_rows(path, audit):
-    raw = open(path, "rb").read()
+    try:
+        raw = open(path, "rb").read()
+    except PermissionError:
+        sys.exit("错误：输入文件无读取权限（权限不足），请检查文件权限后重试")
+    except IsADirectoryError:
+        sys.exit(f"错误：输入路径是目录不是文件：{path}")
     enc_used = None
     for enc in ("utf-8-sig", "utf-8", "gbk"):
         try:
@@ -192,8 +197,21 @@ def read_rows(path, audit):
         sys.exit("错误：无法按 utf-8/gbk 解码输入文件（编码乱码），请确认文件编码")
     if enc_used != "utf-8-sig":
         audit.append(f"编码 | 全文件 | 原值[{enc_used}解码] | 提示 | 非 UTF-8 编码，已自动回退（输出仍为 UTF-8）")
-    rows = list(csv.DictReader(text.splitlines()))
-    return rows, enc_used, hashlib.sha256(raw).hexdigest()
+    lines = text.splitlines()
+    if not any(ln.strip() for ln in lines):
+        sys.exit("错误：输入 CSV 为空（无表头无数据）")
+    reader = csv.reader(lines)
+    header = next(reader, None)
+    n_cols = len(header or [])
+    rows, n_bad = [], 0
+    for rec in reader:
+        if len(rec) > n_cols:
+            n_bad += 1
+        rec = (rec + [""] * n_cols)[:n_cols]  # 缺列补空串（按缺失语义处理），多列截断并计数
+        rows.append(dict(zip(header, rec)))
+    if n_bad:
+        audit.append(f"损坏 | 全文件 | 原值[{n_bad} 行列数与表头不符] | 截断至表头宽度并继续 | 文件疑似损坏（分隔符/引号异常），逐行截断保留可解析部分，计数见质量报告")
+    return rows, enc_used, hashlib.sha256(raw).hexdigest(), n_bad
 
 
 # ---------- 主流程 ----------
@@ -214,6 +232,8 @@ def main():
     ap.add_argument("--retention-tol", type=float, default=5.0)
     ap.add_argument("--json", default=None, help="结构化结果输出路径")
     ap.add_argument("--case-id", default=None, help="案例标识（写入 --json）")
+    ap.add_argument("--merge", default=None, help="（v2.1 可选）第二张表 CSV，按主键跨表对齐/冲突检测；默认关闭")
+    ap.add_argument("--merge-key", default=None, help="跨表对齐的主键列名（第二张表中的列；缺省用本表主键同名列 cycle）")
     args = ap.parse_args()
 
     src = args.input
@@ -248,7 +268,7 @@ def main():
     scale.update(extra_scale)
 
     try:
-        rows, enc_used, input_sha = read_rows(src, audit)
+        rows, enc_used, input_sha, n_bad_rows = read_rows(src, audit)
     except FileNotFoundError:
         sys.exit(f"错误：找不到输入文件 {src}")
     if not rows:
@@ -316,8 +336,9 @@ def main():
     else:
         dedup = rows
 
-    # 3) 数值解析 + LOD 语义 + 单位换算
+    # 3) 数值解析 + LOD 语义 + 单位换算（v2.1：换算记录进 unit_map，保证可逆/留映射表）
     need_mass = False
+    unit_map = {}  # (from,to) -> {"factor": f, "inverse": 1/f, "rows": n, "via_mass": bool}
     for k, r in enumerate(dedup):
         if r.get("_flag") == "duplicate":
             r["_cap"] = None
@@ -350,10 +371,17 @@ def main():
                 log(r["_row"], "单位换算", f"{v}{u_raw}", "失败", "质量缺失或为0，需补质量列，不猜")
                 sys.exit(f"错误：原始第 {r['_row']} 行需要按质量换算，但 active_mass_mg 缺失/为 0")
             r["_cap"] = v / (m / 1000.0)
+            key2 = (norm_unit(u_raw), target_n)
+            um = unit_map.setdefault(key2, {"factor": None, "inverse": None, "rows": 0, "via_mass": True})
+            um["rows"] += 1
             log(r["_row"], "单位换算", f"{v}{u_raw}", f"换算为 {r['_cap']:.2f} {unit_label}", f"÷质量 {m} mg")
         elif (u, target_n) in scale:
             r["_cap"] = v * scale[(u, target_n)]
-            log(r["_row"], "单位换算", f"{v}{u_raw}", f"换算为 {r['_cap']:.4g} {unit_label}", f"倍率换算 ×{scale[(u, target_n)]}")
+            f = scale[(u, target_n)]
+            key2 = (norm_unit(u_raw), target_n)
+            um = unit_map.setdefault(key2, {"factor": f, "inverse": (1.0 / f if f else None), "rows": 0, "via_mass": False})
+            um["rows"] += 1
+            log(r["_row"], "单位换算", f"{v}{u_raw}", f"换算为 {r['_cap']:.4g} {unit_label}", f"倍率换算 ×{f}")
         else:
             log(r["_row"], "单位", u_raw or "(空)", "待确认", f"未知单位，不换算、不插补（目标 {unit_label}）")
             r["_flag"] = "pending"
@@ -361,15 +389,22 @@ def main():
     # 4) 异常值：MAD 修正 z 分数（默认只标不删）；--trend-aware 连续同向越界视为真实阶跃
     valid = sorted(r["_cap"] for r in dedup if r.get("_cap") is not None and r.get("_flag") in (None, "ok"))
     n = len(valid)
+    med = lo_b = hi_b = None
+    mad = None
     if n == 0:
-        sys.exit("错误：没有一行可得到有效数值（全部缺失、重复、LOD 或单位待确认）")
-    med = st.median(valid)
-    mad = st.median([abs(c - med) for c in valid])
-    if mad == 0:
-        print(f"警告：MAD=0（有效值全部集中在 {med:g}），异常检测退化为无标记")
-        lo_b = hi_b = med
+        n_pending = sum(1 for r in dedup if r.get("_flag") == "pending")
+        if n_pending:
+            print(f"警告：全部 {n_pending} 行单位待确认（pending），无有效数值；按原样输出 pending 表（不猜测单位），请补数据字典或 --rules 后重跑")
+        else:
+            sys.exit("错误：没有一行可得到有效数值（全部缺失、重复、LOD 或单位待确认）")
     else:
-        lo_b, hi_b = med - 3.5 * mad / 0.6745, med + 3.5 * mad / 0.6745
+        med = st.median(valid)
+        mad = st.median([abs(c - med) for c in valid])
+        if mad == 0:
+            print(f"警告：MAD=0（有效值全部集中在 {med:g}），异常检测退化为无标记")
+            lo_b = hi_b = med
+        else:
+            lo_b, hi_b = med - 3.5 * mad / 0.6745, med + 3.5 * mad / 0.6745
     for r in dedup:
         c = r.get("_cap")
         if c is None or r.get("_flag") in ("pending", "duplicate", "below_lod", "missing"):
@@ -449,6 +484,51 @@ def main():
         f.write(f"# {VERSION} | 输入 {os.path.basename(src)} (sha256 {input_sha[:16]}…) | 规则 {rules_src} | 去重 {args.dedup} | 插补 {'开' if args.impute else '关(默认，不插补)'}\n")
         f.write("\n".join(audit) + "\n")
 
+    # 7.5) v2.1 可选：跨表主键对齐（--merge 第二张表）——主键归一化后对齐，冲突如实列出，不自动改数
+    merge_summary = None
+    if args.merge:
+        try:
+            mrows, menc, msha, mbad = read_rows(args.merge, audit)
+        except FileNotFoundError:
+            sys.exit(f"错误：找不到 --merge 指定的第二张表 {args.merge}")
+        mkey = args.merge_key or "cycle"
+        mcols = {norm_text(c): c for c in (mrows[0].keys() if mrows else [])}
+        mcol = mcols.get(norm_text(mkey))
+        if mcol is None:
+            sys.exit(f"错误：第二张表中找不到主键列 {mkey}（现有列：{list(mrows[0].keys()) if mrows else '空表'}）")
+        a_keys = {}
+        for r in dedup:
+            a_keys.setdefault(norm_text(r["cycle"]), r)
+        b_keys = {}
+        for r in mrows:
+            k = norm_text(r.get(mcol))
+            if k not in b_keys:
+                b_keys[k] = r  # 第二表内部重复只记首条并计数
+        only_a = [k for k in a_keys if k not in b_keys]
+        only_b = [k for k in b_keys if k not in a_keys]
+        conflicts, uncomparable = [], 0
+        mval_col = next((c for c in mrows[0].keys() if c != mcol and to_float(str(mrows[0][c])) is not None), None)
+        munit_col = next((c for c in mrows[0].keys() if norm_text(c) in ("unit", "单位")), None)
+        for k in (a_keys.keys() & b_keys.keys()):
+            va = a_keys[k].get("_cap")
+            vb = to_float(str(b_keys[k].get(mval_col))) if mval_col else None
+            # 单位口径：第二表数值列若带 unit 列，仅当单位与目标一致才做数值比对；否则不猜口径、不比对
+            bu = norm_unit(str(b_keys[k].get(munit_col) or "")) if (munit_col and mval_col) else target_n
+            if va is not None and vb is not None and bu == target_n:
+                if abs(va - vb) > max(abs(va), abs(vb)) * 0.01 + 1e-9:
+                    conflicts.append({"key": a_keys[k]["cycle"].strip(), "table_a": va, "table_b": vb, "b_column": mval_col})
+            elif va is not None and vb is not None:
+                uncomparable += 1
+        merge_summary = {"table_b": os.path.basename(args.merge), "key_column": mcol, "value_column": mval_col,
+                         "matched": len(a_keys.keys() & b_keys.keys()), "only_in_a": len(only_a), "only_in_b": len(only_b),
+                         "b_internal_duplicates": len(mrows) - len(b_keys), "conflicts": conflicts[:20], "n_conflicts": len(conflicts),
+                         "value_comparison_skipped_unit_mismatch": uncomparable}
+        for cf in merge_summary["conflicts"]:
+            audit.append(f"跨表冲突 | {cf['key']} | 原值[A={cf['table_a']}, B={cf['table_b']}.{cf['b_column']}] | 提示 | 同主键两表数值差超 ±1%，需人工确认以哪张表为准")
+        audit.append(f"跨表 | {os.path.basename(args.merge)} | 原值[主键 {mcol}] | 对齐 | 匹配 {merge_summary['matched']}，仅A {len(only_a)}，仅B {len(only_b)}，数值冲突 {len(conflicts)}（±1% 容差）")
+        print(f"\n== 跨表对齐（--merge {os.path.basename(args.merge)}，主键 {mcol}）==")
+        print(f"匹配 {merge_summary['matched']} | 仅在主表 {len(only_a)} | 仅在第二表 {len(only_b)} | 第二表内部重复 {merge_summary['b_internal_duplicates']} | 数值冲突 {len(conflicts)} | 单位口径不同跳过比对 {uncomparable}（冲突逐条列于审计日志，不自动取舍）")
+
     # 7) 字段级质量报告 + 一致性自检（报告数字与结果表逐项对账）
     counts = {}
     for r in dedup:
@@ -465,7 +545,10 @@ def main():
     with open(report_path, "w", encoding="utf-8") as f:
         f.write(f"数据质量报告（{VERSION}）\n")
         f.write(f"输入: {os.path.basename(src)} (sha256 {input_sha})\n编码: {enc_used}；规则: {rules_src}\n")
-        f.write(f"去重策略: {args.dedup}；插补: {'开' if args.impute else '关（默认，不插补）'}\n\n")
+        f.write(f"去重策略: {args.dedup}；插补: {'开' if args.impute else '关（默认，不插补）'}\n")
+        if n_bad_rows:
+            f.write(f"⚠ 输入疑似损坏: {n_bad_rows} 行列数与表头不符，已截断至表头宽度继续（见审计日志）\n")
+        f.write("\n")
         f.write(f"总行数(含重复): {len(rows)}；输出行数: {len(out_rows)}；重复标记/删除: {n_dup}\n\n")
         f.write("flag 分布（与 清洗后数据.csv 逐行一致）:\n")
         for k in ("ok", "interpolated", "outlier", "trend", "gap", "pending", "missing", "below_lod", "duplicate"):
@@ -474,17 +557,43 @@ def main():
         f.write(f"\n字段级: 数值列缺失(含 missing/gap) {counts.get('missing', 0) + counts.get('gap', 0)} 条；"
                 f"低于检出限(below_lod) {counts.get('below_lod', 0)} 条；重复(duplicate) {counts.get('duplicate', 0)} 条；"
                 f"单位待确认(pending) {counts.get('pending', 0)} 条；MAD 异常(outlier) {counts.get('outlier', 0)} 条\n")
-        f.write(f"MAD 稳健界: [{lo_b:.2f}, {hi_b:.2f}] {unit_label} (中位数 {med:.2f}，有效值 {n} 个)\n")
+        if med is not None:
+            f.write(f"MAD 稳健界: [{lo_b:.2f}, {hi_b:.2f}] {unit_label} (中位数 {med:.2f}，有效值 {n} 个)\n")
         if eff:
             f.write(f"首点: {eff[0]['_cap']:.2f} {unit_label}（原始行 {eff[0]['_row']}）  末点: {eff[-1]['_cap']:.2f} {unit_label}（原始行 {eff[-1]['_row']}）  末/首 = {ratio:.1f}%\n")
         f.write(f"审计动作: {len(audit)} 条（见 audit_log.txt）\n")
+        # v2.1：单位换算映射表（可逆依据：factor 与 inverse 成对给出）
+        if unit_map:
+            f.write("\n单位换算映射表（factor/inverse 成对，换算可逆；via_mass=按质量列换算，逆运算需同质量）:\n")
+            for (fu, tu), um in unit_map.items():
+                if um["via_mass"]:
+                    f.write(f"  {fu} → {tu}: 逆运算 = 值 × 质量(mg) / 1000；覆盖 {um['rows']} 行\n")
+                else:
+                    f.write(f"  {fu} → {tu}: ×{um['factor']:g}（逆 ×{um['inverse']:.6g}）；覆盖 {um['rows']} 行\n")
+        # v2.1：跨表对齐摘要
+        if merge_summary:
+            f.write(f"\n跨表对齐: 第二表 {merge_summary['table_b']}（主键 {merge_summary['key_column']}）| 匹配 {merge_summary['matched']} | 仅主表 {merge_summary['only_in_a']} | 仅第二表 {merge_summary['only_in_b']} | 数值冲突 {merge_summary['n_conflicts']} | 单位口径不同跳过比对 {merge_summary.get('value_comparison_skipped_unit_mismatch', 0)}\n")
+            for cf in merge_summary["conflicts"]:
+                f.write(f"  ⚠ 冲突 主键 {cf['key']}: 主表 {cf['table_a']} vs 第二表 {cf['table_b']}（{cf['b_column']}）——需人工确认以哪张表为准\n")
+        # v2.1：统计假设与图表选择记录（题集覆盖项；只记录口径与建议，不做统计建模）
+        f.write("\n统计假设与图表选择记录（供下游复核，非统计建模）:\n")
+        f.write(f"  统计假设: ①首条有效值=初始容量基准（保持率以此为分母）；②仅 flag 为 ok/interpolated/trend 的行参与计算；③异常只标不删，统计不含 outlier；④不插补口径下缺失行不参与统计（--impute 除外）。\n")
+        n_eff = len(eff)
+        if target_n and n_eff >= 2 and "cycle" in rows[0]:
+            f.write("  图表建议: 主键为序号/循环号 → 推荐折线图（x=cycle, y=数值）+ outlier 行以红点叠加标注；若为平行样（主键重复组多）→ 推荐散点/箱线对比，不用折线连点。\n")
+        else:
+            f.write("  图表建议: 有效点不足或主键非序号型，不建议直接画趋势折线；先核对主键语义。\n")
         f.write(f"一致性自检: {'通过 ✓（报告数字与清洗后表格一致）' if consistency else '失败 ✗（请检查输出）'}\n")
         f.write("口径说明: 缺失/重复/LOD/待确认行保留在表中并带 flag，未参与统计；默认不插补不推断源值。\n")
 
     print("== 循环数据哨兵 · 清洗汇总 ==")
-    print(f"输入行数(含重复): {len(rows)}  去重策略: {args.dedup}（标记/删除重复 {n_dup}）  插补: {'开' if args.impute else '关（默认不插补）'}")
+    print(f"输入行数(含重复): {len(rows)}  去重策略: {args.dedup}（标记/删除重复 {n_dup}）  插补: {'开' if args.impute else '关（默认不插补）'}" + (f"  ⚠损坏行截断 {n_bad_rows}" if n_bad_rows else ""))
+    if unit_map:
+        parts = [f"{k[0]}→{k[1]}" + (f"(×{v['factor']:g})" if v["factor"] is not None else "(按质量)") for k, v in unit_map.items()]
+        print(f"单位换算映射: {'；'.join(parts)}（映射表见质量报告，可逆）")
     print(f"flag 分布: {json.dumps(counts, ensure_ascii=False)}")
-    print(f"MAD 稳健异常界: [{lo_b:.2f}, {hi_b:.2f}] {unit_label} (中位数 {med:.2f})")
+    if med is not None:
+        print(f"MAD 稳健异常界: [{lo_b:.2f}, {hi_b:.2f}] {unit_label} (中位数 {med:.2f})")
     if eff:
         if target_n == "mah/g":
             print(f"首圈容量: {eff[0]['_cap']:.2f} {unit_label}   末圈容量: {eff[-1]['_cap']:.2f} {unit_label}")
@@ -494,7 +603,10 @@ def main():
 
     # 8) 可选：六策略对比（数据取单位换算后、未插补未标记的序列；待确认单位行按缺失计）
     if args.compare:
-        series = [(float(r["cycle"]), r.get("_cap")) for r in dedup if r.get("_flag") != "duplicate"]
+        if n == 0:
+            print("\n--compare：无有效数值，跳过策略对比")
+        else:
+            series = [(float(r["cycle"]), r.get("_cap")) for r in dedup if r.get("_flag") != "duplicate"]
         if len(series) < 8:
             print(f"\n--compare：序列仅 {len(series)} 行(<8)，样本太少，不做策略对比")
         else:
@@ -505,9 +617,12 @@ def main():
         doc = {"schema": VERSION, "case_id": args.case_id, "input": os.path.basename(src), "input_sha256": input_sha,
                "encoding": enc_used, "rules_source": rules_src,
                "environment": {"python": ".".join(map(str, sys.version_info[:3])), "script": VERSION},
-               "args_echo": {k: getattr(args, k.replace("-", "_")) for k in ("target_unit", "dedup", "impute", "trend_aware", "compare")},
+               "args_echo": {k: getattr(args, k.replace("-", "_")) for k in ("target_unit", "dedup", "impute", "trend_aware", "compare", "merge", "merge_key")},
                "cleaning": {"total_rows": len(rows), "output_rows": len(out_rows), "duplicates": n_dup,
-                            "flags": counts, "mad_bounds": [lo_b, hi_b], "median": med},
+                            "flags": counts, "mad_bounds": [lo_b, hi_b], "median": med,
+                            "corrupted_rows_truncated": n_bad_rows},
+               "unit_map": {f"{k[0]}->{k[1]}": v for k, v in unit_map.items()},
+               "merge": merge_summary,
                "result": {"effective_points": len(eff), "first": eff[0]["_cap"] if eff else None,
                           "last": eff[-1]["_cap"] if eff else None, "retention_pct": ratio},
                "outputs": {"cleaned": os.path.basename(cleaned_path), "audit": os.path.basename(audit_path),

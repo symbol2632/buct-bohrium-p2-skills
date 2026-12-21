@@ -1,6 +1,6 @@
 ---
 name: paper-to-outline
-description: 论文 → 学术汇报 PPT 全链路 v5：① pdf_to_notes.py 把论文 PDF 提取成笔记草案（IMRaD+L 关键词分节，"限制/局限"独立成节进主线；图N/表N 图注句自动登记且 Figure/Table/Fig 规范化为图N/表N；逐要点带页码定位；加密/扫描件明确报错不编造）；② paper_to_outline.py 抽 IMRaD+L 主线分页，结果页标题生成页级主张句，"研究局限与改进方向"独立页（删页保护），讲稿引用本页实际要点与数据，页级证据定位，图表登记对账，按语速估讲时，--max-slides 页数硬上限自动删页，--audience 受众标签，--review 六维自检（含限制覆盖），--review-only 体检已有大纲；③ outline_to_pptx.py 导出可编辑 pptx，支持 --pptx-template 写进真实模板（按版式写入真实占位符，回读版式继承序列+批量一致性）+ 导出后字体可用性检查（缺失预警+回退链）；新增 outline_render.py 用 PowerPoint COM 渲染 PDF/PNG 并写渲染记录，--preview-record 把渲染状态如实回填 result.json（不再硬编码 not-rendered）；--case-id 按平台契约输出 result.json（证据映射/图表登记/删页记录/不确定性）。
+description: 论文 → 学术汇报 PPT 全链路 v6：① pdf_to_notes.py 把论文 PDF 提取成笔记草案（IMRaD+L 关键词分节，"限制/局限"独立成节进主线；图N/表N 图注句自动登记且 Figure/Table/Fig 规范化为图N/表N；逐要点带页码定位；加密/扫描件明确报错不编造）；② paper_to_outline.py 抽 IMRaD+L 主线分页，结果页标题生成页级主张句，"研究局限与改进方向"独立页（删页保护），讲稿引用本页实际要点与数据，页级证据定位，图表登记对账，按语速估讲时，--max-slides 页数硬上限自动删页，--audience 受众标签，--review 六维自检（含限制覆盖）+ v6 备注独立性检测（复述页面文字扣分并给三段式改写建议），--review-only 体检已有大纲；③ outline_to_pptx.py 导出可编辑 pptx，支持 --pptx-template 写进真实模板（按版式写入真实占位符，回读版式继承序列+批量一致性）+ 导出后字体可用性检查（缺失预警+回退链）；新增 outline_render.py 用 PowerPoint COM 渲染 PDF/PNG 并写渲染记录，--preview-record 把渲染状态如实回填 result.json（不再硬编码 not-rendered）；v6 新增 check_numbers.py 数字一致性核查（大纲中数字+单位 token 逐一回溯笔记原文，防"数值与单位搬运中被改写"，brief 点名失败模式）与 页级金标准模板.json（页级验收清单资源）；--case-id 按平台契约输出 result.json（证据映射/图表登记/删页记录/不确定性）。
 ---
 
 # SKILL：结构抽取师（论文转学术 PPT · v5 全链路：PDF→笔记→大纲→真实模板导出→渲染检查）
@@ -19,13 +19,14 @@ description: 论文 → 学术汇报 PPT 全链路 v5：① pdf_to_notes.py 把�
 paper_to_outline.py 笔记.md --minutes 10 --max-slides 12 --audience 课题组组会 --review --case-id ID
                  │  主线分页：封面→背景→方法→结果(数据优先)→结论→研究局限与改进方向(v5)→Q&A
                  │  结果页主张标题（从首条数据要点生成，v5）+ 页级证据映射 + 图N/表N 对账 + 讲稿 + 配图建议
-                 │  讲时估算 + --max-slides 硬上限自动删页（局限页删页保护）+ --review 六维自检（含限制覆盖）
+                 │  讲时估算 + --max-slides 硬上限自动删页（局限页删页保护）+ --review 六维自检（含限制覆盖）+ v6 备注独立性检测（复述页面文字扣分并给三段式改写建议）
                  ▼
 outline_to_pptx.py slides.md --out final.pptx [--pptx-template 真实模板.pptx]
                  │  首页→居中标题版式，其余→正文占位符版式；讲稿/证据进备注；回读继承序列/标题填充/备注覆盖/几何
                  │  v5：导出后字体可用性检查（主题字体 vs 本机字体目录，缺失预警+回退链）
                  ▼
 outline_render.py final.pptx --out-dir 渲染    （v5：PowerPoint COM → PDF+PNG + 渲染记录；无 COM exit=2）
+                 └─ render_check.py final.pptx final.pdf（v6：渲染一致性逐页核对）
                  └─ paper_to_outline.py --preview-record 渲染/渲染记录.txt → result.json 如实回填渲染状态
 ```
 

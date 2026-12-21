@@ -3,7 +3,7 @@
   "case_id": "0103-mock",
   "figures": [
     {
-      "figure": "unified_fig1.svg",
+      "figure": "运行时/figures/unified_fig1.svg",
       "figure_id": "fig1",
       "status": "PASS",
       "object_counts": {
@@ -22,7 +22,7 @@
       "asset_notes": []
     },
     {
-      "figure": "unified_fig2.svg",
+      "figure": "运行时/figures/unified_fig2.svg",
       "figure_id": "fig2",
       "status": "PASS",
       "object_counts": {
@@ -41,7 +41,7 @@
       "asset_notes": []
     },
     {
-      "figure": "unified_fig3.svg",
+      "figure": "运行时/figures/unified_fig3.svg",
       "figure_id": "fig3",
       "status": "PASS",
       "object_counts": {
@@ -62,7 +62,7 @@
       "asset_notes": []
     },
     {
-      "figure": "unified_fig4.svg",
+      "figure": "运行时/figures/unified_fig4.svg",
       "figure_id": "fig4",
       "status": "PASS",
       "object_counts": {

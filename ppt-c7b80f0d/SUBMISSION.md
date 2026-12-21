@@ -1,4 +1,4 @@
-# SUBMISSION：结构抽取师（ppt-c7b80f0d v5）
+# SUBMISSION：结构抽取师（ppt-c7b80f0d v6）
 
 ## 好任务
 
@@ -42,3 +42,13 @@
   2. 渲染页数核对用递归 glob 重复计数（8 页记 16 张 PNG）→ 假"不一致 ✘"，改顶层一张/页 ✔；
   3. v4 result.json 硬编码 `preview_status: not-rendered`，渲染过也不反映 → `--preview-record` 如实回填 ✔。
 - **局限**：分节靠关键词，跨节句子可能错桶（草案标注人工复核）；英文原句搬运普遍超 30 字行长，压缩属内容加工（不代写）；渲染字体替换需打开 PDF 人工复核；页数硬上限下局限页受保护，极端约束可能无法自动达标（如实标注）。
+
+## v6 增补说明（2026-12-21）
+
+本轮改动只加不减，v5 交付物与流程全部保留：
+
+1. 新增 `check_numbers.py`：大纲中「数字+单位」token 逐一回溯论文笔记原文，对症 brief 点名失败模式「数值与单位在搬运中被改写」；exit 0/1/2；模拟论文正例 4/4 可溯源，篡改 `93.4%`→`93.9%` 负例 FAIL，笔记缺失 exit=2。
+2. `paper_to_outline.py --review` 新增第七维「备注独立性」：备注复述页面要点 >50% 记 -2 分并给「过渡衔接+强调点+补充证据」三段式改写建议；`--case-id` 时 result.json 新增 `review_score`/`notes_parroting_pages`，命中页如实进 uncertainty。
+3. 新增 `render_check.py`（pptx×渲染 PDF 逐页核对，页数+标题归一化子串，pymupdf 优先/pypdf 降级，`--pdf-text` 支持外部逐页文本）与 `页级金标准模板.json`（页级验收清单资源）。
+4. 模拟论文全链路实跑（本机 PowerPoint COM 真渲染）：8 页 final.pdf，render_check PASS 8/8；--review 检出第 2、6 页备注复述各 -2 分，result.json status=partial 含对应 uncertainty。
+5. 自测变体共 5 个（正例大纲/篡改数字/笔记缺失/渲染一致 PASS/渲染文件缺失 exit=2），全部符合预期。

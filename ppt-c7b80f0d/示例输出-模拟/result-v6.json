@@ -1,0 +1,97 @@
+{
+  "case_id": "demo-v6",
+  "status": "partial",
+  "main_result": {
+    "outline": "运行时/slides.md",
+    "pages": 8,
+    "max_slides": 12,
+    "audience": "课题组组会",
+    "bullets_total": 21,
+    "pages_with_notes": 8,
+    "pages_with_evidence": 6,
+    "review_score": 62,
+    "notes_parroting_pages": 2
+  },
+  "evidence_mapping": [
+    {
+      "page": 1,
+      "title": "High-Rate LiFePO4/C Cathode with a Carbon Nanotube Network",
+      "evidence": "备页（无正文对应）",
+      "figure_refs": []
+    },
+    {
+      "page": 2,
+      "title": "研究背景与目的",
+      "evidence": "「背景」第1条,第2条,第3条",
+      "figure_refs": []
+    },
+    {
+      "page": 3,
+      "title": "实验/计算方法",
+      "evidence": "「方法」第1条,第2条,第3条",
+      "figure_refs": []
+    },
+    {
+      "page": 4,
+      "title": "结果 1：The reversible capac…",
+      "evidence": "「结果」第5条,第1条,第2条,第3条",
+      "figure_refs": []
+    },
+    {
+      "page": 5,
+      "title": "结果 2（待补数据）",
+      "evidence": "「结果」第4条",
+      "figure_refs": []
+    },
+    {
+      "page": 6,
+      "title": "结论与下一步",
+      "evidence": "「结论」第1条,第2条,第3条",
+      "figure_refs": []
+    },
+    {
+      "page": 7,
+      "title": "研究局限与改进方向",
+      "evidence": "「限制」第1条,第2条,第3条",
+      "figure_refs": []
+    },
+    {
+      "page": 8,
+      "title": "Q&A",
+      "evidence": "备页（无正文对应）",
+      "figure_refs": []
+    }
+  ],
+  "figure_registry": [
+    {
+      "no": "图1",
+      "title": "Figure 1: cycling performance at 1C over",
+      "section": "图表登记"
+    },
+    {
+      "no": "表1",
+      "title": "Table 1: rate capability comparison with",
+      "section": "图表登记"
+    },
+    {
+      "no": "图2",
+      "title": "Figure 2: Nyquist plots before and after",
+      "section": "图表登记"
+    }
+  ],
+  "render_and_versions": {
+    "marp_outline": "运行时/slides.md",
+    "pptx": null,
+    "preview_status": "not-rendered",
+    "preview_record": null
+  },
+  "sources": [
+    "运行时/论文笔记.md"
+  ],
+  "uncertainty": [
+    "13 条要点超 30 字，上片前需压缩",
+    "可编辑 pptx 未导出（可用 outline_to_pptx.py）",
+    "2 页讲稿备注复述页面要点，建议按「过渡+强调+补充证据」三段式人工改写"
+  ],
+  "change_log": []
+}

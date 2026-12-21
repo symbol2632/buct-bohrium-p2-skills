@@ -1,48 +1,45 @@
-# 导出质检员 · 使用说明
+# README：规范导出与文件检查（challenge-aa714625）
 
-环境：Python 3.8+，仅标准库（演示图件生成也不需要 Pillow）。Windows 建议加 `-X utf8` 避免中文乱码。
+一个可复用的 Skill：按期刊式技术要求 JSON 导出科研图稿（TIFF / PDF / EPS），并对**真实生成文件**逐项实测，产出预检报告 `preflight.json`。
 
-## 1. 清单模式（图件是任意格式）
+## 快速开始
+
 ```bash
-python export_checker.py 示例输入/导出清单-模拟.csv 示例输入/rules.yaml --out 报告.md
+# 主入口（平台评测直接运行这个）
+python -X utf8 export_artwork.py <要求.json> <作图脚本.py> <输出目录>
+
+# 自测（6 个模拟变体，含 3 个异常输入）
+python -X utf8 self_test.py
 ```
-清单列固定为 `file_name, format, width_px, height_px, dpi, color_mode`。自己的规则库照 `rules.yaml` 的格式改即可，**阈值请按目标期刊的 author guidelines 替换并注明来源**。
 
-## 2. 直读模式（图件是 PNG / JPEG）
-先生成演示图件（模拟数据，放到任意临时目录）：
-```bash
-python make_sample_figs.py /tmp/my_figs
-```
-再扫目录：
-```bash
-python export_checker.py --dir /tmp/my_figs --rules 示例输入/rules.yaml --merge 示例输入/补充清单-模拟.csv --out 报告.md
-```
-- PNG / JPEG 的宽、高、DPI、色彩模式直接从文件头读取；
-- `--merge` 可选：目录里不直读的格式（如 bmp/tif）用清单补属性，没补的列为 SKIP。
+作图脚本需提供 `make_figure()` 返回 matplotlib Figure。
 
-## 3. 看报告
-- 目录树：一眼看哪张 PASS / HOLD；
-- 逐文件明细：每条违规给出实际值、期望值和修复建议；
-- 健康分：按分组扣分（分辨率 −15、格式 −15、色彩 −10、命名 −5、其他 −10），100 封顶 0 保底；
-- 重命名计划：只是建议，**不会改你的文件**；纯中文名会提示"人工定名"。
+## 输入：要求 JSON（12 字段）
 
-## 4. 规则库写法
-```yaml
-- id: DPI300
-  field: dpi
-  op: ">="
-  value: 300
-  group: resolution
-  fix: 导出时把分辨率设为 300 dpi 以上重导
-```
-`op` 可用：`>=` `<=` `in`（`png|tif|pdf|svg`）`regex` `between`（`8|12`）`ratio`（宽高比 `0.3|4.0`）。
+`journal / file_name / format(TIFF|PDF|EPS) / width_mm / max_height_mm / dpi / color_mode / compression / transparency_allowed / fonts(embed|outline) / min_line_width_pt / max_file_size_mb`
 
-## 退出码
-- 0：检查完成（无论是否违规）；
-- 1：文件/目录不存在、清单缺列、规则库无法解析；
-- 2：命令行参数错误。
+示例见 `要求_示例A.json`（TIFF 600dpi LZW）、`要求_示例B.json`（PDF 嵌入字体）、`要求_示例C.json`（EPS）。
 
-## 常见问题
-- **DPI 显示为空**：PNG 没有 pHYs 块或单位不是"像素/米"，JPEG 没有 JFIF 密度段（只有 EXIF 分辨率）。这时相关规则记 SKIP，不会误判；需要的话用清单模式手动补 DPI。
-- **JPEG 打不开**：`make_sample_figs.py` 生成的 `fig4_cv.jpg` 只是文件头，用于演示直读，不是真图。
-- **目录里没有图**：会提示"没有可检查的图件"，结论为"无内容"，不会给一个假的 100 分 PASS。
+## 输出
+
+- `<file_name>`：导出图文件（宽度精确到 width_mm ±0.5mm，高度按原图纵横比、不超 max_height_mm，内容不裁边）；
+- `preflight.json`：每项 `required / measured / pass` + 顶层 `all_pass`，measured 全部来自对落盘文件的真实读取。
+
+## Skill 会主动做的达标处理
+
+- 半透明颜色按白底等效拼合（transparency_allowed=false 时）；
+- 全部描边（含误差棒端帽）线宽抬到 min_line_width_pt；
+- 字体：embed=嵌入 TrueType 可提取文字；outline=文字转曲（SVG path → PDF，无字体无文字残留）；
+- TIFF 按要求 dpi 真实渲染、写 dpi 标签、转 RGB/CMYK/Grayscale、LZW 压缩。
+
+## 适用与不适用
+
+- 适用：从已有 matplotlib 作图脚本出发，按刊要求导出并检查；支持案例间格式、尺寸、dpi、色彩、字体要求变化。
+- 不适用：从数据重新作图 / 改科研内容；导出 PNG/JPEG；Ghostscript/Inkscape 等外部渲染器不可用（本包不依赖）。
+
+## 已知限制（如实）
+
+- 未在外部商业软件实测兼容性，报告中不会出现这类声明；
+- EPS 为 PostScript 文本级解析，线宽与字体判断精度有限；
+- pymupdf 缺失时降级为 pypdf 解析（页面尺寸/页数/字体嵌入/最小线宽/透明位/可提取文本；位图分辨率与裁边不测），notes 会注明；
+- 文件大小超限时如实报 fail，不偷偷改 dpi 或压缩。

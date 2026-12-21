@@ -1,0 +1,59 @@
+{
+  "file": "Fig1.tif",
+  "checks": {
+    "format": {
+      "required": "TIFF",
+      "measured": "TIFF",
+      "pass": true
+    },
+    "width_mm": {
+      "required": 183,
+      "measured": 182.96,
+      "pass": true
+    },
+    "height_mm": {
+      "required": "<= 170",
+      "measured": 113.45,
+      "pass": true
+    },
+    "file_size_mb": {
+      "required": "<= 10",
+      "measured": 0.6493,
+      "pass": true
+    },
+    "dpi": {
+      "required": 600,
+      "measured": 600.0,
+      "pass": true
+    },
+    "color_mode": {
+      "required": "RGB",
+      "measured": "RGB",
+      "pass": true
+    },
+    "compression": {
+      "required": "LZW",
+      "measured": "LZW",
+      "pass": true
+    },
+    "transparency": {
+      "required": "none",
+      "measured": "none",
+      "pass": true
+    }
+  },
+  "all_pass": true,
+  "notes": [],
+  "measured_raw": {
+    "format": "TIFF",
+    "width_px": 4322,
+    "height_px": 2680,
+    "dpi": 600.0,
+    "color_mode": "RGB",
+    "compression": "LZW",
+    "width_mm": 182.96,
+    "height_mm": 113.45,
+    "has_alpha": false,
+    "file_size_mb": 0.6493
+  }
+}

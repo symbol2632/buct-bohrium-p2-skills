@@ -1,0 +1,57 @@
+{
+  "file": "Fig2.pdf",
+  "checks": {
+    "format": {
+      "required": "PDF",
+      "measured": "PDF",
+      "pass": true
+    },
+    "width_mm": {
+      "required": 89,
+      "measured": 89.0,
+      "pass": true
+    },
+    "height_mm": {
+      "required": "<= 240",
+      "measured": 55.18,
+      "pass": true
+    },
+    "file_size_mb": {
+      "required": "<= 5",
+      "measured": 0.0221,
+      "pass": true
+    },
+    "fonts": {
+      "required": "embed",
+      "measured": "TrueType",
+      "pass": true
+    },
+    "min_line_width_pt": {
+      "required": ">= 0.5",
+      "measured": 0.5,
+      "pass": true
+    },
+    "transparency": {
+      "required": "none",
+      "measured": "none",
+      "pass": true
+    }
+  },
+  "all_pass": true,
+  "notes": [],
+  "measured_raw": {
+    "backend": "pymupdf",
+    "format": "PDF",
+    "n_pages": 1,
+    "text_chars": 115,
+    "width_mm": 89.0,
+    "height_mm": 55.18,
+    "min_line_width_pt": 0.5,
+    "transparency_bits": [],
+    "image_dpi_min": null,
+    "clip_out_items": 6,
+    "fonts_measured": "TrueType",
+    "fonts_pass": true,
+    "file_size_mb": 0.0221
+  }
+}

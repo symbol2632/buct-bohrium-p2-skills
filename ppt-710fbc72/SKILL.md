@@ -1,6 +1,6 @@
 ---
 name: deck-template-adapter
-description: 学术 PPT 模板与格式适配工具 v5：摄取真实 pptx 模板（母版/版式/占位符几何含继承标注/主题字体色 → 规范草案+版式清单报告，几何直接可解析）与真实起始稿（逐页标题/要点/备注/图片清单 → 文本稿草案）；按模板重排（布局对齐、长要点移讲稿、超条数拆页、缺讲稿占位、字号阶梯、图片页保留）；新增溢出预检与可解释字号/间距阶梯（按版式几何估算文本量，阶梯自动写 fsNN）；图表编号登记表对正文引用逐一对账，登记表带 image 路径则导出时按容器等比落图（不放大不变形）；导出支持真实模板写入（按版式名 add_slide、内容写进真实占位符，母版/版式/主题继承真实发生，逐页记录+批量一致性回读+页码占位符检测）与属性级落地（尺寸/边距/字体/字号/配色回读核对）；导出后字体可用性检查+回退链建议；deck_render 用 PowerPoint COM 渲染 PDF/PNG 并写渲染记录（无环境则提示平台 office-renderer，不伪造）；result.json 契约逐页可查。
+description: 学术 PPT 模板与格式适配工具 v6：摄取真实 pptx 模板（母版/版式/占位符几何含继承标注/主题字体色 → 规范草案+版式清单报告，几何直接可解析）与真实起始稿（逐页标题/要点/备注/图片清单 → 文本稿草案）；按模板重排（布局对齐、长要点移讲稿、超条数拆页、缺讲稿占位、字号阶梯、图片页保留）；溢出预检与可解释字号/间距阶梯（按版式几何估算文本量，阶梯自动写 fsNN）；v6 页级主张（claim）+ 论文主线归类（问题/方法/结果/限制，缺省关键词自动归类并标注待确认）+ 讲解顺序与页级证据映射进 result.json；图表编号登记表对正文引用逐一对账，登记表带 image 路径则导出时按容器等比落图（不放大不变形）；导出支持真实模板写入（按版式名 add_slide、内容写进真实占位符，母版/版式/主题继承真实发生，逐页记录+批量一致性回读+页码占位符检测）与属性级落地（尺寸/边距/字体/字号/配色回读核对）；导出后字体可用性检查+回退链建议；deck_render 用 PowerPoint COM 渲染 PDF/PNG 并写渲染记录（无环境则提示平台 office-renderer，不伪造）；v6 deck_render_check 逐页核对 pptx 标题与渲染 PDF 文本一致性（页数+标题，pymupdf 不可用降级 pypdf 只核页数）；result.json 契约逐页可查。
 ---
 
 # SKILL：模板适配器（学术 PPT · 摄取真实模板/起始稿 + 重排 + 溢出预检 + 校验 + 导出落地 + 渲染）
@@ -29,7 +29,8 @@ description: 学术 PPT 模板与格式适配工具 v5：摄取真实 pptx 模�
         ├─▶ deck_template_adapter.py 模板规范.yaml 文本稿.yaml      （单独校验，含图表编号对账）
         ├─▶ deck_export.py 重排后/slides.md 规范.yaml --out final.pptx --pptx-template 真实模板.pptx
         │       [--figures 重排后/文本稿.yaml --page-numbers]      （v5：等比落图 + 页码 + 字体检查）
-        └─▶ deck_render.py final.pptx --out-dir 渲染               （v5：COM 渲染 PDF/PNG + 渲染记录）
+        ├─▶ deck_render.py final.pptx --out-dir 渲染               （v5：COM 渲染 PDF/PNG + 渲染记录）
+        └─▶ deck_render_check.py final.pptx final.pdf [--out 报告.txt]（v6：渲染一致性逐页核对）
 ```
 1. **摄取真实模板**：母版数、每个版式的名称与占位符（idx/type/几何，含继承母版标注）、主题字体/主题色；规范草案直接写入 `title_box:/body_box:` 可解析几何；版式限额按占位符几何推导，假设写进报告，可人工修订。
 2. **摄取真实起始稿**：逐页版式名/标题/正文段/备注/**图片清单（名称/格式/尺寸/位置）** → deck_draft.yaml 直接进重排管线。
@@ -38,7 +39,16 @@ description: 学术 PPT 模板与格式适配工具 v5：摄取真实 pptx 模�
 5. **图表编号对账**：figures 登记表 × 正文 图N/表N 引用逐一对账；未登记 ✘（待确认）、已登记未引用 △。
 6. **导出（推荐真实模板模式）**：按版式名匹配真实版式并 add_slide，标题/正文写进**真实占位符**（继承母版与主题），讲稿入备注；登记表带 image 的页面按容器**等比落图居中（位图不放大）**，缩放比例逐页记录；`--page-numbers` 优先用版式页码占位符，无则加手动页码框；版式匹配不上回退 `rules.default_layout` 并逐页记录；回读核对页数、版式继承序列、标题填充率、备注覆盖、整册标题框几何一致性、**字体可用性（与本机字体目录比对，缺失预警+回退链建议）**。
 7. **渲染**：`deck_render.py` 用 PowerPoint COM 导出 PDF+PNG 并写渲染记录（页数核对一致 ✔）；无 COM 环境如实提示改用平台 office-renderer，**不伪造渲染记录**。
-8. **契约 result.json**：case_id、status（有未修复违规/待办/图号待确认即 partial）、main_result、template_application（逐页布局与字号）、figure_registry、render_and_versions、sources、uncertainty、change_log。
+8. **渲染一致性核对（v6 新增）**：拿到渲染 PDF（本机 COM 或平台 office-renderer 产物）后运行 `deck_render_check.py final.pptx final.pdf --out 一致性报告.txt`——页数一致 + 逐页比对 pptx 标题是否出现在对应渲染页文本中；只能拿到逐页文本时用 `--pdf-text`（`---PAGE---` 分页）；pymupdf 不可用降级 pypdf 只核页数并如实注明；比对为文本包含判定，标题被改写但保留原标题字样时检不出来，此类漏检在报告与说明中已注明，需人工复核；不一致时 exit=1 并逐页列出，不掩盖。
+9. **契约 result.json**：case_id、status（有未修复违规/待办/图号待确认即 partial）、main_result、template_application、figure_registry、**narrative_plan（页级主张与讲解顺序）、paper_mainline（论文主线覆盖）、page_evidence_map（页级证据映射）**（v6 新增）、render_and_versions、sources、uncertainty、change_log。
+
+## v6 新增能力（只增不改，缺字段全走兜底）
+- **页级主张（claim）**：文本稿页面可选 `claim:` 字段；缺省沿用标题（claim_source=title）；
+- **论文主线（section）**：页面可选 `section:`（问题/方法/结果/限制）；缺省按标题+要点关键词自动归类（section_source=auto），归不了标 unresolved——所有兜底推断在 result.json uncertainty 与重排对照.md 中标「待确认」，**不编造**；
+- **讲解顺序**：重排对照.md 新增「页级主张与讲解顺序」表（页序/主张/主线/图表引用/讲稿字数），result.json 新增 narrative_plan（每页 order/claim/section/figure_ref/note_chars）；
+- **主线覆盖检查**：paper_mainline.coverage 统计四类页数，缺类（如无"限制"页）写入 uncertainty；
+- **页级证据映射**：page_evidence_map 每页给出 claim 来源、图表引用与登记表 source 对接（如 图1→论文图3）；
+- **渲染一致性检查**：deck_render_check.py，导出件与 pptx 渲染逐页核对（见步骤 8）。
 
 ## 输入格式
 - 真实 pptx 模板/起始稿（python-pptx 可读即可）；或手写模板规范 YAML（嵌套 `style:{slide:{width}}` 或扁平 `slide.width:` 两种写法都支持）；
@@ -72,6 +82,9 @@ description: 学术 PPT 模板与格式适配工具 v5：摄取真实 pptx 模�
 | 图片路径缺失/读取失败 | 跳过落图并逐页记录"登记表与文件需人工核对"，不硬造 |
 | 导出失败（缺 python-pptx） | 跳过导出，uncertainty 写明，演示稿源与校验报告照常交付 |
 | 渲染环境无 PowerPoint | exit=2，提示平台 office-renderer，不伪造渲染记录 |
+| 渲染件页数与 pptx 不一致 / 标题未出现在渲染文本（v6） | deck_render_check 逐页列出，exit=1；字体替换/丢页/页序错位信号如实记录，不掩盖 |
+| 渲染 PDF 文本不可提取（整页位图） | 降级为页数核对 + 人工核对提示，报告注明降级 |
+| pymupdf 不可用（v6 渲染核对） | 降级 pypdf 只核页数，标题比对跳过并如实注明 |
 | 图号与正文引用对不上 | 校验器 ✘ 列出未登记图号（待确认），修完再交付 |
 
 ## 边界与失败处理

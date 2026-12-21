@@ -52,14 +52,15 @@
       "列 龄期_day 缺失 1 个值（按缺失跳过，不插补）"
     ],
     "gray_check": {
-      "min_lum_diff": 0.023,
-      "warn": "相邻系列亮度差 0.02 < 0.1，灰度打印可能难分（绘图代码已轮换线型，仍建议核灰度稿）"
+      "min_lum_diff": 0.005,
+      "warn": "相邻系列亮度差 0.00 < 0.1，灰度打印可能难分（绘图代码已轮换线型，仍建议核灰度稿）"
     },
     "panel": "(a)",
     "error_bars": "无（该图型不涉及组内重复）",
+    "significance": null,
     "style": "joule",
-    "style_note": "Cell Press 全宽：宽 174 mm",
-    "style_source": "Cell Press 图件指南（单栏 8.5 cm / 1.5 栏 11.4 cm / 全宽 17.4 cm，Arial 6–8 pt）：https://www.cell.com/information-for-authors/figure-guidelines",
+    "style_note": "Cell Press 全宽：宽 174 mm；色盲安全配色 Okabe-Ito（--colorblind）",
+    "style_source": "Cell Press 图件指南（单栏 8.5 cm / 1.5 栏 11.4 cm / 全宽 17.4 cm，Arial 6–8 pt）：https://www.cell.com/information-for-authors/figure-guidelines；Okabe-Ito: Okabe & Wong, Nature Methods 2008（色觉障碍安全色板）",
     "width_in": 6.85,
     "height_in": 4.3,
     "dpi": 300,
@@ -117,14 +118,15 @@
       "列 petal_length_cm 缺失 1 个值（按缺失跳过，不插补）"
     ],
     "gray_check": {
-      "min_lum_diff": 0.023,
-      "warn": "相邻系列亮度差 0.02 < 0.1，灰度打印可能难分（绘图代码已轮换线型，仍建议核灰度稿）"
+      "min_lum_diff": 0.005,
+      "warn": "相邻系列亮度差 0.00 < 0.1，灰度打印可能难分（绘图代码已轮换线型，仍建议核灰度稿）"
     },
     "panel": "(b)",
     "error_bars": "组内重复值取均值±标准差（bar/box 场景自动计算）",
+    "significance": null,
     "style": "joule",
-    "style_note": "Cell Press 全宽：宽 174 mm",
-    "style_source": "Cell Press 图件指南（单栏 8.5 cm / 1.5 栏 11.4 cm / 全宽 17.4 cm，Arial 6–8 pt）：https://www.cell.com/information-for-authors/figure-guidelines",
+    "style_note": "Cell Press 全宽：宽 174 mm；色盲安全配色 Okabe-Ito（--colorblind）",
+    "style_source": "Cell Press 图件指南（单栏 8.5 cm / 1.5 栏 11.4 cm / 全宽 17.4 cm，Arial 6–8 pt）：https://www.cell.com/information-for-authors/figure-guidelines；Okabe-Ito: Okabe & Wong, Nature Methods 2008（色觉障碍安全色板）",
     "width_in": 6.85,
     "height_in": 4.3,
     "dpi": 300,
@@ -171,14 +173,15 @@
     "skipped_or_missing_cells": 0,
     "dq_flags": [],
     "gray_check": {
-      "min_lum_diff": 0.199,
+      "min_lum_diff": 0.638,
       "warn": null
     },
     "panel": "(c)",
     "error_bars": "无（该图型不涉及组内重复）",
+    "significance": null,
     "style": "joule",
-    "style_note": "Cell Press 全宽：宽 174 mm",
-    "style_source": "Cell Press 图件指南（单栏 8.5 cm / 1.5 栏 11.4 cm / 全宽 17.4 cm，Arial 6–8 pt）：https://www.cell.com/information-for-authors/figure-guidelines",
+    "style_note": "Cell Press 全宽：宽 174 mm；色盲安全配色 Okabe-Ito（--colorblind）",
+    "style_source": "Cell Press 图件指南（单栏 8.5 cm / 1.5 栏 11.4 cm / 全宽 17.4 cm，Arial 6–8 pt）：https://www.cell.com/information-for-authors/figure-guidelines；Okabe-Ito: Okabe & Wong, Nature Methods 2008（色觉障碍安全色板）",
     "width_in": 6.85,
     "height_in": 4.3,
     "dpi": 300,

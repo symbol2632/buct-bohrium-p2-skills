@@ -1,0 +1,55 @@
+{
+  "file": "Fig3.eps",
+  "checks": {
+    "format": {
+      "required": "EPS",
+      "measured": "EPS",
+      "pass": true
+    },
+    "width_mm": {
+      "required": 89,
+      "measured": 89.0,
+      "pass": true
+    },
+    "height_mm": {
+      "required": "<= 120",
+      "measured": 55.18,
+      "pass": true
+    },
+    "file_size_mb": {
+      "required": "<= 5",
+      "measured": 0.0897,
+      "pass": true
+    },
+    "fonts": {
+      "required": "embed",
+      "measured": "TrueType(PS)",
+      "pass": true
+    },
+    "min_line_width_pt": {
+      "required": ">= 0.4",
+      "measured": 0.4,
+      "pass": true
+    },
+    "transparency": {
+      "required": "none",
+      "measured": "none",
+      "pass": true
+    }
+  },
+  "all_pass": true,
+  "notes": [
+    "EPS 为 PostScript 文本解析（不含外部渲染器，未在外部软件验证）"
+  ],
+  "measured_raw": {
+    "format": "EPS",
+    "width_mm": 89.0,
+    "height_mm": 55.18,
+    "min_line_width_pt": 0.4,
+    "fonts_measured": "TrueType(PS)",
+    "fonts_pass": true,
+    "transparency_bits": [],
+    "degraded": "EPS 为 PostScript 文本解析（不含外部渲染器，未在外部软件验证）",
+    "file_size_mb": 0.0897
+  }
+}

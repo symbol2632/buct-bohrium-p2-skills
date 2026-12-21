@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-_DATA_REL = 'concrete_like.csv'
+_DATA_REL = '../示例输入/concrete_like.csv'
 _IS_DB = False
 _TABLE = None
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +20,21 @@ def _f(v):
     except (TypeError, ValueError):
         return None
 
+import random
+def perm_p(a, b, n_perm=2000, seed=20260621):
+    if len(a) < 2 or len(b) < 2:
+        return None
+    rng = random.Random(seed)
+    obs = abs(statistics.mean(a) - statistics.mean(b))
+    pool = list(a) + list(b)
+    n = len(a)
+    cnt = 0
+    for _ in range(n_perm):
+        rng.shuffle(pool)
+        if abs(statistics.mean(pool[:n]) - statistics.mean(pool[n:])) >= obs - 1e-12:
+            cnt += 1
+    return (cnt + 1) / (n_perm + 1)
+
 rows = []
 if _IS_DB:
     con = sqlite3.connect(DATA_FILE)
@@ -31,7 +46,7 @@ else:
     with open(DATA_FILE, encoding='utf-8-sig') as f:
         rows = list(csv.DictReader(f))
 
-PALETTE = ['#222222', '#C0392B', '#2471A3', '#1E8449', '#B7950B', '#7D3C98', '#E67E22', '#16A085']
+PALETTE = ['#000000', '#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7']
 LINE_STYLES = ['-', '--', '-.', ':']
 plt.rcParams.update({
     'font.sans-serif': ['Arial', 'SimHei', 'Microsoft YaHei', 'SimSun', 'DejaVu Sans'], 'font.family': 'sans-serif', 'font.size': 8,

@@ -1,8 +1,8 @@
-# SUBMISSION：模板适配器（ppt-710fbc72 v5）
+# SUBMISSION：模板适配器（ppt-710fbc72 v6）
 
 ## 好任务
 
-- **作品名**：模板适配器（Deck Template Adapter v5）
+- **作品名**：模板适配器（Deck Template Adapter v6）
 - **一句话**：真实 pptx 模板与真实起始稿直接摄取 → 按模板重排（长要点移讲稿、超条数拆页、缺讲稿占位、字号阶梯、图片页保留）→ **溢出预检 + 可解释字号阶梯** → 图表编号对账 + **按容器等比落图** → 写进真实模板导出可编辑 pptx（占位符继承真实发生、逐页记录、字体可用性检查）→ **PowerPoint COM 渲染 PDF/PNG + 渲染记录** → result.json 契约。
 - **解决的问题**：brief 点名的翻车样本——"文本框溢出页面后靠把字号压到不可读来硬塞"（v4 无溢出检测，v5 有可解释的估算模型+阶梯+自动修复）；"图表图片被拉伸变形"（v4 不搬运图片、无缩放策略，v5 按容器等比落图、位图不放大、缩放比例逐页记录）；"导出 PDF 后字体被替换"（v4 无字体检查，v5 导出后与本机字体目录比对+回退链建议）；"渲染检查"横切关注点（v4 未实跑，v5 本机 COM 渲染出 PDF+PNG 且页数核对一致）。另修掉 v4 的 5 个真实缺陷（见"好效果"末节），其中"空 note 吞页"会让摄取产物进重排管线时整册缩成 1 页。
 
@@ -13,7 +13,10 @@
   2. 人工对照源材料补 figures 登记表（编号/标题/来源/图片路径）与图片页 `figure: 图N`；
   3. `deck_relayout.py … --check --case-id ID` → 重排稿、逐页对照、校验报告、result.json；
   4. `deck_overflow.py … --fix` → 溢出预检报告 + 字号阶梯自动写 fsNN + 复核；
-  5. `deck_export.py … --pptx-template 模板.pptx --figures 文本稿.yaml --page-numbers` → 写进真实模板、等比落图、字体检查；`deck_render.py final.pptx --out-dir 渲染` → PDF/PNG + 渲染记录。
+  5. `deck_export.py … --pptx-template 模板.pptx --figures 文本稿.yaml --page-numbers` → 写进真实模板、等比落图、字体检查；`deck_render.py final.pptx --out-dir 渲染` → PDF/PNG + 渲染记录；`deck_render_check.py final.pptx final.pdf` → 渲染一致性逐页核对（v6）。
+- **v6 新增（对照 brief 六要素补缺口，只增不减）**：v5 的空白是"论文主线、讲解逻辑"两类要素没有结构化产物、渲染核对只数页数。v6 补上：
+  1. **页级主张 claim + 论文主线 section**（brief 核心要求 2"设计页级主张、图表引用和讲解顺序"）：文本稿可选字段，缺省 claim 沿用标题、section 关键词自动归类，全部兜底推断标「待确认」不编造；result.json 新增 narrative_plan（讲解顺序）、paper_mainline（四类主线覆盖，缺类进 uncertainty）、page_evidence_map（页级证据映射，图表引用对接登记表 source）；
+  2. **deck_render_check.py 渲染一致性逐页核对**（结果正确性里"导出件是否与 pptx 渲染一致"）：页数 + 逐页标题是否出现在渲染文本，正例 PASS / 丢标题负例 FAIL / 输入缺失 exit=2 实测在案；pymupdf 缺失降级 pypdf 并如实注明。
 - **关键设计（对照 brief 五方向全覆盖）**：
   - 模板套用：真实版式 add_slide + 真实占位符写入，继承逐页可查、回读核对；
   - 版式约束：**溢出预检**（行容量/字符当量/行高公式全部打印，阶梯 -2pt 步进最低 14pt，`--fix` 自动降档，阶梯到底仍溢出→移讲稿/拆页待办）+ 页码占位符检测；
@@ -33,6 +36,11 @@
 - **字体检查**：正常导出"未见缺失 ✔"；故意换缺失字体（思源黑体 CN/Comic Sans MS）实测预警并给回退链建议；
 - **渲染**：PowerPoint COM 生成 final.pdf（262 KB）+ 6 张 PNG，页数核对一致 ✔，渲染记录留痕；无 COM 环境实测 exit=2 并提示平台 office-renderer（不伪造）；
 - **对照**：基础 Agent 拿到"真实模板 + 真实起始稿"通常整段粘文本或只换配色，溢出靠肉眼；本 Skill 每页给出可手算复核的文本量估算、可执行的字号阶梯、逐页继承/落图/字体记录，且渲染产物页数自动核对。
+- **v6 实跑（2026-12-21）**：
+  1. 重排 v6：5 页 → 5 页，自检 5/5 合规；narrative_plan/paper_mainline/page_evidence_map 落进 result.json；作者给定 claim 的 2 页 claim_source=given，缺省 3 页兜底，主线"问题、限制"缺类如实进 uncertainty（status=partial），不编造；
+  2. PowerPoint COM 真渲染 final_v6.pdf（205KB）+ 5 PNG，页数一致 ✔；
+  3. deck_render_check：真实对 PASS（5/5 标题在渲染文本中）；丢标题负例正确 FAIL（exit 1）；输入缺失 exit=2；
+  4. 已知弱点如实注明：标题比对为文本包含判定，标题被改写但保留原字样时检不出。
 - **本轮修掉 v4 的真实缺陷**（对 v4 流程回归发现）：
   1. mini-YAML 空 `note:` 键把后续页吞成子块 → 摄取产物进重排管线时 5 页缩成 1 页（v4 致命路径）；
   2. 空要点页（图片页）被拆页逻辑 `range(0,0)` 静默丢弃；

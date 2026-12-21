@@ -15,7 +15,7 @@
 """
 import hashlib, os, re, tempfile
 
-CLASS_RE = re.compile(r"^<!--\s*_class:\s*(.+?)\s*-->$")   # 可带多个 class，如 "content fs20"
+CLASS_RE = re.compile(r"^<!--\s*_class:[ \t]*(.+?)[ \t]*-->$")   # 可带多个 class，如 "content fs20"
 META_ORDER = ("marp", "theme", "paginate", "size", "title", "author", "date")
 
 

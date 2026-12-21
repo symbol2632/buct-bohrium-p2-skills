@@ -17,7 +17,7 @@ v4 新增（对照 brief 方向1/2/3 与可靠体验维度）：
 保留 v3 电池分支：cycle 循环容量 / cv 循环伏安 / gcd 充放电（列名匹配时优先）。
 纯标准库实现；生成的绘图代码需本地 matplotlib。示例数据均为模拟数据。
 """
-import argparse, csv, hashlib, json, math, os, re, sqlite3, statistics, subprocess, sys
+import argparse, csv, hashlib, json, math, os, random, re, sqlite3, statistics, subprocess, sys
 
 STYLES = {
     "nature": {"width_in": 3.5, "height_in": 2.6, "dpi": 300, "font": "Arial", "font_size": 7,
@@ -53,6 +53,38 @@ DECADE_WARN = 3             # 数值跨数量级提示阈值
 DT_FORMATS = ["%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d", "%Y/%m/%d", "%Y/%m/%d %H:%M", "%Y年%m月%d日", "%Y-%m", "%Y/%m"]
 CHARTS = ["histogram", "box", "scatter", "bar", "barh", "line", "heatmap_corr", "grouped_bar"]
 PURPOSES = ["distribution", "comparison", "correlation", "trend", "composition"]
+# v5：色盲安全配色（Okabe-Ito），--colorblind 时替换定性色板（灰度检查照常运行）
+OKABE_ITO = ["#000000", "#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7"]
+SIG_SEED = 20260621         # 置换检验固定种子（可复现）
+SIG_N_PERM = 2000           # 置换次数
+CB_MODE = False             # 模块级开关，main() 里按 --colorblind 置位
+
+def active_style(style):
+    """v5：返回生效风格档；--colorblind 时替换为 Okabe-Ito 色板并在 note 注明。"""
+    S = STYLES[style]
+    if CB_MODE:
+        S = dict(S)
+        S["palette"] = OKABE_ITO
+        S["note"] = S["note"] + "；色盲安全配色 Okabe-Ito（--colorblind）"
+        S["source"] = S["source"] + "；Okabe-Ito: Okabe & Wong, Nature Methods 2008（色觉障碍安全色板）"
+    return S
+
+def perm_p(a, b, n_perm=SIG_N_PERM, seed=SIG_SEED):
+    """v5：两均值差的双侧置换检验 p 值（纯标准库，固定种子可复现）；任一组 <2 个值返回 None。"""
+    a = [x for x in a if x is not None]
+    b = [x for x in b if x is not None]
+    if len(a) < 2 or len(b) < 2:
+        return None
+    obs = abs(statistics.mean(a) - statistics.mean(b))
+    rng = random.Random(seed)
+    pool = list(a) + list(b)
+    n = len(a)
+    cnt = 0
+    for _ in range(n_perm):
+        rng.shuffle(pool)
+        if abs(statistics.mean(pool[:n]) - statistics.mean(pool[n:])) >= obs - 1e-12:
+            cnt += 1
+    return (cnt + 1) / (n_perm + 1)
 
 # ---------------- 基础工具 ----------------
 
@@ -62,8 +94,8 @@ def hex_lum(hx):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def gray_check(style, n_series):
-    pal = STYLES[style]["palette"][:max(1, n_series)]
+def gray_check(style, n_series, palette=None):
+    pal = (palette or active_style(style)["palette"])[:max(1, n_series)]
     lums = [hex_lum(c) for c in pal]
     diffs = [abs(a - b) for a, b in zip(lums, lums[1:])]
     mind = min(diffs) if diffs else 1.0
@@ -472,7 +504,7 @@ def process_battery(csv_path, style, kind, fig_title, fig_id, outdir, series_col
         caption += " ⚠数据质量提示：" + "；".join(dq)
     caption += f" [data:{h}]"
     gray = gray_check(style, len(series))
-    S = STYLES[style]
+    S = active_style(style)
     chart_choice = {"selected": kind, "reason": f"列名匹配电池图型 {kind}（{spec['fig_type']}），按领域模板处理",
                     "rejected": [], "purpose": "trend", "wide": False}
     spec_json = {"fig_id": fig_id, "data_file": os.path.basename(csv_path), "data_sha256_8": h, "kind": kind,
@@ -495,7 +527,7 @@ def process_battery(csv_path, style, kind, fig_title, fig_id, outdir, series_col
 
 
 def gen_battery_code(style, kind, series, series_col, data_rel, out_stem, spec, panel=None):
-    S = STYLES[style]
+    S = active_style(style)
     fonts = ([S["font"]] + FONT_FALLBACK) if S["font"].startswith(("Sim", "MS")) else ([S["font"]] + FONT_FALLBACK)
     x, y, sl, srt = spec["x"], spec["y"], series_col, spec.get("sort", False)
     lines = [
@@ -565,7 +597,7 @@ def rel_or_abs(path, base):
 def gen_general_code(style, chart, data_rel, data_name, is_db, table, meta, out_stem, panel=None,
                      log_y=False, top_n=TOP_N_DEFAULT):
     """生成可运行 matplotlib 代码（通用图型）。meta 为 load_general 的返回。"""
-    S = STYLES[style]
+    S = active_style(style)
     fonts = [S["font"]] + [f for f in FONT_FALLBACK if f != S["font"]]
     num_cols = meta["num_cols"]
     cat_cols = meta["cat_cols"]
@@ -596,6 +628,21 @@ def gen_general_code(style, chart, data_rel, data_name, is_db, table, meta, out_
         "        return float(str(v).strip())",
         "    except (TypeError, ValueError):",
         "        return None",
+        "",
+        "import random",
+        "def perm_p(a, b, n_perm=2000, seed=20260621):",
+        "    if len(a) < 2 or len(b) < 2:",
+        "        return None",
+        "    rng = random.Random(seed)",
+        "    obs = abs(statistics.mean(a) - statistics.mean(b))",
+        "    pool = list(a) + list(b)",
+        "    n = len(a)",
+        "    cnt = 0",
+        "    for _ in range(n_perm):",
+        "        rng.shuffle(pool)",
+        "        if abs(statistics.mean(pool[:n]) - statistics.mean(pool[n:])) >= obs - 1e-12:",
+        "            cnt += 1",
+        "    return (cnt + 1) / (n_perm + 1)",
         "",
         "rows = []",
         "if _IS_DB:",
@@ -763,6 +810,31 @@ def gen_general_code(style, chart, data_rel, data_name, is_db, table, meta, out_
                 "        plt.setp(ax.get_xticklabels(), rotation=30, ha='right')",
                 "if any(e[2] > 0 for e in entries):",
                 "    print('误差线 = ±1 个标准差（组内样本重复）')",
+                # v5：组间显著性（置换检验，固定种子可复现；仅单系列、类别≤6、组内有重复时画显著性括线）
+                "SIG_SEED = 20260621",
+                "sig_pairs = []",
+                "ys_by = {}",
+                "for r in rows:",
+                "    y = _f(r.get(YCOL))",
+                "    if y is None:",
+                "        continue",
+                "    ys_by.setdefault(str(r.get(XCOL)).strip(), []).append(y)",
+                "scats = [c for c in cats if len(ys_by.get(c, [])) >= 2]",
+                "for i in range(len(scats)):",
+                "    for j in range(i + 1, len(scats)):",
+                "        p = perm_p(ys_by[scats[i]], ys_by[scats[j]])",
+                "        if p is not None and p < 0.05:",
+                "            sig_pairs.append((scats[i], scats[j], p))",
+                "if sig_pairs and len(cats) <= 6 and not HORIZONTAL:",
+                "    pos_map = {c: i for i, c in enumerate(cats)}",
+                "    ytop = max((statistics.mean(v) + (statistics.stdev(v) if len(v) > 1 else 0)) for v in ys_by.values() if v)",
+                "    span = max(abs(ytop) * 0.12, 1e-9)",
+                "    for k, (a, b, p) in enumerate(sig_pairs):",
+                "        x1, x2 = pos_map[a], pos_map[b]",
+                "        yb = ytop + span * (1.1 + 0.9 * k)",
+                "        ax.plot([x1, x1, x2, x2], [yb - span * 0.25, yb, yb, yb - span * 0.25], lw=1, color='#333333')",
+                "        ax.text((x1 + x2) / 2, yb, ('**' if p < 0.01 else '*'), ha='center', va='bottom', fontsize=9)",
+                "    ax.set_ylim(top=ytop + span * (1.3 + 0.9 * len(sig_pairs)))",
             ]
         xlab = "数值" if horizontal else (xcol or "")
         ylab = (xcol or "类别") if horizontal else (ycol or "数值")
@@ -924,6 +996,30 @@ def caption_stats_general(chart, meta, rows, log_y=False):
             parts.append(f"前 3 类：{top}" + ("，误差线=±1 个标准差（组内重复）" if any(e["sd"] > 0 for e in st) else "（每类单值，无误差线）"))
         if meta["n_cats"] > TOP_N_DEFAULT:
             parts.append(f"类别 {meta['n_cats']} 个 > {TOP_N_DEFAULT}，仅取数值前 {TOP_N_DEFAULT} 类以保可读，全量见数据表")
+        # v5：组间显著性（单系列、组内有重复、类别 ≤6 时做双侧置换检验，固定种子可复现）
+        if not isinstance(st, dict) and meta["n_cats"] <= 6:
+            ys_by = {}
+            for r in rows:
+                try:
+                    y = float(str(r.get(meta["ycol"])).strip())
+                except (TypeError, ValueError):
+                    continue
+                ys_by.setdefault(str(r.get(meta["xcol"])).strip(), []).append(y)
+            sig = []
+            sig_cats = [e["cat"] for e in st if len(ys_by.get(e["cat"], [])) >= 2]
+            for i in range(len(sig_cats)):
+                for j in range(i + 1, len(sig_cats)):
+                    p = perm_p(ys_by[sig_cats[i]], ys_by[sig_cats[j]])
+                    if p is not None:
+                        stars = "**" if p < 0.01 else ("*" if p < 0.05 else "n.s.")
+                        sig.append({"a": sig_cats[i], "b": sig_cats[j], "p": p, "mark": stars})
+            if sig:
+                meta["significance"] = {"method": "permutation test (two-sided, mean difference)",
+                                        "n_perm": SIG_N_PERM, "seed": SIG_SEED, "pairs": sig}
+                parts.append("组间差异显著性（置换检验，双侧，比较均值差，"
+                             f"{SIG_N_PERM} 次置换，seed={SIG_SEED}）：" +
+                             "；".join(f"{e['a']} vs {e['b']} p={e['p']:.3f}（{e['mark']}）" for e in sig[:6])
+                             + "；*p<0.05，**p<0.01，n.s.=p≥0.05")
     elif chart == "line":
         series, skipped, _ = extract_pts(rows, meta["xcol"], meta["ycol"], meta["series_col"], [], dt_as_obj=True)
         for sid, pts in list(series.items())[:4]:
@@ -1016,7 +1112,7 @@ def process_general(path, style, kind_forced, purpose_forced, fig_title, fig_id,
     elif chart == "histogram":
         meta["ycol"] = num[0] if num else None
     h = short_hash(path)
-    S = STYLES[style]
+    S = active_style(style)
     skipped = sum(p["n_missing"] for p in meta["prof"].values())
     dq = []
     for c, p in meta["prof"].items():
@@ -1050,6 +1146,7 @@ def process_general(path, style, kind_forced, purpose_forced, fig_title, fig_id,
                  "skipped_or_missing_cells": skipped, "dq_flags": dq, "gray_check": gray,
                  "panel": f"({panel})" if panel else None,
                  "error_bars": ("组内重复值取均值±标准差（bar/box 场景自动计算）" if chart in ("bar", "barh", "grouped_bar", "box") else "无（该图型不涉及组内重复）"),
+                 "significance": meta.get("significance"),
                  "style": style, "style_note": S["note"], "style_source": S["source"],
                  "width_in": S["width_in"], "height_in": S["height_in"], "dpi": S["dpi"], "font": S["font"],
                  "font_size": S["font_size"], "line_w": S["line_w"]}
@@ -1183,7 +1280,10 @@ def main():
     ap.add_argument("--case-id", default=None, help="案例 ID；给定则写 result.json（平台契约）")
     ap.add_argument("--result", default=None, help="result.json 输出路径")
     ap.add_argument("--render", action="store_true", help="生成后实跑绘图代码出 PNG/PDF（需 matplotlib）")
+    ap.add_argument("--colorblind", action="store_true", help="（v5）使用 Okabe-Ito 色盲安全定性配色（灰度检查照常运行）")
     args = ap.parse_args()
+    global CB_MODE
+    CB_MODE = bool(args.colorblind)  # v5：色盲安全配色开关（active_style 读取）
 
     manifest = None
     if os.path.isdir(args.input):

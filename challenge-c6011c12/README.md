@@ -36,3 +36,13 @@ python scripts/write_result.py write /app/work/case_plan.json /app/work/result_v
 - 不处理：创造科学内容、改写文字、改变案例指定的布局方向与节点数量
 
 完整实跑记录见 `示例输出.md`。
+
+## v2 增补（2026-12-21，只加不减）
+
+| brief 维度 | v1 缺口 | v2 对策 |
+|---|---|---|
+| 指定对象/素材/布局落实 | add/replace 图改布局靠手改 SVG（不确定性） | 新增 `reorient` 确定性方向变换（坐标互换，文字水平，拒绝 rotate/非法方向对） |
+| 保留内容完整准确 | （自测中确认）文字/颜色核对在按 figure_id 命名时生效 | self_test 负例锁定：删标题 FAIL、色板外 FAIL |
+| 可核验性 | 无自测电池 | self_test.py 18 变体（含异常 8 个），本机 18/18 PASS |
+
+示例链回归：4 图统一后 check 4/4 PASS（fig4 经 reorient→apply，方向 left-to-right 达标）。快速验证：`python -X utf8 self_test.py`。

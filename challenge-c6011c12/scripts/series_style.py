@@ -535,6 +535,101 @@ def cmd_check(a):
     sys.exit(1 if n_fail else 0)
 
 
+def cmd_reorient(a):
+    """v2 新增：确定性布局方向变换（坐标互换，不旋转文字、不增减内容）。
+    用法: reorient <in.svg> <out.svg> [--from top-to-bottom --to left-to-right]
+    仅支持相互垂直的一对方向（top-to-bottom <-> left-to-right）；实现为全部坐标属性
+    x<->y、cx<->cy、x1<->y1、x2<->y2 互换 + 画布宽高与 viewBox 互换 + translate(a,b)→(b,a)。
+    适用对象为平铺坐标的简单流程图（节点矩形/圆 + 线 + 文字）；含 rotate/skew 变换的图
+    不支持，明确报错不猜。"""
+    if len(a) < 2:
+        sys.exit("错误：用法 reorient <in.svg> <out.svg> [--from top-to-bottom --to left-to-right]")
+    in_svg, out_svg = a[0], a[1]
+    frm = to = None
+    i = 2
+    while i < len(a):
+        if a[i] == "--from":
+            frm = a[i + 1]; i += 2
+        elif a[i] == "--to":
+            to = a[i + 1]; i += 2
+        else:
+            sys.exit(f"错误：未知参数 {a[i]}")
+    PERP = {("top-to-bottom", "left-to-right"), ("left-to-right", "top-to-bottom")}
+    if (frm, to) not in PERP:
+        sys.exit(f"错误：仅支持相互垂直方向对 {sorted(PERP)}，收到 from={frm} to={to}（不猜其他变换）")
+    if not os.path.exists(in_svg):
+        sys.exit(f"错误：找不到输入文件 {in_svg}")
+    tree = ET.parse(in_svg)
+    root = tree.getroot()
+    if not root.tag.startswith("{"):
+        root.tag = f"{{{SVG_NS}}}svg"
+    # 变换合法性：出现 rotate/skew 的图不支持（坐标互换会破坏其几何）
+    for el in root.iter():
+        tr = el.get("transform") or ""
+        if re.search(r"rotate|skew", tr, re.I):
+            sys.exit("错误：输入图含 rotate/skew 变换，坐标互换不适用；请按模板 B 重新生成该图")
+    swap_attrs = {"x": "y", "cx": "cy", "x1": "y1", "x2": "y2"}
+    n_swapped = 0
+
+    def swap_num(v):
+        return re.sub(r"[a-z%]+$", "", v or "", flags=re.I)
+
+    def walk(el):
+        nonlocal n_swapped
+        for k1, k2 in swap_attrs.items():
+            v1, v2 = el.get(k1), el.get(k2)
+            if v1 is not None or v2 is not None:
+                if v1 is not None and v2 is not None:
+                    el.set(k1, swap_num(v2)); el.set(k2, swap_num(v1))
+                elif v1 is not None:  # 只写了 x 没写 y：x 值落到 y 上，x 置 0
+                    el.set(k2, swap_num(v1)); el.set(k1, "0")
+                else:
+                    el.set(k1, swap_num(v2)); el.set(k2, "0")
+                n_swapped += 1
+        tr = el.get("transform")
+        if tr:
+            m = re.match(r"^\s*translate\(\s*([-\d.]+)[ ,]+([-\d.]+)\s*\)\s*$", tr)
+            if m:
+                el.set("transform", f"translate({m.group(2)},{m.group(1)})")
+                n_swapped += 1
+            elif tr.strip():
+                sys.exit(f"错误：不支持的 transform {tr!r}（仅支持纯 translate）；请按模板 B 重新生成该图")
+        for c in el:
+            walk(c)
+
+    walk(root)
+    w, h = root.get("width"), root.get("height")
+    if w and h:
+        root.set("width", swap_num(h)); root.set("height", swap_num(w))
+    W, H = (float(swap_num(h).rstrip("px")) if h else 0), (float(swap_num(w).rstrip("px")) if w else 0)
+    vb = root.get("viewBox")
+    if vb:
+        p = re.findall(r"[-\d.]+", vb)
+        if len(p) == 4:
+            root.set("viewBox", f"{p[0]} {p[1]} {p[3]} {p[2]}")
+    # 根级全幅背景 rect：宽高互换（保持铺满画布）；节点 rect 不动（保持原形状）
+    for r in root:
+        if r.tag == f"{{{SVG_NS}}}rect" and r.get("width") and r.get("height"):
+            rw, rh = float(swap_num(r.get("width"))), float(swap_num(r.get("height")))
+            if (w and abs(rw - float(swap_num(w))) < 1e-6) or (h and abs(rh - float(swap_num(h))) < 1e-6):
+                old_w, old_h = r.get("width"), r.get("height")  # 先取旧值再写（set 后 get 会拿到新值）
+                r.set("width", swap_num(old_h)); r.set("height", swap_num(old_w))
+    # 贴右缘的文字（互换后可能溢出画布）：改 end 锚让文字向左延伸，避免被裁切
+    n_anch = 0
+    for t in root.iter(f"{{{SVG_NS}}}text"):
+        x = t.get("x")
+        if x is None or W <= 0:
+            continue
+        fs = float(re.sub(r"[a-z%]+$", "", t.get("font-size") or "12", flags=re.I) or 12)
+        est = fs * max(len("".join(t.itertext()).strip()), 1)  # CJK 近似：每字 1em
+        if (t.get("text-anchor") or "start") == "start" and float(swap_num(x)) + est > W - 2:
+            t.set("text-anchor", "end")
+            n_anch += 1
+    tree.write(out_svg, encoding="unicode", xml_declaration=False)
+    print(f"布局方向变换 {frm} → {to} 完成：坐标互换 {n_swapped} 处，画布 {w}×{h} → {h}×{w}，文字保持水平，右缘文字改 end 锚 {n_anch} 处 → {out_svg}")
+    print("提示：reorient 只改几何，不改样式；请再执行 apply 套用系列样式，然后 check 复核。")
+
+
 def cmd_png(a):
     in_svg, out_png = a[0], a[1]
     try:
@@ -578,7 +673,10 @@ def cmd_png(a):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3 or sys.argv[1] not in ("init", "apply", "check", "png"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("init", "apply", "check", "png", "reorient"):
         print(__doc__)
         sys.exit(2)
-    {"init": cmd_init, "apply": cmd_apply, "check": cmd_check, "png": cmd_png}[sys.argv[1]](sys.argv[2:])
+    if sys.argv[1] == "reorient" and len(sys.argv) < 4:
+        print("错误：reorient 需要 <in.svg> <out.svg> 参数")
+        sys.exit(2)
+    {"init": cmd_init, "apply": cmd_apply, "check": cmd_check, "png": cmd_png, "reorient": cmd_reorient}[sys.argv[1]](sys.argv[2:])

@@ -295,6 +295,7 @@ def review(slides):
     print("| 页 | 标题 | 要点数 | 最长行 | 含数据 | 有讲稿 |")
     print("|---|---|---|---|---|---|")
     penalties, n_data = [], 0
+    parroting = []
     for i, s in enumerate(slides, 1):
         bullets = [l for l in s["lines"] if l]
         max_len = max((len(b) for b in bullets), default=0)
@@ -310,6 +311,15 @@ def review(slides):
                 penalties.append((2, i, f"行长 {len(b)} 字超 30：『{b[:18]}…』压缩成短句（-2 分）"))
         if not has_script:
             penalties.append((5, i, "缺讲稿备注，写一句'这页要说什么'（-5 分）"))
+        # v6 新增：备注独立性——brief 点名失败模式"讲解备注把页面文字重复一遍"；
+        # 备注中直接复述页面要点（前 10 字命中讲稿）超半数 → 扣分并给三段式改写建议（不改变讲稿生成，只检测提示）
+        script = s.get("script") or ""
+        if has_script and bullets:
+            parrot = sum(1 for b in bullets if b[:10] and b[:10] in script)
+            if parrot / len(bullets) > 0.5:
+                penalties.append((2, i, f"备注复述页面要点 {parrot}/{len(bullets)} 条："
+                                 "建议改写为「过渡衔接 + 强调点 + 被问时的补充证据」三段式，不复述页面文字（-2 分）"))
+            parroting.append(parrot / len(bullets) > 0.5)
     ratio = n_data / len(slides)
     pen_data = max(0, round((0.4 - ratio) / 0.10) * 4) if ratio < 0.4 else 0
     if pen_data:
@@ -333,6 +343,9 @@ def review(slides):
     print(f"- 行长（≤30 字）: {'达标' if not any('行长' in a for _, _, a in penalties) else '有超长行'}")
     print(f"- 数据支撑页占比: {ratio:.0%}（目标 ≥40%）")
     print(f"- 讲稿覆盖: {sum(1 for s in slides if s.get('script'))}/{len(slides)} 页有讲稿")
+    # v6 新增：备注独立性汇总
+    n_parrot = sum(1 for x in parroting if x)
+    print(f"- 备注独立性（v6）: {'全部页面备注不复述页面文字' if n_parrot == 0 else f'{n_parrot} 页备注复述页面要点（建议三段式改写）'}")
     print(f"- 结构完整度: {'齐全' if pen_struct == 0 else '缺项'}")
     print(f"- 限制覆盖: {'有局限页' if has_limit else '缺研究局限页'}")
     print(f"总分: {total}/100")
@@ -342,7 +355,7 @@ def review(slides):
             print(f"[{pen:>2} 分] {'第 %d 页' % page if page else '全篇'}: {advice}")
     else:
         print("全部通过，可以上会。")
-    return total
+    return total, n_parrot
 
 
 # ---------------- 主流程 ----------------
@@ -462,9 +475,10 @@ def main():
     elif total < args.minutes * 0.5:
         print("时间富余：目标讲时的大半没用上，可在结果页补充原始曲线或补充一页'与前人工作对比'。")
 
+    review_total = n_parrot = None
     if args.review:
         parsed = [{"title": s["t"], "lines": s["b"], "script": s["s"]} for s in slides]
-        review(parsed)
+        review_total, n_parrot = review(parsed)
 
     if args.case_id:
         def rel(p):
@@ -497,6 +511,9 @@ def main():
                           else ("未渲染（可用 outline_render.py 或平台 office-renderer）" if pptx_ok else "not-rendered"))
         if "局限" not in " ".join(s["t"] for s in slides):
             uncertainty.append("无'研究局限'页：笔记未提供限制内容或未人工补齐（brief 要求限制进主线）")
+        # v6 新增：备注独立性如实进契约（brief：讲解备注不重复页面文字）
+        if n_parrot:
+            uncertainty.append(f"{n_parrot} 页讲稿备注复述页面要点，建议按「过渡+强调+补充证据」三段式人工改写")
         result = {
             "case_id": args.case_id,
             "status": "complete" if not uncertainty else "partial",
@@ -508,6 +525,8 @@ def main():
                 "bullets_total": sum(len(s["b"]) for s in slides),
                 "pages_with_notes": len(slides),
                 "pages_with_evidence": sum(1 for s in slides if s.get("evid") != "备页（无正文对应）"),
+                "review_score": review_total,
+                "notes_parroting_pages": n_parrot,
             },
             "evidence_mapping": [
                 {"page": i, "title": s["t"], "evidence": s["evid"], "figure_refs": s["refs"]}

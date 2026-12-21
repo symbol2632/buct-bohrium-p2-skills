@@ -7,6 +7,7 @@ steps:
     cmd: [python, "{steps}/s2_clean.py", "{work}/raw.csv", "{work}/cleaned.csv"]
     deps: [generate]
     outputs: [cleaned.csv]
+    check: [python, "{steps}/check_csv.py", "{work}/cleaned.csv", group, value]
   - id: summarize
     cmd: [python, "{steps}/s3_summarize.py", "{work}/cleaned.csv", "{work}/summary.md"]
     deps: [clean]
@@ -15,3 +16,7 @@ steps:
     cmd: [python, "{steps}/s4_report.py", "{work}/summary.md", "{work}/report.md"]
     deps: [summarize]
     outputs: [report.md]
+  - id: plot
+    cmd: [python, "{steps}/s5_plot.py", "{work}/cleaned.csv", "{work}/figure.svg"]
+    deps: [clean]
+    outputs: [figure.svg]

@@ -1,0 +1,205 @@
+{
+  "case_id": "demo-v6",
+  "status": "partial",
+  "main_result": {
+    "pages_in": 5,
+    "pages_out": 5,
+    "template_compliance": "5/5",
+    "manual_todos": [
+      "p4：讲稿仅由移入的长要点生成，建议补一句过渡",
+      "p5：原稿无讲稿，已放占位「（待补讲稿）」，需人工补写"
+    ]
+  },
+  "template_application": {
+    "slide": {
+      "width_mm": 254.0,
+      "height_mm": 190.0
+    },
+    "margins_mm": {
+      "top": 16.0,
+      "right": 20.0,
+      "bottom": 16.0,
+      "left": 20.0
+    },
+    "fonts": {
+      "title": "Calibri",
+      "body": "Calibri",
+      "title_size_pt": 32,
+      "body_size_pt": 20
+    },
+    "colors": {
+      "background": "#FFFFFF",
+      "title": "#000000",
+      "body": "#000000",
+      "accent": "#4F81BD"
+    },
+    "per_page": [
+      {
+        "id": "p1",
+        "layout": "Title Slide",
+        "font_size_pt": 20
+      },
+      {
+        "id": "p2",
+        "layout": "Title and Content",
+        "font_size_pt": 16
+      },
+      {
+        "id": "p3",
+        "layout": "Title Only",
+        "font_size_pt": 20
+      },
+      {
+        "id": "p4",
+        "layout": "Title and Content",
+        "font_size_pt": 18
+      },
+      {
+        "id": "p5",
+        "layout": "Title and Content",
+        "font_size_pt": 20
+      }
+    ]
+  },
+  "figure_registry": [
+    {
+      "no": "图1",
+      "title": "不同交联剂浓度下的溶胀率曲线",
+      "source": "论文图3",
+      "image": "运行时/模拟图1.png"
+    }
+  ],
+  "narrative_plan": [
+    {
+      "order": 1,
+      "page": "p1",
+      "claim": "高性能水凝胶制备工艺优化研究",
+      "claim_source": "title",
+      "section": "结果",
+      "section_source": "auto",
+      "figure_ref": null,
+      "note_chars": 0
+    },
+    {
+      "order": 2,
+      "page": "p2",
+      "claim": "交联剂浓度是本工作优化的核心工艺变量",
+      "claim_source": "given",
+      "section": "方法",
+      "section_source": "given",
+      "figure_ref": null,
+      "note_chars": 41
+    },
+    {
+      "order": 3,
+      "page": "p3",
+      "claim": "图1 不同交联剂浓度下的溶胀率曲线",
+      "claim_source": "title",
+      "section": null,
+      "section_source": "unresolved",
+      "figure_ref": "图1",
+      "note_chars": 0
+    },
+    {
+      "order": 4,
+      "page": "p4",
+      "claim": "MBAA 0.06wt% 使压缩模量提升 18% 且保持韧性",
+      "claim_source": "given",
+      "section": "结果",
+      "section_source": "given",
+      "figure_ref": null,
+      "note_chars": 130
+    },
+    {
+      "order": 5,
+      "page": "p5",
+      "claim": "小结与下一步",
+      "claim_source": "title",
+      "section": "结果",
+      "section_source": "auto",
+      "figure_ref": null,
+      "note_chars": 6
+    }
+  ],
+  "paper_mainline": {
+    "categories": [
+      "问题",
+      "方法",
+      "结果",
+      "限制"
+    ],
+    "coverage": {
+      "问题": 0,
+      "方法": 1,
+      "结果": 3,
+      "限制": 0
+    },
+    "missing": [
+      "问题",
+      "限制"
+    ]
+  },
+  "page_evidence_map": [
+    {
+      "page": "p1",
+      "claim": "高性能水凝胶制备工艺优化研究",
+      "claim_source": "title",
+      "figure_ref": null,
+      "figure_source": null,
+      "note_chars": 0
+    },
+    {
+      "page": "p2",
+      "claim": "交联剂浓度是本工作优化的核心工艺变量",
+      "claim_source": "given",
+      "figure_ref": null,
+      "figure_source": null,
+      "note_chars": 41
+    },
+    {
+      "page": "p3",
+      "claim": "图1 不同交联剂浓度下的溶胀率曲线",
+      "claim_source": "title",
+      "figure_ref": "图1",
+      "figure_source": "论文图3",
+      "note_chars": 0
+    },
+    {
+      "page": "p4",
+      "claim": "MBAA 0.06wt% 使压缩模量提升 18% 且保持韧性",
+      "claim_source": "given",
+      "figure_ref": null,
+      "figure_source": null,
+      "note_chars": 130
+    },
+    {
+      "page": "p5",
+      "claim": "小结与下一步",
+      "claim_source": "title",
+      "figure_ref": null,
+      "figure_source": null,
+      "note_chars": 6
+    }
+  ],
+  "render_and_versions": {
+    "deck_source": "运行时/重排v6/重排后/slides.md",
+    "relayout_report": "运行时/重排v6/重排对照.md",
+    "check_report": "运行时/重排v6/重排后/校验报告.txt",
+    "check_exit": 0,
+    "pptx": null,
+    "preview_status": "not-rendered"
+  },
+  "sources": [
+    "运行时/摄取/template_spec_draft.yaml",
+    "运行时/文本稿_v6.yaml"
+  ],
+  "uncertainty": [
+    "2 项人工待办未完成（占位讲稿/续页过渡/超长标题）",
+    "论文主线未覆盖：问题、限制（缺省页为标题兜底/关键词自动归类，待人工确认）",
+    "3 页论文主线为自动归类/未定，建议人工核对 section 字段"
+  ],
+  "change_log": [
+    "p4：要点1 85 字>40→保留 39 字，全文移入讲稿",
+    "p5：缺讲稿→放占位"
+  ]
+}

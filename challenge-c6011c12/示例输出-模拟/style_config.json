@@ -203,5 +203,6 @@
     "size_px": 24,
     "required": false,
     "_说明": "embed=apply 是否把素材注入对象组；size_px=图标边长；required=True 时缺图标算 FAIL，False 时只提示（素材可选）"
-  }
+  },
+  "_todo": []
 }

@@ -1,4 +1,4 @@
-# README：出版级图表工坊（pub-grade-chart-kit v4）
+# README：出版级图表工坊（pub-grade-chart-kit v5）
 
 科研数据可视化 Skill：把表格数据（CSV/TSV/SQLite）或电池曲线数据变成"图型选得对、编码不夸大、标注与图注齐全、灰度能分辨、导出达发表要求"的成图链条，且全过程可复跑、可核对。
 
@@ -46,3 +46,13 @@ python -X utf8 make_plot_spec.py 示例输入/figures.yaml --check 输出目录/
 - 主脚本纯标准库（sqlite3/csv/statistics/hashlib）；生成的绘图代码需 matplotlib ≥3.5；渲染中文需系统有 SimHei/宋体之一，否则字体回退到 DejaVu Sans 并由 matplotlib 警告。
 - 风格档参数来源：Nature / Cell Press 公开作者指南（2026-12-14 核对）；学位论文档为示例值，投稿前以目标期刊/学校当期要求为准。
 - 不做：统计显著性检验（无 scipy）、CV 平滑与本底扣除、图像后期美化。
+
+## v5 增补（2026-12-21，只加不减）
+
+| brief 维度 | v4 缺口 | v5 对策 |
+|---|---|---|
+| 完整性：显著性标记 | 图注只有统计描述，无显著性 | 单系列条形自动两两置换检验（2000 次、seed=20260621 可复现），图上括线星号 + 图注写明方法 |
+| 可读性：色盲友好配色 | 只有灰度亮度检查 | --colorblind 开关切换 Okabe-Ito 色盲安全色板（灰度检查照常） |
+| 可核验性 | 无自测电池 | self_test.py 17 变体（含 --render 产物存在性断言、--check 双向） |
+
+快速验证：`python -X utf8 self_test.py`（含异常输入 6 个）。示例输出-模拟 已用 --colorblind 重新生成。

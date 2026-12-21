@@ -47,7 +47,7 @@ description: 科研系列图素材与风格统一执行流程。读取 /input/ca
 | keep | 不改内容；跑 check 确认已符合配置，不符合也只统一样式（同 unify） |
 | unify（原图是 SVG） | **优先** `python /skills/weekly-skill/scripts/series_style.py apply /app/output/style_config.json /input/<原图>.svg /app/output/figures/unified_<id>.svg`：确定性上色、统一字体字号线宽圆角画布、**并把配置的素材图标注入对应对象组**（嵌套 `<svg data-asset>`，颜色经 currentColor 跟随对象色；素材目录不对时加 `--assets-dir /input`），内容原样保留 |
 | unify（原图是位图） | 用下方模板 A 调用生图模型（原图作参考），输出保存到 `/app/output/figures/unified_<id>.png`，案例要 SVG 时再让模型按同一提示词输出 SVG 版本并 apply |
-| add / replace | 按模板 B 生成：优先让模型输出 SVG（节点用 `<g data-object="对象名">` 包裹），或直接按配置手写 SVG；再用 `apply` 套用样式，保证与系列完全一致 |
+| add / replace | 布局方向与案例不一致时**优先用确定性变换** `python /skills/weekly-skill/scripts/series_style.py reorient <原图>.svg <中间稿>.svg --from top-to-bottom --to left-to-right`（坐标互换+画布互换+背景 rect 互换+右缘文字改 end 锚，文字保持水平；含 rotate/skew 或非垂直方向对时明确拒绝）；然后按模板 B 调整内容（或直接用中间稿），再用 `apply` 套用样式 \|
 
 ### 3.1 提示词模板 A —— 统一已有图（图生图 / 局部编辑）
 
@@ -144,3 +144,23 @@ description: 科研系列图素材与风格统一执行流程。读取 /input/ca
 - 素材注入仅支持 SVG 图标（内嵌为嵌套 `<svg data-asset>`）；位图素材由执行者在生成时放置，check 只提示不核对；
 - 对象识别依赖 `data-object` 属性；案例原图没有该属性时，执行者需先给对象组补上（或在 check 时按颜色 / 文字人工核对）；
 - 颜色允许 40（RGB 距离）的容差，以容纳导出时的色值偏差。
+
+## v2 增补（2026-12-21，只增不减）
+
+### 新增 1：reorient 确定性布局方向变换（add/replace 图的布局缺口对症）
+`series_style.py reorient <in.svg> <out.svg> --from top-to-bottom --to left-to-right`：
+- 实现为纯几何坐标互换（x↔y、cx↔cy、x1↔y1、x2↔y2、translate(a,b)→(b,a)），文字保持水平，不增删改任何内容；
+- 画布 width/height 与 viewBox 同步互换；根级全幅背景 rect 宽高互换（节点 rect 保持原形状）；
+- 互换后贴右缘、估算会溢出的 start 锚文字自动改 end 锚防裁切；
+- 含 rotate/skew 变换或非相互垂直方向对 → 明确拒绝不猜（提示按模板 B 重新生成）。
+意义：v1 的 add/replace 图改布局完全依赖执行者/模型手改 SVG（不确定性来源）；reorient 把最常见的"竖排改横排"变成确定性操作，改动后再 apply + check，全链可核验。
+
+### 新增 2：self_test.py 自测电池（18 变体）
+case_parser 正常/损坏 JSON、init 产出、apply×4、reorient 正例（断言画布与背景 rect 互换）、apply 幂等（二次不重复注入）、check 正例 4 图、check 负例（色板外颜色 FAIL / 删标题 FAIL）、reorient 异常（含 rotate 拒绝 / 非法方向对拒绝）、write_result init/缺字段报错/--allow-missing。本机实跑 18/18 PASS。
+
+### 调试修复（自引入，如实记录）
+- reorient 背景 rect 互换的读后写 bug（set("width") 后立刻 get("width") 拿到新值导致高度未换），先取旧值再写修复；
+- 自测两处设计错误：①负例文件名必须为 unified_<figure_id>.svg 才能匹配图稿配置（check 按文件名关联），改放到 负例-删字/unified_fig3.svg；②损坏 JSON 报错文案断言按实际输出修正。
+
+### 兼容性
+v1 全部子命令、配置 schema、核对规则不变；reorient 为纯新增子命令，不影响既有流程。

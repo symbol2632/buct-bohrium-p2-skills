@@ -1,4 +1,4 @@
-# 模板适配器 · 使用说明（v5）
+# 模板适配器 · 使用说明（v6）
 
 环境：Python 3.8+，脚本主体纯标准库；摄取/导出/渲染需要 `pip install python-pptx`（≥1.0）；渲染另需 Windows + PowerPoint（无则提示平台 office-renderer）。Windows 建议加 `-X utf8`。
 
@@ -59,3 +59,9 @@ python -X utf8 deck_render.py final.pptx --out-dir 渲染
 | `示例输出.md` / `示例输出-模拟/` | v5 全链路实跑记录与产物文本 |
 
 示例均为模拟数据，不是正式案例答案。
+
+## v6 新增（只增不减）
+
+1. **页级主张 claim / 论文主线 section**：文本稿页面可选 `claim:` 与 `section:`（问题/方法/结果/限制）字段；缺省 claim 沿用标题、section 按关键词自动归类——所有兜底推断在 result.json `uncertainty` 与重排对照.md 标「待确认」，不编造。result.json 新增 `narrative_plan`（讲解顺序：order/claim/section/figure_ref/note_chars）、`paper_mainline`（四类覆盖统计与缺类）、`page_evidence_map`（页级证据映射，图表引用对接登记表 source）。
+2. **deck_render_check.py**：pptx × 渲染 PDF 一致性逐页核对（页数 + 标题是否出现在对应渲染页文本）。`python -X utf8 deck_render_check.py final.pptx final.pdf --out 一致性报告.txt`；只能拿逐页文本时 `--pdf-text`（`---PAGE---` 分页）；pymupdf 缺失降级 pypdf 只核页数并注明。exit：0 一致 / 1 不一致 / 2 输入错误。
+3. 示例：`示例输出-模拟/文本稿-v6示例.yaml`（含 given 与缺省兜底两种页）、`result-v6.json`、`重排对照-v6.md`、`渲染一致性报告.txt`。

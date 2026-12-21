@@ -1,20 +1,22 @@
 {
-  "schema": "cycle-data-sentinel/2",
-  "case_id": null,
-  "input": "dirty2.csv",
-  "input_sha256": "38ab2c3ac882ca59625569e30fdeeeccf9df36d0bd65b9f69093bc967e90774d",
-  "encoding": "gbk",
-  "rules_source": "rules.json（synonyms 0 条 / na 1 / lod 1 / unit_scale 2）",
+  "schema": "cycle-data-sentinel/2.1",
+  "case_id": "demo-dirty",
+  "input": "脏数据-模拟.csv",
+  "input_sha256": "14a04bb200d7f4991d0075753ca9eaab06b92ad19ff473d652234b4422a0f240",
+  "encoding": "utf-8-sig",
+  "rules_source": "rules-模拟.json（synonyms 0 条 / na 1 / lod 1 / unit_scale 2）",
   "environment": {
     "python": "3.13.16",
-    "script": "cycle-data-sentinel/2"
+    "script": "cycle-data-sentinel/2.1"
   },
   "args_echo": {
     "target_unit": "mg/L",
     "dedup": "key",
     "impute": false,
     "trend_aware": false,
-    "compare": false
+    "compare": false,
+    "merge": null,
+    "merge_key": null
   },
   "cleaning": {
     "total_rows": 9,
@@ -31,8 +33,18 @@
       0.11300029651593771,
       0.1321997034840623
     ],
-    "median": 0.1226
+    "median": 0.1226,
+    "corrupted_rows_truncated": 0
   },
+  "unit_map": {
+    "ug/ml->mg/l": {
+      "factor": 0.001,
+      "inverse": 1000.0,
+      "rows": 4,
+      "via_mass": false
+    }
+  },
+  "merge": null,
   "result": {
     "effective_points": 3,
     "first": 0.1205,
@@ -51,7 +63,7 @@
     "MAD=0 或全部判异常时阈值失效，已警告并按原样输出"
   ],
   "sources": [
-    "dirty2.csv",
-    "rules.json"
+    "脏数据-模拟.csv",
+    "rules-模拟.json"
   ]
 }

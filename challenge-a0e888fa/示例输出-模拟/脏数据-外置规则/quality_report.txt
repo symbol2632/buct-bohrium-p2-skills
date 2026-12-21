@@ -1,6 +1,6 @@
-数据质量报告（cycle-data-sentinel/2）
-输入: dirty2.csv (sha256 38ab2c3ac882ca59625569e30fdeeeccf9df36d0bd65b9f69093bc967e90774d)
-编码: gbk；规则: rules.json（synonyms 0 条 / na 1 / lod 1 / unit_scale 2）
+数据质量报告（cycle-data-sentinel/2.1）
+输入: 脏数据-模拟.csv (sha256 14a04bb200d7f4991d0075753ca9eaab06b92ad19ff473d652234b4422a0f240)
+编码: utf-8-sig；规则: rules-模拟.json（synonyms 0 条 / na 1 / lod 1 / unit_scale 2）
 去重策略: key；插补: 关（默认，不插补）
 
 总行数(含重复): 9；输出行数: 9；重复标记/删除: 1
@@ -15,6 +15,13 @@ flag 分布（与 清洗后数据.csv 逐行一致）:
 字段级: 数值列缺失(含 missing/gap) 2 条；低于检出限(below_lod) 2 条；重复(duplicate) 1 条；单位待确认(pending) 0 条；MAD 异常(outlier) 1 条
 MAD 稳健界: [0.11, 0.13] mg/L (中位数 0.12，有效值 4 个)
 首点: 0.12 mg/L（原始行 3）  末点: 0.12 mg/L（原始行 9）  末/首 = 103.1%
-审计动作: 13 条（见 audit_log.txt）
+审计动作: 12 条（见 audit_log.txt）
+
+单位换算映射表（factor/inverse 成对，换算可逆；via_mass=按质量列换算，逆运算需同质量）:
+  ug/ml → mg/l: ×0.001（逆 ×1000）；覆盖 4 行
+
+统计假设与图表选择记录（供下游复核，非统计建模）:
+  统计假设: ①首条有效值=初始容量基准（保持率以此为分母）；②仅 flag 为 ok/interpolated/trend 的行参与计算；③异常只标不删，统计不含 outlier；④不插补口径下缺失行不参与统计（--impute 除外）。
+  图表建议: 主键为序号/循环号 → 推荐折线图（x=cycle, y=数值）+ outlier 行以红点叠加标注；若为平行样（主键重复组多）→ 推荐散点/箱线对比，不用折线连点。
 一致性自检: 通过 ✓（报告数字与清洗后表格一致）
 口径说明: 缺失/重复/LOD/待确认行保留在表中并带 flag，未参与统计；默认不插补不推断源值。

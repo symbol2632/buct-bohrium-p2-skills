@@ -1,0 +1,42 @@
+{
+  "generate": {
+    "dep_hash": "-",
+    "duration_sec": 0.045,
+    "log": "logs\\generate.log",
+    "out_hashes": {
+      "raw.csv": "8ce70152f789d7952ef7617b791a8c87d44c7c52621ce7370d4c928e98d6f69b"
+    }
+  },
+  "clean": {
+    "dep_hash": "efbc1cc30b49a2aa",
+    "duration_sec": 0.102,
+    "log": "logs\\clean.log",
+    "out_hashes": {
+      "cleaned.csv": "690bd852eb8434f174a4804d5fde8673e4a53dda3b133f6f3a056907fa2c74ea"
+    }
+  },
+  "summarize": {
+    "dep_hash": "56fcae43a69e27a1",
+    "duration_sec": 0.051,
+    "log": "logs\\summarize.log",
+    "out_hashes": {
+      "summary.md": "557e4e63d9d9d9d2df840ec9de348271d7eda7878186cfd4e75995dae2b354cd"
+    }
+  },
+  "plot": {
+    "dep_hash": "56fcae43a69e27a1",
+    "duration_sec": 0.045,
+    "log": "logs\\plot.log",
+    "out_hashes": {
+      "figure.svg": "42edb041bb3330d11d693815420921103421c64cf5ca4ad09bfaf4e8fd8b5d5f"
+    }
+  },
+  "report": {
+    "dep_hash": "fd90f83aaddea38d",
+    "duration_sec": 0.045,
+    "log": "logs\\report.log",
+    "out_hashes": {
+      "report.md": "572a933bae327c8a8ab178ab3f36f9930d2bf60f09d8c06ced3de61f12235ae2"
+    }
+  }
+}

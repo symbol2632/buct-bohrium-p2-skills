@@ -42,6 +42,42 @@ def split_long(text, limit):
     return text[:limit - 1] + "…", True
 
 
+# ===== v6 新增：页级主张 / 论文主线（claim + section）。只增不改：缺字段全走兜底 =====
+SECTIONS = ("问题", "方法", "结果", "限制")
+SECTION_HINTS = (
+    ("限制", ("限制", "不足", "局限", "展望", "未来", "后续")),
+    ("结果", ("结果", "性能", "表明", "提升", "显示", "数据", "结论", "发现")),
+    ("方法", ("方法", "实验", "合成", "制备", "测试", "表征", "流程", "工艺", "方案", "步骤")),
+    ("问题", ("背景", "引言", "现状", "问题", "挑战", "意义", "动机")),
+)
+
+
+def guess_section(text):
+    """关键词归类论文主线（自动兜底；返回 None 表示归不了类 → 待确认）。"""
+    t = str(text)
+    for name, keys in SECTION_HINTS:
+        if any(k in t for k in keys):
+            return name
+    return None
+
+
+def claim_and_section(p, title, bullets):
+    """claim：优先作者给的 claim 字段，缺省沿用标题（来源标记 title）；
+    section：优先作者给的 section 字段，缺省关键词自动归类（来源 auto），归不了标 None。"""
+    claim = str(p.get("claim") or "").strip()
+    if claim:
+        claim_src = "given"
+    else:
+        claim, claim_src = str(title).strip(), "title"
+    section = str(p.get("section") or "").strip()
+    if section:
+        sec_src = "given"
+    else:
+        section = guess_section(title + " " + " ".join(bullets))
+        sec_src = "auto" if section else "unresolved"
+    return claim, claim_src, section, sec_src
+
+
 def relayout(tpl, pages_in, fix_titles=False):
     layouts = {l["name"]: l for l in tpl.get("layouts", [])}
     rules = tpl.get("rules", {}) or {}
@@ -77,6 +113,8 @@ def relayout(tpl, pages_in, fix_titles=False):
         if isinstance(note0, list):
             note0 = ", ".join(str(x) for x in note0)
         note = str(note0).strip()
+        # v6：页级主张 + 论文主线（缺字段兜底，见 claim_and_section）
+        claim, claim_src, section, sec_src = claim_and_section(p, title, bullets)
         max_before = max((len(b) for b in bullets), default=0)
 
         blm = lay.get("bullet_max")
@@ -112,12 +150,15 @@ def relayout(tpl, pages_in, fix_titles=False):
                 todos.append(f"{cid}：原稿无讲稿，已放占位「{PLACEHOLDER}」，需人工补写")
             fs = None
             out.append({"id": cid, "layout": target, "title": ctitle, "bullets": chunk, "note": cnote, "font_size": fs,
-                        "figure": p.get("figure")})
+                        "figure": p.get("figure"), "claim": claim, "claim_source": claim_src,
+                        "section": section, "section_source": sec_src})
             rows.append({"src": pid, "id": cid, "layout_before": declared, "layout_after": target,
                          "title_before": str(p.get("title", "")), "title_after": ctitle,
                          "n_before": len(p.get("bullets", []) or []), "n_after": len(chunk),
                          "max_before": max_before, "max_after": max((len(b) for b in chunk), default=0),
                          "note_before": len(str(note0).strip()), "note_after": len(cnote),
+                         "claim": claim, "claim_source": claim_src, "section": section, "section_source": sec_src,
+                         "figure": p.get("figure"),
                          "acts": cacts or ["按模板套用布局"]})
     return out, rows, todos
 
@@ -213,6 +254,11 @@ def dump_pages_yaml(pages, figures=None):
     out.append("pages:")
     for p in pages:
         out += [f"  - id: {p['id']}", f"    layout: {p['layout']}", f"    title: {p['title']}"]
+        # v6：claim/section 透传（存在才写，向后兼容旧文本稿）
+        if p.get("claim") and p.get("claim_source") == "given":
+            out.append(f"    claim: {p['claim']}")
+        if p.get("section") and p.get("section_source") == "given":
+            out.append(f"    section: {p['section']}")
         if p.get("figure"):
             out.append(f"    figure: {p['figure']}")
         out.append("    bullets: [" + ", ".join(p["bullets"]) + "]")
@@ -243,6 +289,19 @@ def write_report(path, tpl_path, deck_path, S, pages_in, pages_out, rows, todos,
           f"- 正文框：左 {S['left']:g} / 上 {S['top'] + TITLE_H + GAP:g} mm，宽 {S['w'] - S['left'] - S['right']:g} × 高 {S['h'] - S['top'] - TITLE_H - GAP - S['bottom']:g} mm",
           "", "## 人工待办（重排只动结构，不代写内容）", ""]
     L += [f"- [ ] {t}" for t in todos] if todos else ["（无）"]
+    # ===== v6 新增：页级主张与讲解顺序（只增不改） =====
+    L += ["", "## 页级主张与讲解顺序（v6 新增）", "",
+          "讲解顺序 = 重排后页面顺序（拆页/续页已含）；每页按「主张 → 证据（要点/图表）→ 讲稿」推进。", "",
+          "| 页序 | 页 | 页级主张（来源） | 论文主线（来源） | 图表引用 | 讲稿字数 |",
+          "|---|---|---|---|---|---|"]
+    for i, r in enumerate(rows, 1):
+        L.append(f"| {i} | {r['id']} | {cell(r['claim'])}（{r['claim_source']}） | "
+                 f"{r['section'] or '待确认'}（{r['section_source']}） | {r['figure'] or '—'} | {r['note_after']} |")
+    cov = {s: sum(1 for r in rows if r["section"] == s) for s in SECTIONS}
+    L += ["", f"- 论文主线覆盖：问题 {cov['问题']} 页 / 方法 {cov['方法']} 页 / 结果 {cov['结果']} 页 / 限制 {cov['限制']} 页"]
+    missing = [s for s in SECTIONS if cov[s] == 0]
+    if missing:
+        L.append(f"- ⚠ 主线未覆盖：{'、'.join(missing)}（claim_source=title 或 section_source=auto 的页均为兜底推断，待人工确认）")
     save_text(path, "\n".join(L) + "\n")
 
 
@@ -284,6 +343,17 @@ def write_result_json(path, case_id, S, pages_in, pages_out, rows, todos, figure
     if not bad_lines and check_stdout is not None:
         pass
 
+    # ===== v6 新增：页级主张 / 论文主线 / 页级证据映射（只增不改） =====
+    cov = {s: sum(1 for r in rows if r.get("section") == s) for s in SECTIONS}
+    missing = [s for s in SECTIONS if cov[s] == 0]
+    if missing:
+        uncertainty.append(f"论文主线未覆盖：{'、'.join(missing)}（缺省页为标题兜底/关键词自动归类，待人工确认）")
+        status = "partial"
+    figures_by_no = {str(f.get("no")): f for f in (figures or []) if isinstance(f, dict)}
+    auto_secs = sum(1 for r in rows if r.get("section_source") in ("auto", "unresolved"))
+    if auto_secs:
+        uncertainty.append(f"{auto_secs} 页论文主线为自动归类/未定，建议人工核对 section 字段")
+
     result = {
         "case_id": case_id,
         "status": status,
@@ -302,6 +372,19 @@ def write_result_json(path, case_id, S, pages_in, pages_out, rows, todos, figure
             "per_page": [{"id": p["id"], "layout": p["layout"], "font_size_pt": p["font_size"]} for p in pages_out],
         },
         "figure_registry": [dict(f) for f in (figures or []) if isinstance(f, dict)],
+        # ===== v6 新增：页级主张/讲解顺序 + 论文主线 + 页级证据映射 =====
+        "narrative_plan": [
+            {"order": i, "page": r["id"], "claim": r.get("claim"), "claim_source": r.get("claim_source"),
+             "section": r.get("section"), "section_source": r.get("section_source"),
+             "figure_ref": r.get("figure"), "note_chars": r.get("note_after")}
+            for i, r in enumerate(rows, 1)],
+        "paper_mainline": {"categories": list(SECTIONS), "coverage": cov, "missing": missing},
+        "page_evidence_map": [
+            {"page": r["id"], "claim": r.get("claim"), "claim_source": r.get("claim_source"),
+             "figure_ref": r.get("figure"),
+             "figure_source": (figures_by_no.get(str(r.get("figure"))) or {}).get("source") if r.get("figure") else None,
+             "note_chars": r.get("note_after")}
+            for r in rows],
         "render_and_versions": {
             "deck_source": rel_out(os.path.join(out_dir, "重排后", "slides.md")),
             "relayout_report": rel_out(os.path.join(out_dir, "重排对照.md")),

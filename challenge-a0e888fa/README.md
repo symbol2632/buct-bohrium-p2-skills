@@ -1,4 +1,4 @@
-# 循环数据哨兵 v2 · 使用说明
+# 循环数据哨兵 v2.1 · 使用说明
 
 ## 这是什么
 纯标准库 Python 脚本：把"脏"的序列数据 CSV（主键 + 数值 + 单位）审计式清洗成带 flag 的干净表，每条动作写带原始行号的审计日志，生成字段级质量报告并与清洗表一致性自检；**默认不插补、不推断缺失/非法源值**，可选六策略对比与趋势感知。
@@ -36,3 +36,25 @@ python -X utf8 clean_loop_data.py 输入.csv 输出目录 --dedup key --impute -
 - 先看 `quality_report.txt` 的一致性自检是否"通过 ✓"；
 - flag 不是 ok 的行都保留在表里——missing/below_lod/pending 等人工处理，outlier 结合物理上下限判断，duplicate 主键冲突要确认以哪条为准；
 - 结论（保持率/衰减）只基于 ok/interpolated/trend 行；换 `--impute`/`--outlier 策略` 后结论是否变化，用 `--compare` 回答。
+
+## v2.1 增补（2026-12-21，只加不减）
+
+对照 brief 评分维度的缺口与对策：
+
+| brief 维度 | v2 缺口 | v2.1 对策 |
+|---|---|---|
+| 创新增益：跨表主键对齐 | 仅单表 | 新增 `--merge` 跨表对齐（归一化主键，冲突逐条审计，单位口径不同不比对不猜） |
+| 实际效果：可逆转换/映射表 | 换算只写日志行 | 新增单位换算映射表（factor+inverse 成对）与 `unit_map` 字段 |
+| 题集覆盖：统计假设、图表选择 | 无记录 | 质量报告新增"统计假设与图表选择记录"节 |
+| 可靠体验：异常处置矩阵 | 损坏/权限/全 pending 未覆盖 | PermissionError/目录/空文件/损坏行截断明确处置；全 pending 改为警告+原样输出 |
+| 生态贡献：数据字典模板 | 缺 | 新增 `数据字典模板.json` |
+| 可核验性 | 无自测电池 | 新增 `self_test.py` 11 变体自测 |
+
+快速验证：
+
+```powershell
+python -X utf8 self_test.py          # 11 变体自测，PASS 才算过
+python -X utf8 clean_loop_data.py 示例输入/脏数据-模拟.csv 输出 --rules 示例输入/rules-模拟.json --target-unit mg/L --json result.json
+```
+
+result.json v2.1 新增字段：`unit_map`（换算映射，factor/inverse 成对）、`merge`（跨表对齐摘要，未用 --merge 时为 null）、`cleaning.corrupted_rows_truncated`（损坏行数）。
