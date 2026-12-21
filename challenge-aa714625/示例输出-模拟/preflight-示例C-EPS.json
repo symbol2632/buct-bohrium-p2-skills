@@ -18,12 +18,12 @@
     },
     "file_size_mb": {
       "required": "<= 5",
-      "measured": 0.0897,
+      "measured": 0.0868,
       "pass": true
     },
     "fonts": {
       "required": "embed",
-      "measured": "TrueType(PS)",
+      "measured": "TrueType(Type42)",
       "pass": true
     },
     "min_line_width_pt": {
@@ -39,17 +39,6 @@
   },
   "all_pass": true,
   "notes": [
-    "EPS 为 PostScript 文本解析（不含外部渲染器，未在外部软件验证）"
-  ],
-  "measured_raw": {
-    "format": "EPS",
-    "width_mm": 89.0,
-    "height_mm": 55.18,
-    "min_line_width_pt": 0.4,
-    "fonts_measured": "TrueType(PS)",
-    "fonts_pass": true,
-    "transparency_bits": [],
-    "degraded": "EPS 为 PostScript 文本解析（不含外部渲染器，未在外部软件验证）",
-    "file_size_mb": 0.0897
-  }
+    "EPS 为 PostScript 文本级解析（无外部渲染器，未在外部软件验证）"
+  ]
 }

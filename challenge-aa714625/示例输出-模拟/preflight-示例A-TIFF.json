@@ -18,7 +18,7 @@
     },
     "file_size_mb": {
       "required": "<= 10",
-      "measured": 0.6493,
+      "measured": 0.6945,
       "pass": true
     },
     "dpi": {
@@ -43,17 +43,5 @@
     }
   },
   "all_pass": true,
-  "notes": [],
-  "measured_raw": {
-    "format": "TIFF",
-    "width_px": 4322,
-    "height_px": 2680,
-    "dpi": 600.0,
-    "color_mode": "RGB",
-    "compression": "LZW",
-    "width_mm": 182.96,
-    "height_mm": 113.45,
-    "has_alpha": false,
-    "file_size_mb": 0.6493
-  }
+  "notes": []
 }

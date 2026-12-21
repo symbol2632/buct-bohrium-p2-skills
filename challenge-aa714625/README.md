@@ -8,11 +8,11 @@
 # 主入口（平台评测直接运行这个）
 python -X utf8 export_artwork.py <要求.json> <作图脚本.py> <输出目录>
 
-# 自测（6 个模拟变体，含 3 个异常输入）
+# 自测（16 个模拟变体：12 个正常含 TIFF 三色模式、PDF embed/outline × 透明禁/允、EPS embed/outline、超高图；4 个异常输入；每例再独立复核 preflight 数值）
 python -X utf8 self_test.py
 ```
 
-作图脚本需提供 `make_figure()` 返回 matplotlib Figure。
+作图脚本需提供 `make_figure()` 返回 matplotlib Figure（`fig_example.py` 为基础示例，`fig_hidden_cases.py` 为隐藏案例风格示例）。
 
 ## 输入：要求 JSON（12 字段）
 
@@ -27,10 +27,12 @@ python -X utf8 self_test.py
 
 ## Skill 会主动做的达标处理
 
-- 半透明颜色按白底等效拼合（transparency_allowed=false 时）；
-- 全部描边（含误差棒端帽）线宽抬到 min_line_width_pt；
-- 字体：embed=嵌入 TrueType 可提取文字；outline=文字转曲（SVG path → PDF，无字体无文字残留）；
-- TIFF 按要求 dpi 真实渲染、写 dpi 标签、转 RGB/CMYK/Grayscale、LZW 压缩。
+- 半透明颜色按白底等效拼合（transparency_allowed=false 时；artist alpha 与颜色 alpha 合并，rasterized 对象改矢量，EPS 始终拼合）；
+- 全部描边（轴脊线、刻度线、网格、误差棒与端帽、图例框、柱边框、等高线、表格）线宽抬到 min_line_width_pt；
+- 字体：embed=嵌入 TrueType 可提取文字；outline=每个文字用 TextPath 生成字形轮廓替换（含刻度标签、图例、等高线标签、注释），无字体对象、无可提取文字；
+- 尺寸：宽度锁定 width_mm（不用 bbox_inches='tight'），高度按纵横比、超 max_height_mm 封顶并重排子图间距，tightbbox 不越出画布；
+- 内嵌位图按 ceil(1.02×dpi) 渲染，`imshow(interpolation='none')` 改为按导出 dpi 重采样（notes 注明是插值）；
+- TIFF 按要求 dpi 真实渲染、写 dpi 标签、转 RGB/CMYK/Grayscale（标准 UCR 公式）、LZW 压缩、去 Alpha 通道。
 
 ## 适用与不适用
 
