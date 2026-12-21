@@ -359,17 +359,19 @@ def _iter_layout_lines(info):
             continue
         line = item[0]
         off = None
-        for cand in reversed(list(item[1:])):
-            if isinstance(cand, (tuple, list)) and len(cand) == 2:
-                try:
-                    off = (float(cand[0]), float(cand[1]))
-                    break
-                except Exception:
-                    pass
-        if off is None:
-            nums = [v for v in item[1:] if isinstance(v, numbers.Real)]
-            if len(nums) >= 2:
-                off = (float(nums[-2]), float(nums[-1]))
+        rest = list(item[1:])
+        # 真实形式：3.6 (line,(w,h),lx,ly)；3.5+ (line,(w,h),(lx,ly))；3.11 (line,(w,h,d),(lx,ly),angle)
+        # 末尾两个数字即偏移（3.6）；末尾是二元组即偏移；其后跟 angle 时二元组在倒数第二位。
+        if len(rest) >= 2 and all(isinstance(v, numbers.Real) for v in rest[-2:]):
+            off = (float(rest[-2]), float(rest[-1]))
+        else:
+            for cand in reversed(rest):
+                if isinstance(cand, (tuple, list)) and len(cand) == 2:
+                    try:
+                        off = (float(cand[0]), float(cand[1]))
+                        break
+                    except Exception:
+                        pass
         if off is None:
             raise ValueError("无法识别的 _get_layout 行格式：%r" % (item,))
         out.append((line, off))
