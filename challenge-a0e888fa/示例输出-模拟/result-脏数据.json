@@ -1,20 +1,21 @@
 {
-  "schema": "cycle-data-sentinel/2.1",
-  "case_id": "demo-dirty",
+  "schema": "cycle-data-sentinel/2.3",
+  "case_id": null,
   "input": "脏数据-模拟.csv",
   "input_sha256": "14a04bb200d7f4991d0075753ca9eaab06b92ad19ff473d652234b4422a0f240",
-  "encoding": "utf-8-sig",
+  "encoding": "utf-8",
   "rules_source": "rules-模拟.json（synonyms 0 条 / na 1 / lod 1 / unit_scale 2）",
   "environment": {
-    "python": "3.13.16",
-    "script": "cycle-data-sentinel/2.1"
+    "python": "3.12.3",
+    "script": "cycle-data-sentinel/2.3"
   },
   "args_echo": {
     "target_unit": "mg/L",
     "dedup": "key",
-    "impute": false,
     "trend_aware": false,
-    "compare": false,
+    "qc_min": null,
+    "qc_max": null,
+    "passthrough": false,
     "merge": null,
     "merge_key": null
   },
@@ -49,7 +50,7 @@
     "effective_points": 3,
     "first": 0.1205,
     "last": 0.1242,
-    "retention_pct": 103.07053941908715
+    "last_over_first_pct": 103.07053941908715
   },
   "outputs": {
     "cleaned": "清洗后数据.csv",
@@ -58,8 +59,9 @@
   },
   "status": "ok",
   "uncertainty": [
+    "QC 范围仅在字典给出 --qc-min/--qc-max 时判定，越界保留原值标 qc_invalid",
     "异常值只标记不删除；真实阶跃与设备漂移的区分需人工确认",
-    "缺失/LOD/待确认单位行保留在表中不参与统计；默认不插补不推断源值",
+    "缺失/LOD/QC越界/待确认单位行保留在表中不参与统计；不插补不推断源值",
     "MAD=0 或全部判异常时阈值失效，已警告并按原样输出"
   ],
   "sources": [

@@ -1,21 +1,20 @@
 {
-  "schema": "experiment-judge/3",
-  "case_id": "mock-chisq",
+  "schema": "experiment-judge/3.1",
+  "case_id": null,
   "input": "分类偏好-模拟.csv",
   "unit": null,
   "environment": {
-    "python": "3.13.16",
-    "script": "experiment-judge/3",
+    "python": "3.12.14",
+    "script": "experiment-judge/3.1",
     "seed": 42,
     "stdlib_only": true
   },
   "args_echo": {
     "alpha": 0.05,
-    "power": 0.8,
     "dedup": "report",
     "outlier": "report",
     "unit": null,
-    "case_id": "mock-chisq",
+    "case_id": null,
     "auto": false,
     "paired": false,
     "categorical": true,

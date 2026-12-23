@@ -1,21 +1,20 @@
 {
-  "schema": "experiment-judge/3",
-  "case_id": "mock-anova",
+  "schema": "experiment-judge/3.1",
+  "case_id": null,
   "input": "三组大样本-正态-模拟.csv",
   "unit": "强度 MPa",
   "environment": {
-    "python": "3.13.16",
-    "script": "experiment-judge/3",
+    "python": "3.12.14",
+    "script": "experiment-judge/3.1",
     "seed": 42,
     "stdlib_only": true
   },
   "args_echo": {
     "alpha": 0.05,
-    "power": 0.8,
     "dedup": "report",
     "outlier": "drop",
     "unit": "强度 MPa",
-    "case_id": "mock-anova",
+    "case_id": null,
     "auto": true,
     "paired": false,
     "categorical": false,
@@ -145,8 +144,7 @@
     "test_selection": {
       "auto": true,
       "chosen": "anova"
-    },
-    "power_plan_note": null
+    }
   },
   "status": "ok",
   "uncertainty": [

@@ -1,21 +1,20 @@
 {
-  "schema": "experiment-judge/3",
-  "case_id": "mock-paired",
+  "schema": "experiment-judge/3.1",
+  "case_id": null,
   "input": "配对设计-模拟.csv",
   "unit": "回收率 %",
   "environment": {
-    "python": "3.13.16",
-    "script": "experiment-judge/3",
+    "python": "3.12.14",
+    "script": "experiment-judge/3.1",
     "seed": 42,
     "stdlib_only": true
   },
   "args_echo": {
     "alpha": 0.05,
-    "power": 0.8,
     "dedup": "report",
     "outlier": "report",
     "unit": "回收率 %",
-    "case_id": "mock-paired",
+    "case_id": null,
     "auto": false,
     "paired": true,
     "categorical": false,
@@ -127,8 +126,7 @@
       }
     ],
     "significant": true,
-    "higher_group": "材料B",
-    "power_plan_note": null
+    "higher_group": "材料B"
   },
   "status": "ok",
   "uncertainty": [

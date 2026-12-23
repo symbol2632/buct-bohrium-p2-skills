@@ -1,17 +1,19 @@
 {
-  "_说明": "数据字典→清洗规则 对照模板（v2.1 新增，eco 资源）。拿到案例数据字典/清洗工单后，把每条规则填进对应键，另存为 rules.json 传给 --rules。所有键均可省略，缺省走内置默认。字段语义见 SKILL.md。",
+  "_说明": "数据字典/清洗工单 → 清洗规则对照模板。拿到案例字典后把每条规则填进对应键，另存为 rules.json 传给 clean_loop_data.py 的 --rules。所有键均可省略，缺省走内置默认。字段语义见 SKILL.md。",
   "_填法": {
-    "synonyms": "字典里的列名 → 本工具标准列名（cycle/cap_value/unit/active_mass_mg）。键匹配不分大小写/空格/全角。",
-    "na_tokens": "字典中『表示缺失/未填写』的写法（如 tbd、无数据、待测）。工具内置 N/A、na、-、--、nan、null、none、空串。",
-    "lod_tokens": "字典中『低于检出限/未检出』的写法（如 n.d.、<LOD、未检出）。形如 <数值 的写法自动识别，无需登记。",
-    "unit_scale": "字典中的单位换算规则：{源单位: {to: 目标单位, factor: 倍率}}。仅作倍率换算；按质量换算（mAh→mAh/g）走质量列，不在此配置。"
+    "synonyms": "字典里的列名 → 脚本标准列名（cycle=主键，cap_value=待清洗数值列，unit=单位列，active_mass_mg=质量列）。键匹配不分大小写/空格/全角。多指标宽表：每个指标各写一份 rules，把该指标列映射为 cap_value。",
+    "na_tokens": "字典中『表示缺失/未填写』的写法（如 —、NA、tbd、待测）。内置：N/A、na、-、--、nan、null、none、空串。",
+    "lod_tokens": "字典中『低于检出限/未检出』的写法（如 n.d.、ND、未检出）。形如 <数值 的写法自动识别，无需登记。",
+    "unit_scale": "字典中的单位换算规则：{源单位: {to: 目标单位, factor: 倍率}}。仅作倍率换算；按质量换算（mAh→mAh/g）走质量列，不在此配置。字典未登记的单位不要补，脚本会标 pending。"
   },
+  "_target-unit": "对应脚本的 --target-unit，取字典中该指标的目标单位；脚本不设默认值。",
   "_示例_对应脏数据-模拟": {
     "synonyms": { "浓度": "cap_value", "样品编号": "cycle" },
     "na_tokens": ["tbd"],
     "lod_tokens": ["n.d."],
     "unit_scale": { "ug/mL": { "to": "mg/L", "factor": 0.001 } }
   },
-  "_不确定时": "字典没写清的写法/单位，不要猜：留空并在 result.json 的 uncertainty 里如实标注，让脚本按 pending/missing 处理。",
-  "_版本记录": "把字典来源（案例编号/文件名/日期）写在 result.json 的 rules_source 与 sources 里；本脚本会自动记录加载动作与 sha256。"
+  "_字典中无法落成规则的项目": "如各指标 qc_range（物理/质控上下限）、主键保留哪一条的依据：由执行者按工单处理（越界保留原值标 qc_invalid，写审计日志），不要改写为脚本不认识的键。",
+  "_不确定时": "字典没写清的写法/单位，不要猜：留空并在 result.json 的 uncertainty 里如实标注，脚本按 pending/missing 处理。",
+  "_版本记录": "把字典来源（案例编号/文件名）写在 result.json 的 sources 里；脚本自动记录规则文件名与输入 sha256。"
 }

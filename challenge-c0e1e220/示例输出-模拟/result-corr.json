@@ -1,11 +1,11 @@
 {
-  "schema": "experiment-judge/3",
-  "case_id": "mock-corr",
+  "schema": "experiment-judge/3.1",
+  "case_id": null,
   "input": "相关数据-模拟.csv",
   "unit": "抗压强度 MPa",
   "environment": {
-    "python": "3.13.16",
-    "script": "experiment-judge/3",
+    "python": "3.12.14",
+    "script": "experiment-judge/3.1",
     "seed": 42,
     "stdlib_only": true
   },
@@ -20,7 +20,8 @@
     ],
     "spearman_rho": 0.9087942364029957,
     "spearman_p": 5.288244940749656e-16,
-    "significant": true
+    "significant": true,
+    "skipped_rows": []
   },
   "status": "ok",
   "uncertainty": [

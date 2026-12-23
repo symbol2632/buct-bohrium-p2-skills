@@ -1,17 +1,16 @@
 {
-  "schema": "experiment-judge/3",
+  "schema": "experiment-judge/3.1",
   "case_id": "mock-two-groups",
   "input": "两组保持率-模拟.csv",
   "unit": "保持率 %",
   "environment": {
-    "python": "3.13.16",
-    "script": "experiment-judge/3",
+    "python": "3.12.14",
+    "script": "experiment-judge/3.1",
     "seed": 42,
     "stdlib_only": true
   },
   "args_echo": {
     "alpha": 0.05,
-    "power": 0.8,
     "dedup": "report",
     "outlier": "report",
     "unit": "保持率 %",
@@ -109,8 +108,7 @@
     "test_selection": {
       "auto": true,
       "chosen": "welch_t"
-    },
-    "power_plan_note": "每组至少 5 个样本（α=0.05，目标功效 0.8，δ=2.562，σ=1.310）"
+    }
   },
   "status": "ok",
   "uncertainty": [

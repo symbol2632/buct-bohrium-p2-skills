@@ -1,77 +1,61 @@
 ---
 name: experiment-judge
-description: 面向科研组间比较的统计裁判 Skill v3：清洗前置（缺失值逐行报告、重复记录、IQR 异常值，默认只报告不删）、单位/口径与数据库字段口径随行输出；统计假设正式检验（D'Agostino–Pearson K² 正态性 + Brown-Forsythe 方差齐性）；--auto 按数据分布与设计自动选检验（决策依据打印）；两组 Welch t / Mann–Whitney U，配对 t / Wilcoxon 符号秩，三组+ ANOVA（η²/ω²+bootstrap CI）/ Kruskal–Wallis，分类数据卡方+Cramér's V，相关分析 Pearson+Fisher z CI+Spearman；数据源支持 CSV 与 SQLite（--sqlite，字段报告+连接失败友好报错）；p 值纯标准库自算（不完全 Beta/Gamma）+ 数值积分交叉核对；图表选择建议、功效/样本量附录、--json 结构化结果（清洗日志/假设检验/选检验依据/status/uncertainty）。
+description: 科研组间比较的统计分析 Skill（v3.1）。触发：案例给出带缺失/重复/异常值的实验或公开数据快照（CSV 宽表、group,value 长表或 SQLite），要求回答"组间有没有差异、差异多大、多确定"，并交付可复核的描述统计、假设检验、效应量、置信区间与结论解释。做法：先逐行报告缺失/重复/异常（默认只报告不删），做 K² 正态性与 Brown-Forsythe 方差齐性检验，按结果自动选 Welch t / Mann–Whitney U / 配对 t+Wilcoxon / ANOVA / Kruskal–Wallis / 卡方 / 相关分析，输出效应量与置信区间，p 值纯标准库自算并交叉核对，字段单位与数据库字段口径随行输出，结果写入 --json。
 ---
 
-# SKILL：实验组间裁判（科研统计分析 v3）
+# SKILL：实验组间裁判（科研统计分析 v3.1）
 
-## 触发场景
-- 做完对照实验（两组/多组/配对），要回答"这个差别是真的吗、有多大、多确定"；
-- 拿到的不是干净表：缺失值、重复记录、可疑离群点，先要交代清洗口径再统计；
-- 数据在数据库里（SQLite），字段单位/类型不明，要先核对口径而不是硬算；
-- 组会或论文要写 p 值、效应量、置信区间，但说不清 df 怎么来的、该用什么检验、结论方向是哪组高；
-- 结果不显著，想知道是"真没差别"还是"样本太少"（功效/样本量附录）；
-- 数据是分类的（合格/不合格、选择偏好）或要分析两列数值的相关。
+## 触发条件
+- 任务是比较两组或多组（独立、配对）的某个指标，分析两列数值的相关，或检验分类变量之间的关联；
+- 数据来自实验记录、公开数据快照（宽表：多个数值列 + 一个类别列）、数据库导出或 SQLite 文件；
+- 要求交付：描述统计（含单位）、假设检验、效应量与置信区间、p 值、可直接写进报告的结论，以及可复算的清洗与检验记录。
 
-## 输入格式
-- **CSV（数值组间比较）**：`group,value` 两列，UTF-8，每组 ≥2 个样本、组内方差不为 0；
-- **CSV（配对设计）**：`--paired`，`pair,group,value` 三列，每组 ≥2 对有效配对；
-- **CSV（相关分析）**：`--corr`，两列数值 `x,y`，≥4 对；
-- **CSV（分类数据）**：`--categorical` 或自动识别（value 多数非数字），`group,value` 每行一个观测；
-- **SQLite**：`--sqlite --table 表名 --group-col 列 --value-col 列`，或 `--sql "SELECT 组列, 值列 FROM …"`；
-- 建议同时提供：单位/口径（`--unit`，μg 与 mg 必须分清）、案例标识（`--case-id`）。
+不适用：实验方案设计与样本量估算（本 Skill 不做功效规划）、重复测量/协变量模型、论文写作。
 
-## 工作流步骤
-1. **清洗前置（先报告，后统计，不静默修改）**：缺失值/非数字逐行列出行号（控制台清单超 10 行截断，完整清单在 --json 的 cleaning 字段）；完全重复行逐行列出，`--dedup drop` 才删（保留首次出现）；异常值 IQR 法（1.5×IQR）逐组标记并给正常范围，`--outlier drop` 才删；默认全部只报告。分类模式下重复行是真实观测计数，不适用去重（显式提示）。
-2. **字段口径**：`--unit`/`--case-id` 随统计量输出；SQLite 额外打印**字段口径报告**（表清单、列名、声明类型、行数、NULL 计数），单位不明时提示先查数据字典/向使用者确认——**口径不明就追问或如实标注，不硬算**。
-3. **统计假设检验（每次都做）**：各组 D'Agostino–Pearson K² 正态性检验（n≥8；n<8 如实标注"不可靠，以置换/秩方向为主要参考"）；Brown-Forsythe（中位数 Levene）方差齐性检验。结果进 `assumption_checks`。
-4. **自动选检验（`--auto`，推荐默认开启）**：按"配对结构 → 正态性 → 方差齐性"决策：
-   - 两组独立：两组近似正态 → Welch t；任一组非正态/不可判定 → Mann–Whitney U（Welch t 同页作参考，结论不一致时如实标注）；
-   - ≥3 组：全正态且方差齐 → 单因素 ANOVA；否则 Kruskal–Wallis；
-   - 决策依据全部打印并写入 `test_selection`，人工可复核可改。
-5. **执行检验**（口径与方向随行写明）：
-   - Welch t：中间量（s²/n、SE、df、t）代入过程打印；p 值不完全 Beta 自算；均值差 (1−α)% CI；Cohen's d（符号约定=第 1 组−第 2 组）+ 大样本 95% CI；数值积分（Simpson）交叉核对 p（偏差 <1% 才自洽）+ 置换检验（seed=42）作非参数参考；
-   - Mann–Whitney U：正态近似 + 并列校正 + 连续性校正；rank-biserial r 效应量；
-   - 配对：配对 t（差值 CI + Cohen's dz 含 CI）+ Wilcoxon 符号秩（W±、z、配对 rank-biserial）；缺一侧/空值的配对逐对列名剔除；
-   - ANOVA：F + **η²/ω² 解释比例 + η² 的 bootstrap 95% CI（组内重抽样，seed 固定）** + Bonferroni 校正的探索性两两 Welch；
-   - Kruskal–Wallis：H（并列校正）+ η²_H + 两两 Mann–Whitney Bonferroni；
-   - 卡方：group×value 列联表、期望频数 <5 计数与提示（建议 Fisher 精确检验，未实现如实标注）、**Cramér's V 关联强度**；
-   - 相关：Pearson r + p + Fisher z 95% CI + Spearman ρ；ρ 与 r 差 >0.1 提示先看散点图。
-6. **图表选择建议**：按组数/分布/数据类型给图型（箱线+CI 误差条 / 显著性标记 / 中位数图 / 分组柱状图 / 散点图），注明误差条是 CI 还是 SD。
-7. **人话结论**：显著 → 哪组高、差多少、CI、效应量；不显著 → 明确"不显著≠无差异"并给区间；最小组 n<10 提示稳健性有限。
-8. **功效/样本量附录**（`--no-plan` 可关）：δ/σ 取本次观测（偏乐观已标注）或 `--plan --delta --sd` / `--plan 预实验.csv` 手动传入。
-9. **结构化输出**：`--json` 写出 {schema, case_id, input, unit, environment, args_echo, cleaning(完整逐行日志+策略), mode, result(统计量+assumption_checks+test_selection), status, uncertainty, sources}——他人可复算、报告数字与结果一致。
+## 输入与读取顺序
+平台运行时输入：`/input/case.json`（含 case_id 与 output_contract）、`task.md`、数据文件、数据字典。先读完 `case.json` 与 `task.md`，再按字典核对每个字段的单位与类型，最后看数据文件本身；字段单位拿不到时在 `--unit` 留空并在结果中如实标注，不猜。
 
-## 输出示例（模拟数据节选，完整实跑记录见 `示例输出.md`）
+## 数据形态路由
+| 数据形态 | 处理 |
+|---|---|
+| 长表 `group,value`（每行一个观测） | 直接运行脚本 |
+| 宽表（多个数值列 + 类别列，如公开数据快照） | 先在 `/app/work` 把"类别列 + 目标数值列"整理成长表（`group,value`），保持行序并记录转换；**重复记录按宽表整行判定**（脚本在长表下报出的"同组同值"只是重复候选，数值型数据同组同值很常见） |
+| 两列数值的相关 | `--corr`，取 CSV 前两列 |
+| 配对设计 | 整理成 `pair,group,value` 三列，加 `--paired` |
+| 分类数据 | `--categorical`，或由脚本按非数值占比自动识别 |
+| SQLite 文件 | `--sqlite --table 表 --group-col 列 --value-col 列`，或 `--sqlite --sql "SELECT 组列, 值列 FROM 表"`（宽表可直接查两列，无需转长表；行号为查询结果序号） |
+| JSON 内嵌数据 | 落成临时 CSV 后按上述路径处理 |
+
+## 命令
+```bash
+python -X utf8 experiment_judge.py 数据.csv --auto --unit "保持率 %" --case-id <case_id> --json result_script.json
+python -X utf8 experiment_judge.py 数据.db --sqlite --sql "SELECT 组列, 值列 FROM 表" --auto --unit "<单位>" --json result_script.json
 ```
-== 统计假设检验 ==
-涂层A: D'Agostino–Pearson K²=0.119，p=0.9423 → 未见明显偏离正态 ✓
-方差齐性（Brown-Forsythe）：F(1,14)=0.2226，p=0.6444 → 未见明显异方差 ✓
-== 自动选检验（决策依据）==
-→ 两组近似正态 → 选 Welch t（无论方差是否齐，Welch 都不假定等方差，是两组的稳健默认）
-t = -2.5625/0.654978 = -3.9123；df = 13.685；双侧 p = 0.00163
-均值差 95% 置信区间 = [-3.9703, -1.1547]（单位：保持率 %）；Cohen's d = -1.956（大）
-✔ p=0.0016 < 0.05：涂层B 的均值高于 涂层A，差 2.5625（单位：保持率 %）。
-```
+- 组间比较一律加 `--auto`：按"配对结构 → 正态性 → 方差齐性"选检验并打印依据；不加 `--auto` 时两组固定 Welch t、多组固定 ANOVA，仅在任务明确指定方法时使用。
+- `--dedup drop` / `--outlier drop` 才删除重复或 IQR 异常值，默认只报告。清洗口径会改变检验选择与结论，口径及删除数量必须写进结果。
+- 置换检验（默认 10000 次）与 η² bootstrap 的随机种子固定为 42，复跑一致；样本量大时可用 `--skip-perm` 节省时间。
 
-## 注意
-- p 值自算（不完全 Beta/Gamma 连分式）精度约 1e-5，已用表值分位数与数值积分对拍（见 `示例输出.md` 末节）；卡方近似在期望频数 <5 时偏粗（已计数提示）；
-- Mann–Whitney/Wilcoxon 用正态近似，n<8 偏粗（已标注，建议补样或置换复核）；
-- 清洗口径影响结论**也影响检验选择**（异常值保留 → 方差不齐 → Kruskal；删除 → 齐 → ANOVA），两种口径都跑一遍并对照（示例见 `示例输出.md` 第二、三幕）；
-- 置换检验与 bootstrap seed 固定为 42，复跑一致；脚本纯标准库，换机器无需装包；
-- 配对模式讲稿同款口径：重复 (group,value) 在不同 pair 下是合法观测；`--dedup/--outlier` 主要面向独立样本场景；
-- K²/BF 是统计判定不是万能裁判：n<8 时不可靠（脚本已标注），此时以置换方向与 CI 为准。
+## 输出
+每次运行依次给出：数据清洗报告（缺失、非数字、重复候选、IQR 异常值及处置口径，逐行列出、超 10 行截断但完整保存在 JSON）→ 字段口径（单位、来源；SQLite 另有表/列/类型/NULL 计数报告）→ 分组统计 → 统计假设检验（各组 K² 正态性，n<8 标注不可靠；Brown-Forsythe 方差齐性）→ 自动选检验依据 → 检验中间量（SE、df、t/F/H/χ²）→ p 值（不完全 Beta/Gamma 自算，数值积分交叉核对，置换检验作非参数参考）→ 均值差/差值 CI → 效应量及 CI（Cohen's d、dz、rank-biserial、η²/ω² 与 η² bootstrap CI、η²_H、Cramér's V、Fisher z CI）→ 两两比较（Bonferroni 校正）→ 结论表述（哪组高、差多少、区间、效应量；不显著时给出区间并说明不显著≠无差异）→ 图表选择建议。
 
-## 文件
-- `experiment_judge.py`：主脚本（纯标准库）
-- `示例输入/`：两组保持率、三组配方、预实验、脏数据（v2 沿用）；三组大样本-正态/偏态、配对设计、分类偏好、相关数据、数据库-模拟.sql（v3 新增）
-- `示例输出.md`：八个场景实跑记录（含对拍与边界测试）
-- `示例输出-模拟/`：八份结构化 result JSON
+`--json` 结构：`schema`、`case_id`、`input`、`unit`、`environment`、`args_echo`、`cleaning`（逐行日志与策略）、`mode`、`result`（统计量、`assumption_checks`、`test_selection`）、`status`（`ok` / `ok_not_significant`）、`uncertainty`、`sources`。
 
-## 平台运行时约定（Harbor）
+## 退出码与失败处理
+| 情况 | 处置 |
+|---|---|
+| 文件不存在、数据库无法连接、表或列名错误 | 报错退出（exit 1），列出实际表/列，不硬算；result.json 写 `failed` 与原因 |
+| CSV 表头无 `group`/`value` 列 | 报错并提示先整理成长表或改用 `--sqlite --sql` |
+| 组数不足、组内样本 <2、组内方差为 0 | 报错退出，说明数据退化，不给结论 |
+| 数值列混入非数字 | 带行号报错；若该列本就是分类字段，改用 `--categorical` |
+| 样本量小（n<8）、期望频数 <5、Mann–Whitney 正态近似 | 如实标注"近似偏粗/不可靠"，以效应量方向与区间为主，写入 uncertainty |
+| 字段单位或口径不明 | `--unit` 留空，输出提示"未提供单位"，在结果 uncertainty 中注明 |
+| 任务要求的比较无法由数据支持（如重复测量、协变量） | 不套用不匹配的方法；在 result.json 说明限制并给出可做的部分结果 |
 
-- 正式测试时先读平台给定的输入（`/input/case.json` 与 `task.md`，以案例实际文件为准），不要假设输入内容；实际文件是事实依据，不依据标签补造数据。
-- 数据形态路由：SQLite/.db → `--sqlite` 直读（先看字段口径报告）；CSV/表格 → 直接跑；JSON 里嵌数据 → 落成临时 CSV（工作目录）再跑；字段单位不明 → 先查数据字典并在 `--unit` 写明，拿不到就如实标注。
-- 工作文件放 `/app/work`，最终结果与可编辑产物放 `/app/output`，并按案例 output_contract 写 `result.json`（含 case_id 与全部必需字段；本脚本的 `--json` 输出可作为其统计结果、清洗证据与假设检验证据部分）。
-- 示例输入/输出为自备模拟样例，仅说明用法，不是正式案例答案；正式案例必须实际运行本 Skill 的脚本/流程生成结果。
-- 结果中如实标注来源、不确定性与限制；部分完成也要交付并说明缺口，不编造分数或数据。
+## result.json 写法
+- 以 `case.json` 的 `output_contract` 为骨架逐字段填值（如描述统计、假设检验、所用检验及依据、效应量与 CI、p 值、清洗记录、结论、待确认事项），加 `case_id`、`status`、`sources`、`uncertainty`、`change_records`；脚本 JSON 复制到 `/app/output` 后以相对路径引用。
+- 只引用本次运行实际产出且存在的文件；未产出或失败的字段写 `null` 并说明原因。
+- 案例要求出图时，按图表选择建议用运行环境已有的绘图库绘制并保存到 `/app/output`，在 result.json 中引用相对路径；无法绘制则写明。
+- 任何文件、日志、示例中不得出现本机绝对路径。
+
+## 包内文件
+`experiment_judge.py`（主脚本，纯标准库）、`README.md`、`示例输入/`（8 个模拟样例，含 SQLite 文本 dump）、`示例输出-模拟/`（7 份结构化结果 JSON）、`示例输出.md`（实跑记录）。示例均为模拟数据，不是正式案例答案。

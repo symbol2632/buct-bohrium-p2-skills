@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-实验组间裁判（v3：统计假设升级 + 自动选检验 + 数据库字段 + 配对/分类/相关全覆盖）：
+实验组间裁判（v3.1：清洗前置 + 假设检验 + 自动选检验 + 数据库字段 + 配对/分类/相关）：
   清洗前置（缺失/重复/异常 IQR，默认只报告不删）+ 单位口径随行输出
   + 正态性正式检验（D'Agostino–Pearson K²，n≥8）+ 方差齐性（Brown-Forsythe 中位数 Levene）
   + --auto 自动选检验（按正态性/方差齐性/配对结构决策，决策依据打印）
@@ -13,23 +13,20 @@
   + 相关分析 --corr：Pearson r（Fisher z 95% CI）+ Spearman ρ + 图表建议
   + 数据源：CSV 或 SQLite（--sqlite + --table/--group-col/--value-col 或 --sql），
     字段口径报告（表/列/类型/NULL 计数）随行输出，连接失败友好报错
-  + 功效/样本量附录 + 图表选择建议 + --json 结构化结果（case_id/清洗日志/假设检验/选检验依据/
-    统计量/status/uncertainty/sources）
+  + 图表选择建议 + --json 结构化结果（case_id/清洗日志/假设检验/选检验依据/统计量/status/uncertainty/sources）
 用法:
-  python experiment_judge.py 数据.csv                       # 两组裁判 + 假设检验 + 功效附录
   python experiment_judge.py 数据.csv --auto --unit "保持率 %" --case-id demo-01 --json result.json
   python experiment_judge.py 数据.csv --paired              # 配对设计（pair,group,value 三列）
   python experiment_judge.py 数据.csv --categorical         # 分类数据：卡方 + Cramér's V
   python experiment_judge.py 数据.csv --corr                # 相关分析（两列数值 x,y）
   python experiment_judge.py 数据库.db --sqlite --table 实验数据 --group-col 组别 --value-col 保持率
-  python experiment_judge.py --plan --delta 2.5 --sd 1.3    # 只做功效规划
 纯标准库实现（t/F/卡方分布 p 值自算：不完全 Beta + 不完全 Gamma，不依赖 scipy/numpy）。
 示例数据为模拟数据。
 """
 import argparse, csv, itertools, json, math, os, platform, random, sqlite3, sys
 
 TINY, EPS, MAXIT = 1e-30, 3e-7, 200
-VERSION = "experiment-judge/3"
+VERSION = "experiment-judge/3.1"
 
 
 # ---------------- 分布工具（不完全 Beta：t / F） ----------------
@@ -333,7 +330,7 @@ def print_clean_report(clean, unit):
             print(f"  - 第 {r['line']} 行 group={r['group']} value={r['value']}")
     if dr:
         cap_note = f"（共 {len(dr)} 行，控制台仅列前 {CAP} 行，完整清单见 --json 的 cleaning.duplicate_rows）" if len(dr) > CAP else ""
-        print(f"完全重复行（group+value 均相同）：{len(dr)} 行（首次出现行已列后）{cap_note}：")
+        print(f"同组同值行（group+value 相同；长表下仅为重复候选，数值型数据须回宽表按整行判断）：{len(dr)} 行（首次出现行已列后）{cap_note}：")
         for r in dr[:CAP]:
             print(f"  - 第 {r['line']} 行 {r['group']},{r['value']}（与第 {r['first_line']} 行重复）")
     else:
@@ -585,7 +582,7 @@ def judge_pair(g1, g2, x1, x2, alpha, args, label="", unit=None):
         print(f"✘ p={w['p']:.4f} ≥ {alpha}：尚不能认为两组有差异；p 不显著不代表“无差异”，"
               f"可能是功效不够（置信区间 [{lo:+.4f}, {hi:+.4f}]{u} 显示差异可能的范围）。")
     if min(n1, n2) < 10:
-        print(f"⚠️注意：最小组样本量仅 {min(n1, n2)}（<10），结论稳健性有限，建议参考下方功效附录。")
+        print(f"⚠️注意：最小组样本量仅 {min(n1, n2)}（<10），结论稳健性有限，建议补样或以置信区间宽度为准。")
     if not consistent:
         print("⚠️解析 p 与数值积分不自洽，本页结论暂不可引用。")
 
@@ -828,17 +825,20 @@ def corr_analysis(path, alpha, unit):
     """--corr：CSV 两列数值 x,y → Pearson r（Fisher z CI）+ Spearman ρ。"""
     u = f"（单位：{unit}）" if unit else ""
     xs, ys = [], []
+    skipped = []
     with open(path, encoding="utf-8-sig") as f:
         rd = csv.DictReader(f)
         fields = [x for x in (rd.fieldnames or [])]
         if len(fields) < 2:
             sys.exit(f"错误：--corr 需要 ≥2 列数值，实际表头 {fields}")
-        for row in rd:
+        for i, row in enumerate(rd, start=2):
             try:
-                xs.append(float(row[fields[0]]))
-                ys.append(float(row[fields[1]]))
+                a, b = float(row[fields[0]]), float(row[fields[1]])
             except (ValueError, TypeError):
+                skipped.append({"line": i, "x": row.get(fields[0]), "y": row.get(fields[1])})  # 任一侧非数值/缺失：整对不参与，逐行留痕
                 continue
+            xs.append(a)
+            ys.append(b)
     n = len(xs)
     if n < 4:
         sys.exit(f"错误：有效数值对仅 {n}（<4），相关系数不可估计")
@@ -855,7 +855,9 @@ def corr_analysis(path, alpha, unit):
     z = math.atanh(r)
     se = 1 / math.sqrt(n - 3)
     rlo, rhi = math.tanh(z - zcrit * se), math.tanh(z + zcrit * se)
-    print(f"\n== 相关分析（n={n} 对，列 {fields[0]} × {fields[1]}）==")
+    print(f"\n== 相关分析（n={n} 对，列 {fields[0]} × {fields[1]}；跳过 {len(skipped)} 行非数值/缺失，未参与计算）==")
+    for s in skipped[:10]:
+        print(f"  - 第 {s['line']} 行 x={s['x']!r} y={s['y']!r}")
     print(f"Pearson r = {r:+.4f}；t = {t:.4f}（df={n - 2}），双侧 p = {p:.5f}")
     print(f"r 的 {100 * (1 - alpha):.0f}% 置信区间（Fisher z 变换，SE=1/√(n−3)）= [{rlo:+.4f}, {rhi:+.4f}]")
     lv = "弱" if abs(r) < 0.3 else ("中等" if abs(r) < 0.5 else ("较强" if abs(r) < 0.7 else "强"))
@@ -873,7 +875,7 @@ def corr_analysis(path, alpha, unit):
         print("⚠️ρ 与 r 差距 >0.1：关系可能非线性或受离群点影响，先画散点图再下结论")
     print("图表建议：先散点图（叠加拟合线）看形状与离群点；n 大时加深色密度热区；不要用双 y 轴伪装因果。")
     return {"n": n, "pearson_r": r, "p": p, "r_ci": [rlo, rhi], "spearman_rho": rho, "spearman_p": p2,
-            "significant": p < alpha}
+            "significant": p < alpha, "skipped_rows": skipped}
 
 
 # ---------------- 自动选检验 ----------------
@@ -918,57 +920,9 @@ def auto_select_multi(groups, alpha, assump):
     return "kruskal"
 
 
-# ---------------- 功效 / 样本量 ----------------
-def phi(z):
-    return 0.5 * (1 + math.erf(z / math.sqrt(2)))
-
-
-def power_at(n, delta, sd, alpha):
-    """每组 n 个样本时双侧 t 检验的功效（非中心 t 的正态近似）。"""
-    z_a = t_two_tail_quantile(alpha, df=1e9)
-    ncp = abs(delta) / (sd * math.sqrt(2.0 / n))
-    return phi(ncp - z_a)
-
-
-def required_n(delta, sd, alpha, target):
-    """正态近似初值 + t 分位数迭代修正；返回 (最小达标 n, 迭代记录)。"""
-    z_a = t_two_tail_quantile(alpha, df=1e9)
-    z_b = t_two_tail_quantile(1 - target, df=1e9)
-    n0 = math.ceil(2 * (z_a + z_b) ** 2 * sd ** 2 / delta ** 2)
-    log = [f"初值（正态近似）: n = 2×({z_a:.3f}+{z_b:.3f})²×{sd:.3f}²/{delta:.3f}² = {n0}"]
-    n = max(n0, 2)
-    for i in range(1, 51):
-        p = power_at(n, delta, sd, alpha)
-        log.append(f"迭代 {i}: n={n} → 功效={p:.4f}" + ("（达标）" if p >= target else ""))
-        if p >= target:
-            break
-        n += 1
-    while n > 2 and power_at(n - 1, delta, sd, alpha) >= target:
-        n -= 1
-        log.append(f"向下收缩: n={n} → 功效={power_at(n, delta, sd, alpha):.4f}（仍达标）")
-    return n, log
-
-
-def print_plan(delta, sd, alpha, target, nlist, source):
-    print(f"\n== 功效/样本量附录（α={alpha}，目标功效={target}；δ 与 σ 来源：{source}）==")
-    n, log = required_n(delta, sd, alpha, target)
-    for line in log:
-        print("  " + line)
-    if n > 500:
-        print(f"每组需要 {n} 个样本（>500），该效应量在常规实验量级下不现实，建议增大目标差异或降低功效要求后重估。")
-        return
-    print(f"{'每组n':>6} | {'功效':>8}")
-    for nv in nlist:
-        p = power_at(nv, delta, sd, alpha)
-        print(f"{nv:>6} | {p:>8.4f}" + (" ←达标线" if nv == n else ""))
-    print(f"✔ 要以 ≥{target:.0%} 的把握检出 {delta:.3f} 的差异（双侧 α={alpha}），每组至少测 {n} 个样本（共 {2 * n} 个）。")
-    print("前提：两组方差相近、数据近似正态、样本独立；功效用非中心 t 的正态近似计算，n 很小时略偏乐观。")
-    return f"每组至少 {n} 个样本（α={alpha}，目标功效 {target}，δ={delta:.3f}，σ={sd:.3f}）"
-
-
 # ---------------- 主流程 ----------------
 def main():
-    ap = argparse.ArgumentParser(description="实验组间裁判 v3：清洗前置 + 假设检验 + 自动选检验 + 多数据源")
+    ap = argparse.ArgumentParser(description="实验组间裁判 v3.1：清洗前置 + 假设检验 + 自动选检验 + 多数据源")
     ap.add_argument("csv", nargs="?", help="数据文件路径：CSV（group,value 两列；--paired 时 pair,group,value；--corr 时 x,y 两列）或 SQLite 数据库（配 --sqlite 开关）")
     ap.add_argument("--sqlite", action="store_true", help="把位置参数当作 SQLite 数据库读取（配 --table/--group-col/--value-col 或 --sql）")
     ap.add_argument("--table", default=None, help="SQLite 表名（配合 --group-col/--value-col）")
@@ -981,69 +935,20 @@ def main():
     ap.add_argument("--categorical", action="store_true", help="强制按分类数据处理（卡方独立性 + Cramér's V）")
     ap.add_argument("--corr", action="store_true", help="相关分析模式（CSV 两列数值 x,y）")
     ap.add_argument("--nboot", type=int, default=2000, help="η² bootstrap 置信区间的重抽样次数（默认 2000）")
-    ap.add_argument("--power", type=float, default=0.8, help="功效附录的目标功效（默认 0.8）")
-    ap.add_argument("--nlist", default="4,5,6,8,10,12,16,20", help="n–功效对照表的 n 列表")
     ap.add_argument("--nperm", type=int, default=10000, help="置换检验重排次数（默认 10000）")
     ap.add_argument("--seed", type=int, default=42, help="置换检验/bootstrap 随机种子（默认 42，固定可复现）")
     ap.add_argument("--skip-perm", action="store_true", help="跳过置换检验")
-    ap.add_argument("--no-plan", action="store_true", help="不输出功效/样本量附录")
-    ap.add_argument("--plan", action="store_true", help="只做功效规划（需 --delta 与 --sd）")
-    ap.add_argument("--delta", type=float, help="目标检出差异（功效规划用）")
-    ap.add_argument("--sd", type=float, help="标准差（功效规划用）")
     ap.add_argument("--unit", default=None, help="value 字段的单位/口径（如“保持率 %”“强度 MPa”），全程随统计量输出")
     ap.add_argument("--case-id", default=None, help="案例标识（写入 --json 的 result）")
     ap.add_argument("--dedup", choices=["report", "drop"], default="report", help="重复记录处理：report 只报告（默认），drop 删除重复行")
     ap.add_argument("--outlier", choices=["report", "drop"], default="report", help="异常值处理：report 只标记（默认），drop 按 IQR 删除")
     ap.add_argument("--json", default=None, help="把结构化结果写入该 JSON 文件")
     args = ap.parse_args()
-    if not 0 < args.alpha < 1 or not 0.5 <= args.power < 1:
-        sys.exit("错误：--alpha 须在 (0,1)，--power 须在 [0.5,1)")
-    try:
-        nlist = sorted({int(x) for x in args.nlist.split(",") if x.strip()})
-    except ValueError:
-        sys.exit("错误：--nlist 应为逗号分隔的整数，如 4,5,6,8")
-    if not nlist:
-        sys.exit("错误：--nlist 不能为空")
+    if not 0 < args.alpha < 1:
+        sys.exit("错误：--alpha 须在 (0,1)")
 
     print(f"== 实验组间裁判 {VERSION} ==")
     print(f"环境：Python {platform.python_version()}（纯标准库，未用 scipy/numpy）；随机过程 seed={args.seed}（固定可复现）")
-
-    if args.plan:
-        if args.csv:
-            try:
-                f = open(args.csv, encoding="utf-8-sig")
-            except FileNotFoundError:
-                sys.exit(f"错误：找不到数据文件 {args.csv}")
-            with f:
-                rows = read_rows_csv(args.csv)
-            groups, _cat, clean = clean_and_group(rows, args.dedup, args.outlier)
-            print_clean_report(clean, args.unit)
-            if len(groups) != 2:
-                sys.exit(f"错误：--plan 从数据估计时需要恰好 2 组，实际 {len(groups)} 组")
-            x1, x2 = list(groups.values())
-            if len(x1) < 2 or len(x2) < 2:
-                sys.exit("错误：每组至少 2 个样本才能估计标准差")
-            w = welch(x1, x2)
-            if w["diff"] == 0 or w["sp"] == 0:
-                sys.exit("错误：均值差或合并标准差为 0，无法做功效规划")
-            delta, sd, source = abs(w["diff"]), w["sp"], f"预实验 {args.csv} 的两组估计"
-            g1, g2 = list(groups)
-            print("== 预实验估计 ==")
-            print(f"{g1}: n={w['n1']} 均值={w['m1']:.3f} 标准差={w['s1']:.3f}")
-            print(f"{g2}: n={w['n2']} 均值={w['m2']:.3f} 标准差={w['s2']:.3f}")
-            print(f"δ=|均值差|={delta:.3f}；σ=合并标准差={sd:.3f}（预实验估计，正式实验按此设计）")
-        else:
-            if args.delta is None or args.sd is None:
-                ap.error("--plan 需要提供预实验 CSV，或同时提供 --delta 与 --sd")
-            delta, sd, source = args.delta, args.sd, "手填参数"
-            print("== 手动参数 ==")
-            print(f"δ={delta:.3f}，σ={sd:.3f}")
-        if delta <= 0:
-            sys.exit("错误：δ=0 意味着要检出“零差异”，需求本身有问题")
-        if sd <= 0:
-            sys.exit("错误：σ 必须 >0")
-        print_plan(delta, sd, args.alpha, args.power, nlist, source)
-        return
 
     if args.corr:
         if args.sqlite or not args.csv:
@@ -1059,7 +964,7 @@ def main():
                    "sources": [os.path.basename(args.csv)]}
             with open(args.json, "w", encoding="utf-8") as fo:
                 json.dump(doc, fo, ensure_ascii=False, indent=2)
-            print(f"\n结构化结果已写出 {args.json}（status={doc['status']}）")
+            print(f"\n结构化结果已写出 {os.path.basename(args.json)}（status={doc['status']}）")
         return
 
     # ---- 读数据（CSV 或 SQLite）----
@@ -1072,7 +977,7 @@ def main():
         src_name = os.path.basename(args.csv) + (f"::{args.table}" if args.table else "::自定义查询")
     else:
         if not args.csv:
-            ap.error("需要数据 CSV，或 --sqlite 读数据库，或用 --plan / --corr 模式")
+            ap.error("需要数据 CSV，或 --sqlite 读数据库，或用 --corr 模式")
         if not os.path.exists(args.csv):
             sys.exit(f"错误：找不到数据文件 {args.csv}")
         rows = read_rows_csv(args.csv)
@@ -1192,27 +1097,11 @@ def main():
             if args.auto:
                 uncertainty.append(f"检验为 --auto 自动选择（选中 {mode}），选择依据已打印；人工复核选择依据后再写报告")
 
-        plan_note = None
-        if not args.no_plan and not categorical and mode in ("welch_t", "mannwhitney", "paired"):
-            if mode == "welch_t" and result.get("welch"):
-                plan_note = print_plan(abs(result["welch"]["diff"]), result["welch"]["sp"], args.alpha, args.power, nlist,
-                                       f"本次两组观测的均值差 {abs(result['welch']['diff']):.3f} 与合并标准差 {result['welch']['sp']:.3f}（基于已观测效应，偏乐观，仅供补样参考）")
-            elif mode == "mannwhitney":
-                g1, g2 = list(groups)
-                pooled = stats(groups[g1] + groups[g2])[2]
-                plan_note = print_plan(abs(median(groups[g1]) - median(groups[g2])), pooled, args.alpha, args.power, nlist,
-                                       "中位数差与合并标准差（非参数主检验下的近似规划，偏乐观，仅供补样参考）")
-            elif mode == "paired" and result.get("paired_t"):
-                pt = result["paired_t"]
-                plan_note = print_plan(abs(pt["mean_diff"]), pt["sd_diff"], args.alpha, args.power, nlist,
-                                       "配对差值的均值与标准差（配对设计的功效规划，仅供补样参考）")
-        result["power_plan_note"] = plan_note if not categorical else None
-
     if args.json:
         _in_name = src_name
         doc = {"schema": VERSION, "case_id": args.case_id, "input": _in_name, "unit": args.unit,
                "environment": {"python": platform.python_version(), "script": VERSION, "seed": args.seed, "stdlib_only": True},
-               "args_echo": {k: getattr(args, k.replace("-", "_")) for k in ("alpha", "power", "dedup", "outlier", "unit", "case_id",
+               "args_echo": {k: getattr(args, k.replace("-", "_")) for k in ("alpha", "dedup", "outlier", "unit", "case_id",
                                                                             "auto", "paired", "categorical", "corr", "nboot")},
                "cleaning": {"total_rows": clean["total_rows"], "missing_rows": clean["missing_rows"],
                             "nonnumeric_rows": clean["nonnumeric_rows"], "duplicate_rows": clean["duplicate_rows"],
@@ -1222,7 +1111,7 @@ def main():
                "uncertainty": uncertainty or ["无"], "sources": [_in_name]}
         with open(args.json, "w", encoding="utf-8") as fo:
             json.dump(doc, fo, ensure_ascii=False, indent=2)
-        print(f"\n结构化结果已写出 {args.json}（status={status}）")
+        print(f"\n结构化结果已写出 {os.path.basename(args.json)}（status={status}）")
 
 
 if __name__ == "__main__":
