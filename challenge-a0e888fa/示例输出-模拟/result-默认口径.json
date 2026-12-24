@@ -1,5 +1,5 @@
 {
-  "schema": "cycle-data-sentinel/2.3",
+  "schema": "cycle-data-sentinel/2.4",
   "case_id": null,
   "input": "循环容量数据-模拟.csv",
   "input_sha256": "e5de91b6e7d5d61431eda1993a9a53e31d95c11b22958907bf293c5df6bbce7b",
@@ -7,7 +7,7 @@
   "rules_source": "内置默认规则",
   "environment": {
     "python": "3.12.3",
-    "script": "cycle-data-sentinel/2.3"
+    "script": "cycle-data-sentinel/2.4"
   },
   "args_echo": {
     "target_unit": "mAh/g",

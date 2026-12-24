@@ -1,4 +1,4 @@
-数据质量报告（cycle-data-sentinel/2.3）
+数据质量报告（cycle-data-sentinel/2.4）
 输入: 脏数据-模拟.csv (sha256 14a04bb200d7f4991d0075753ca9eaab06b92ad19ff473d652234b4422a0f240)
 编码: utf-8；规则: rules-模拟.json（synonyms 0 条 / na 1 / lod 1 / unit_scale 2）
 去重策略: key；插补: 关（不插补、不推断缺失/非法源值）

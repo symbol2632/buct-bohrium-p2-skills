@@ -1,4 +1,4 @@
-# cycle-data-sentinel/2.3 | 输入 脏数据-模拟.csv (sha256 14a04bb200d7f499…) | 规则 rules-模拟.json（synonyms 0 条 / na 1 / lod 1 / unit_scale 2） | 去重 key | 插补 关（不插补、不推断）
+# cycle-data-sentinel/2.4 | 输入 脏数据-模拟.csv (sha256 14a04bb200d7f499…) | 规则 rules-模拟.json（synonyms 0 条 / na 1 / lod 1 / unit_scale 2） | 去重 key | 插补 关（不插补、不推断）
 规则 | 全局 | 原值[rules-模拟.json] | 加载 | 外置规则配置生效
 行- | 列名             | 原值[value] | 映射为标准列 cap_value | 同义列名映射表
 行- | 列名             | 原值[_original] | 保留原列名 | 不在标准映射表中(允许，作备注列)

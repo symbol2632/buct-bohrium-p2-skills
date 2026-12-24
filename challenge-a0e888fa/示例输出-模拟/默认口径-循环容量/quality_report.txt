@@ -1,4 +1,4 @@
-数据质量报告（cycle-data-sentinel/2.3）
+数据质量报告（cycle-data-sentinel/2.4）
 输入: 循环容量数据-模拟.csv (sha256 e5de91b6e7d5d61431eda1993a9a53e31d95c11b22958907bf293c5df6bbce7b)
 编码: utf-8；规则: 内置默认规则
 去重策略: key；插补: 关（不插补、不推断缺失/非法源值）

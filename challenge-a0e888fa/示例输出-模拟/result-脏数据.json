@@ -1,5 +1,5 @@
 {
-  "schema": "cycle-data-sentinel/2.3",
+  "schema": "cycle-data-sentinel/2.4",
   "case_id": null,
   "input": "脏数据-模拟.csv",
   "input_sha256": "14a04bb200d7f4991d0075753ca9eaab06b92ad19ff473d652234b4422a0f240",
@@ -7,7 +7,7 @@
   "rules_source": "rules-模拟.json（synonyms 0 条 / na 1 / lod 1 / unit_scale 2）",
   "environment": {
     "python": "3.12.3",
-    "script": "cycle-data-sentinel/2.3"
+    "script": "cycle-data-sentinel/2.4"
   },
   "args_echo": {
     "target_unit": "mg/L",

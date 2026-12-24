@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-循环数据哨兵（v2.3）：审计式清洗，对齐组织方 revision2 口径
+循环数据哨兵（v2.4）：审计式清洗，对齐组织方 revision2 口径
   核心原则：**不插补、不推断缺失/非法源值**；每条动作写审计日志；报告数字与结果表自检一致。
   流程：列名标准化（可外置 --rules）→ 主键去重（近似重复规范化）→ 稳健数值解析（千分位/全角/科学计数）
         → 单位换算 → LOD/ND 语义识别 → MAD 异常标记(只标不删) → 质量报告 + 一致性自检 → 可选 --json
@@ -16,7 +16,7 @@
 """
 import argparse, csv, hashlib, json, os, re, sys, statistics as st
 
-VERSION = "cycle-data-sentinel/2.3"
+VERSION = "cycle-data-sentinel/2.4"
 
 # ---------- 列名同义映射表（可被 --rules 外置配置覆盖/扩充；键统一按 lower+strip 匹配） ----------
 SYNONYMS = {

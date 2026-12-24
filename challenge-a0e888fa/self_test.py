@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-自测（v2.3）：clean_loop_data.py 多变体实跑电池。
+自测（v2.4）：clean_loop_data.py 多变体实跑电池。
 用法：python -X utf8 self_test.py   （在包目录内运行；自动在 自测-运行时/ 下构造样例并清理式运行）
 覆盖：正常清洗 / GBK 编码回退 / 未知单位 pending / 质量缺失按质量换算报错 / 数值列全空 /
       空文件 / 损坏行截断 / --rules 外置规则 / --trend-aware / --merge 跨表对齐（含单位口径不同跳过）/
