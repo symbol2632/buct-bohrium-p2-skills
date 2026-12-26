@@ -7,7 +7,8 @@
 依赖: python-pptx（pip install python-pptx）。产物 .pptx 为二进制，按比赛要求不放入提交包，只在本地/运行时使用。
 独立模式：16:9，标题框/正文框按固定边距摆放，讲稿写备注栏。
 模板模式：按版式名把页面写进真实模板（首页 → 首个含标题占位符的版式；正文页 → 首个含正文/对象/文本占位符的版式），
-          继承模板母版的字体/配色/页脚，不修改任何母版与版式；讲稿写备注栏；生成后逐页回读核对。
+          继承模板母版的字体/配色/页脚，不修改任何母版与版式；模板文件里原有的内容页被移除（只保留母版与版式），
+          成品页数等于演示稿源页数；讲稿写备注栏；生成后逐页回读核对。
 """
 import argparse, sys
 
@@ -56,8 +57,15 @@ def main():
         if not __import__("os").path.exists(a.pptx_template):
             print(f"错误：找不到模板 {a.pptx_template}"); sys.exit(1)
         prs = Presentation(a.pptx_template)
+        # 模板只提供母版与版式：文件里原有的内容页不带进成品，否则页数会与演示稿源叠加
+        existing = len(prs.slides)
+        if existing:
+            sldIdLst = prs.slides._sldIdLst
+            for sldId in list(sldIdLst):
+                prs.part.drop_rel(sldId.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"))
+                sldIdLst.remove(sldId)
         title_ly, body_ly = _pick_layouts(prs)
-        mode = f"真实模板模式（模板 {__import__('os').path.basename(a.pptx_template)}，标题版式「{title_ly.name}」/正文版式「{body_ly.name}」，母版未改动）"
+        mode = f"真实模板模式（模板 {__import__('os').path.basename(a.pptx_template)}，标题版式「{title_ly.name}」/正文版式「{body_ly.name}」，母版未改动，已移除模板原有内容页 {existing} 页）"
     else:
         prs = Presentation()
         W, H = Mm(338.3), Mm(190.5)

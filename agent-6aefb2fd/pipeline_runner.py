@@ -1,18 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-流水线编排器（v2）：YAML 步骤 DAG + 断点续跑（哈希判断）+ 产物哈希链 + 步骤日志落盘 + 检查点校验
+流水线编排器：YAML 步骤 DAG + 断点续跑（哈希判断）+ 产物哈希链 + 步骤日志落盘 + 检查点校验
 用法: python pipeline_runner.py <pipeline.yaml> --workdir <dir> [--force step_id]
-新增（v2，只增不减）：
-  - 步骤 stdout/stderr 落盘 {work}/logs/<id>.log，纳入哈希链报告（证据链完整到可重跑）
-  - 步骤可选 `check` 命令：执行成功后自动跑校验，非零退出视为该步失败（检查点设计）
-  - 步骤 exit=0 但未生成全部声明产物 → 明确报错（v1 会 traceback）
-  - 状态文件损坏 → 改名 .corrupt 保留现场并重建（全量重跑），不再崩溃
-  - 每步耗时记录（效率证据）
+  - 每步 stdout/stderr、完整命令与退出码写入 {work}/logs/<id>.log，日志哈希进入哈希链报告
+  - 步骤可选 `check` 命令：执行成功后自动跑校验，非零退出视为该步失败
+  - 步骤 exit=0 但未生成全部声明产物 → 明确报错并列出缺失产物
+  - 状态文件损坏 → 改名 .corrupt 保留现场并重建（全量重跑）
+  - 每步耗时记录
 纯标准库实现；YAML 解析为子集实现（仅支持本工具 schema）。示例数据为模拟数据。
 """
 import argparse, hashlib, json, os, subprocess, sys, time
 
-VERSION = "pipeline-runner/2"
+VERSION = "pipeline-runner/3"
 
 def sha256_file(path):
     h = hashlib.sha256()
@@ -144,7 +143,9 @@ def main():
             if cmd and cmd[0] in ("python", "python3"):
                 cmd[0] = sys.executable  # 用当前解释器执行步骤，避免环境里没有 python/python3 别名
             print(f"[执行] {sid}{'' if phase == 'cmd' else ' · 检查点'}: {' '.join(cmd)}")
-            r = subprocess.run(cmd, cwd=args.workdir, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            # 子进程统一 UTF-8 输出，避免 Windows 下按本地代码页打印导致日志与检查结果乱码
+            r = subprocess.run(cmd, cwd=args.workdir, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               env=dict(os.environ, PYTHONIOENCODING="utf-8"))
             log_lines.append(f"$ {' '.join(cmd)}\n--- stdout ---\n{r.stdout}\n--- stderr ---\n{r.stderr}--- exit {r.returncode} ---\n")
             if r.stdout:
                 print(r.stdout.rstrip())
@@ -157,7 +158,7 @@ def main():
                 print(f"\n错误：步骤 {sid} {tag}（退出码 {r.returncode}），停止（下游不执行）。"
                       f"已完成步骤已记录，日志见 logs/{sid}.log，修复后重跑即断点续跑。")
                 sys.exit(1)
-        # v2：exit=0 但声明产物缺失 → 明确报错（不再让哈希计算 traceback）
+        # exit=0 但声明产物缺失 → 明确报错
         outs = s.get("outputs", [])
         missing = [o for o in outs if not os.path.exists(os.path.join(args.workdir, o))]
         if missing:
@@ -172,7 +173,7 @@ def main():
                       "out_hashes": {o: sha256_file(os.path.join(args.workdir, o)) for o in outs}}
         json.dump(state, open(state_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
-    print(f"\n== 产物哈希链报告（SHA-256 前 8 位，可追溯；含步骤日志与耗时，v2）==")
+    print(f"\n== 产物哈希链报告（SHA-256 前 8 位，可追溯；含步骤日志与耗时）==")
     for sid in order:
         st = state.get(sid) or {}
         for o, h in (st.get("out_hashes") or {}).items():

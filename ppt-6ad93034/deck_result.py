@@ -9,7 +9,8 @@ result.json 契约生成器：把一次演示稿运行的产物整理成平台�
   - 汇集 主结果（页数/要点/讲稿统计）、页级证据映射（每页的论文图/表/章节定位）、
     渲染与版本记录（pptx、版本记录.md、快照目录）；
   - 任一页缺证据、pptx 未生成或渲染预览未做时，status 自动降为 partial，并写入 uncertainty；
-  - 不编造分数与数据；缺什么如实写什么。
+  - 不编造分数与数据；缺什么如实写什么；
+  - 文件类字段只引用实际存在的文件（pptx、版本记录、快照目录不存在时写 null），不引用未生成的产物。
 """
 import argparse, json, os, sys
 from deck_source import load_deck
@@ -48,6 +49,7 @@ def main():
         uncertainty.append(f"第 {','.join(map(str, missing))} 页未提供证据定位，来源无法逐页核对（待确认）")
 
     hist = a.versions or os.path.join(os.path.dirname(os.path.abspath(a.deck)), HIST_NAME)
+    snap_dir = os.path.join(os.path.dirname(os.path.abspath(a.deck)), "版本")
     versions = []
     if os.path.exists(hist):
         with open(hist, encoding="utf-8") as f:
@@ -99,7 +101,7 @@ def main():
             "preview_status": a.preview_status,
             "version_record": os.path.basename(hist) if os.path.exists(hist) else None,
             "versions": len(versions),
-            "snapshots_dir": "版本",
+            "snapshots_dir": "版本" if os.path.isdir(snap_dir) else None,
         },
         "sources": [s for s in (a.source,) if s] or ["（未提供来源说明）"],
         "uncertainty": uncertainty or ["无"],

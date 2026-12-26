@@ -1,6 +1,6 @@
-# 演示稿生成与编辑器 · 使用说明
+# 演示稿生成与编辑器 · 使用说明（v5）
 
-五步：生成 → 编辑（带版本记录）→ 改稿对照 → 数字溯源核对 → 汇总 result.json（可选：转成可编辑 pptx，支持真实模板）。全部纯文本，不产 .pptx 进包。
+五步：生成 → 编辑（带版本记录）→ 改稿对照 → 数字溯源核对 → 汇总 result.json（可选：转成可编辑 pptx，支持真实模板）。Skill 资源包全部为文本；运行时生成的 .pptx 与渲染预览放在 `/app/output`。
 
 ## 1. 生成演示稿源
 ```bash
@@ -65,7 +65,7 @@ exit 0 无硬伤；exit 1 有 ✘——必须逐条回源改正后重跑，不�
 ```bash
 python -X utf8 deck_result.py --case-id <案例ID> --deck slides.md --out result.json --pptx slides.pptx --preview-status rendered --source "论文标题" --verify 数字核对报告.json
 ```
-汇集主结果统计、页级证据映射、数字核对结论（number_check）、渲染与版本记录；缺证据/缺 pptx/未渲染/数字核对有硬伤时 status 自动降为 partial，缺口写进 uncertainty。`--verify` 传 deck_verify 的 **JSON** 文件。
+汇集主结果统计、页级证据映射、数字核对结论（number_check）、渲染与版本记录；缺证据/缺 pptx/未渲染/数字核对有硬伤时 status 自动降为 partial，缺口写进 uncertainty。`--verify` 传 deck_verify 的 **JSON** 文件。文件类字段只引用实际存在的文件（pptx、版本记录、快照目录不存在时为 null）。`result.json` 的字段名与必填项以案例 `output_contract` 为准，脚本未覆盖的契约字段按实际产物补齐。
 
 ## 6. 转成可编辑 pptx（可选）
 ```bash
@@ -73,7 +73,7 @@ pip install python-pptx
 python -X utf8 deck_to_pptx.py slides.md --out slides.pptx                         # 独立 16:9
 python -X utf8 deck_to_pptx.py slides.md --out slides.pptx --pptx-template 模板.pptx  # 写入真实模板
 ```
-文字是文本框、讲稿在备注栏；模板模式按版式写入真实模板、继承母版字体/配色/页脚，不改母版，并逐页回读核对（版式继承/标题填充/备注/几何一致性）。产物不要放进提交包。渲染预览可用 Marp CLI（`marp slides.md --pdf`），本机未安装未实跑。
+文字是文本框、讲稿在备注栏；模板模式按版式写入真实模板、继承母版字体/配色/页脚，不改母版，模板文件里原有的内容页被移除（成品页数 = 演示稿源页数），并逐页回读核对（版式继承/标题填充/备注/几何一致性）。产物不放进 Skill 资源包；正式运行时写入 `/app/output` 并保留。渲染预览可用 Marp CLI（`marp slides.md --pdf`），本机未安装未实跑。
 
 ## 文件
 | 文件 | 作用 |
