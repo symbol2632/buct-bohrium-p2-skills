@@ -4,7 +4,7 @@ result.json 契约生成器：把一次演示稿运行的产物整理成平台�
 用法:
   python -X utf8 deck_result.py --case-id <案例ID> --deck /app/output/slides.md --out /app/output/result.json \
       [--pptx /app/output/slides.pptx] [--preview-status rendered|not-rendered] [--versions 版本记录.md] \
-      [--source 论文/材料来源说明] [--note 备注说明 ...] [--force-status complete|partial]
+      [--source 论文/材料来源说明] [--note 备注说明 ...] [--force-status complete|partial] [--verify 数字核对.json]
 说明:
   - 汇集 主结果（页数/要点/讲稿统计）、页级证据映射（每页的论文图/表/章节定位）、
     渲染与版本记录（pptx、版本记录.md、快照目录）；
@@ -95,7 +95,7 @@ def main():
             "content_hash": __import__("deck_source").content_hash(meta, pages),
         },
         "evidence_mapping": evidence_mapping,
-        "number_check": verify_res if verify_res else "未运行（--verify 未提供）",
+        "number_check": verify_res if verify_res else ("未运行（--verify 报告读取失败，见 uncertainty）" if a.verify else "未运行（--verify 未提供）"),
         "render_and_versions": {
             "editable_pptx": a.pptx if pptx_ok else None,
             "preview_status": a.preview_status,

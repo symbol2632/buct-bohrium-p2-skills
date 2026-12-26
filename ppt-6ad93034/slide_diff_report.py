@@ -15,7 +15,7 @@ PAGE_RE = re.compile(r"^##\s*第(\d+)页")
 
 
 def parse_slides(path):
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8-sig") as f:
         text = f.read()
     if text.lstrip().startswith("---"):          # 演示稿源格式
         _, pages = parse_deck(text)

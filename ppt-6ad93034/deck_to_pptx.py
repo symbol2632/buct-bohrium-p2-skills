@@ -6,9 +6,11 @@
   python -X utf8 deck_to_pptx.py slides.md --out slides.pptx --pptx-template 模板.pptx   # 真实模板模式
 依赖: python-pptx（pip install python-pptx）。产物 .pptx 为二进制，按比赛要求不放入提交包，只在本地/运行时使用。
 独立模式：16:9，标题框/正文框按固定边距摆放，讲稿写备注栏。
-模板模式：按版式名把页面写进真实模板（首页 → 首个含标题占位符的版式；正文页 → 首个含正文/对象/文本占位符的版式），
+模板模式：按占位符类型挑版式，把页面写进真实模板（封面页 layout=title → 首个含标题占位符且无正文占位符的版式；
+          其余页 → 首个同时含标题与正文/对象/文本占位符的版式），
           继承模板母版的字体/配色/页脚，不修改任何母版与版式；模板文件里原有的内容页被移除（只保留母版与版式），
-          成品页数等于演示稿源页数；讲稿写备注栏；生成后逐页回读核对。
+          成品页数等于演示稿源页数；讲稿写备注栏；生成后逐页回读核对（页数/版式/标题/要点/备注/标题框几何），
+          版式缺标题或正文占位符导致该页未填充时，回读核对不一致并以 exit 1 报告，不静默跳过。
 """
 import argparse, sys
 
@@ -33,9 +35,10 @@ def _pick_layouts(prs):
 
 
 def _body_placeholder(slide):
+    """正文占位符：BODY/OBJECT/TEXT，封面版式的 SUBTITLE 也算（否则封面页的汇报人等信息会被静默丢掉）。"""
     for ph in slide.placeholders:
         t = str(ph.placeholder_format.type)
-        if "BODY" in t or "OBJECT" in t or "TEXT" in t:
+        if "BODY" in t or "OBJECT" in t or "TEXT" in t or "SUBTITLE" in t:
             return ph
     return None
 
@@ -56,7 +59,10 @@ def main():
     if a.pptx_template:
         if not __import__("os").path.exists(a.pptx_template):
             print(f"错误：找不到模板 {a.pptx_template}"); sys.exit(1)
-        prs = Presentation(a.pptx_template)
+        try:
+            prs = Presentation(a.pptx_template)
+        except Exception as e:   # 损坏或不是 pptx：给出明确错误，而不是 traceback
+            print(f"错误：无法打开模板 {a.pptx_template}（不是有效的 .pptx 或已损坏）：{e}"); sys.exit(1)
         # 模板只提供母版与版式：文件里原有的内容页不带进成品，否则页数会与演示稿源叠加
         existing = len(prs.slides)
         if existing:
@@ -118,7 +124,7 @@ def main():
             geom.append((s.shapes.title.left, s.shapes.title.top, s.shapes.title.width, s.shapes.title.height))
     prs.save(a.out)
 
-    # 回读核对：页数、逐页版式/标题/备注、整册标题框几何一致性（模板模式）
+    # 回读核对：页数、逐页版式/标题/要点/备注、整册标题框几何一致性（模板模式）
     chk = Presentation(a.out)
     texts = sum(1 for sl in chk.slides for sh in sl.shapes if sh.has_text_frame and sh.text_frame.text.strip())
     pics = sum(1 for sl in chk.slides for sh in sl.shapes if sh.shape_type == 13)
@@ -133,10 +139,14 @@ def main():
             if sl.has_notes_slide and sl.notes_slide.notes_text_frame.text.strip():
                 notes_n += 1
         consistent = len(set(geom[1:])) <= 1 if len(geom) > 2 else True
+        # 有要点的页必须真的写进了正文占位符：版式缺正文占位符时要点会被静默丢掉，这里按回读结果计数
+        body_n = sum(1 for sl in chk.slides if (ph := _body_placeholder(sl)) is not None and ph.text_frame.text.strip())
+        n_bul = sum(1 for p in pages if p["bullets"])
         print(f"逐页版式继承：{lay_names}")
-        print(f"标题填充 {title_n}/{len(chk.slides)} 页；备注 {notes_n}/{len(chk.slides)} 页；"
+        print(f"标题填充 {title_n}/{len(chk.slides)} 页；要点写入 {body_n}/{n_bul} 页；备注 {notes_n}/{len(chk.slides)} 页；"
               f"整册正文页标题框几何 {'一致 ✓' if consistent else '不一致 ✘'}")
-        ok = len(chk.slides) == len(pages) and title_n == len(pages) and notes_n == sum(1 for p in pages if p["note"]) and consistent
+        ok = (len(chk.slides) == len(pages) and title_n == len(pages) and body_n == n_bul
+              and notes_n == sum(1 for p in pages if p["note"]) and consistent)
         print("真实模板回读核对：" + ("一致 ✔" if ok else "不一致 ✘"))
         sys.exit(0 if ok else 1)
     if len(chk.slides) != len(pages) or pics:

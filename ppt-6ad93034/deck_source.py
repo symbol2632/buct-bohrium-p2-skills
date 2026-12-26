@@ -115,7 +115,7 @@ def dump_deck(meta, pages):
 
 
 def load_deck(path):
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8-sig") as f:   # 容忍 UTF-8 BOM，否则首行 "---" 读不出来、frontmatter 会被当成正文
         return parse_deck(f.read())
 
 

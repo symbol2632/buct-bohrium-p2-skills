@@ -3,7 +3,9 @@ name: deck-builder-editor
 description: 学术 PPT 生成与编辑工具：把结构化大纲（JSON）或 "## 第N页" 文本稿生成为可编辑的演示稿源（Marp 兼容 Markdown，纯文本），每页可挂论文图/表/章节级证据定位；再用命令做增删页、改标题/要点、调顺序等编辑并自动留版本记录与快照；新旧版本可做 git 式逐页 diff；逐页数字/图号与论文原文溯源核对（防按印象取整）；一键汇总 result.json（含 case_id、证据映射、数字核对、渲染与版本记录、不确定性）；可选转成真正可编辑的 .pptx（独立 16:9，或 --pptx-template 写入真实模板继承母版样式）。适合组会/答辩 PPT 从大纲到改稿的全流程，不产二进制进包。
 ---
 
-# SKILL：演示稿生成与编辑器（学术 PPT · 生成 / 编辑 / 改稿对照 · v5）
+# SKILL：演示稿生成与编辑器（学术 PPT · 生成 / 编辑 / 改稿对照 · v6）
+
+脚本与本文件同目录（Harbor 下为 `/skills/weekly-skill/`）；下文命令在包根目录执行，或写脚本的实际路径。
 
 ## 触发场景
 - 有了大纲或论文笔记，要先出一版能放映的 PPT 骨架，后面再慢慢改；
@@ -58,10 +60,10 @@ description: 学术 PPT 生成与编辑工具：把结构化大纲（JSON）或 
      `sources`、`uncertainty`（缺口如实列出）、`change_log`（版本记录摘要）。
    - `--verify` 接 deck_verify.py 的 JSON：核对有硬伤（✘）时 status 降为 partial 并写 uncertainty。
 7. **转成 .pptx（可选）**：`python -X utf8 deck_to_pptx.py slides.md --out slides.pptx`（需 `pip install python-pptx`）
-   - 独立模式：16:9，标题/要点为可编辑文本框，讲稿写入备注栏；脚本回读核对"文本框数/图片数"。
+   - 独立模式：16:9，标题/要点为可编辑文本框，讲稿写入备注栏；脚本回读核对页数，并确认成品不含图片。
    - **模板模式**（案例要求"既定母版下成稿"时必须用）：`python -X utf8 deck_to_pptx.py slides.md --out slides.pptx --pptx-template 模板.pptx`
-     —— 页面按版式写进真实模板（首页→首个含标题占位符的版式，正文页→首个含正文占位符的版式），继承母版字体/配色/页脚，**不修改任何母版与版式**，模板文件里原有的内容页被移除（成品页数 = 演示稿源页数），讲稿进备注；
-     生成后逐页回读：版式继承序列、标题填充、备注覆盖、整册正文页标题框几何一致性；核对不一致 exit 1。
+     —— 页面按占位符类型写入真实模板（封面页→首个含标题占位符的版式，封面的要点写入副标题占位符；其余页→首个同时含标题与正文占位符的版式），继承母版字体/配色/页脚，**不修改任何母版与版式**，模板文件里原有的内容页被移除（成品页数 = 演示稿源页数），讲稿进备注；
+     生成后逐页回读：版式继承序列、标题填充、要点写入、备注覆盖、整册正文页标题框几何一致性；核对不一致 exit 1。
 
 ## 演示稿源格式（Marp 兼容，纯文本）
 ```markdown
@@ -100,20 +102,32 @@ paginate: true
 | 情况 | 处置 |
 |---|---|
 | 论文缺图 / 图为位图无法取数 | 该页 evidence 标"位图，无法重取数据，仅引用原图"；不凭空生成曲线 |
-| 案例给出带内容页的起始稿（要求在其基础上改编） | 起始稿是内容依据：读出各页标题、要点与讲稿写入大纲或演示稿源，再按指令编辑；`--pptx-template` 只用模板文件，起始稿即使被当作模板传入，其原有内容页也不会进入成品 |
+| 案例给出带内容页的起始稿（要求在其基础上改编） | 起始稿是内容依据：读出各页标题、要点与讲稿写入大纲或演示稿源，再按指令编辑。起始稿为 .pptx 时用 python-pptx 逐页读出（见下方代码），`evidence` 仍回论文补；`--pptx-template` 只用模板文件，起始稿即使被当作模板传入，其原有内容页也不会进入成品 |
 | 页数超上限 | 合并支撑页（方法页、次要结果），在版本记录 `--message` 里写明合并原因 |
 | 数字核对报 ✘ | 该数字回源改正或删除，不按印象取整；改正后重跑 deck_verify.py 至 0 处硬伤 |
 | 数字核对报 ⚠ 取整 | 补全小数或改写为"约 183 mAh/g"并在讲稿注明是约数 |
 | python-pptx 不可用 | 跳过 pptx，result.json 的 uncertainty 写明，演示稿源照常交付 |
 | 渲染预览不可用 | `--preview-status not-rendered`，uncertainty 写明未做渲染检查 |
-| 模板版式里找不到标题/正文占位符 | 换版式或该页跳过填充（不硬造文本框破坏版式），限制如实写进 uncertainty |
+| 模板版式里找不到标题/正文占位符 | 该页跳过填充（不硬造文本框破坏版式）；`deck_to_pptx.py` 回读核对不一致并 exit 1，输出中"标题填充 x/y 页；要点写入 x/y 页"给出未填充的页数。把未填充页写进 uncertainty，或改用独立 16:9 模式 |
 | 模板文件损坏 / 不是 pptx | 报错退出；退回独立 16:9 模式并在 uncertainty 写明"未在既定母版下成稿" |
 | 运行中途失败 | 版本快照保证回到上一版；失败步骤如实写进 uncertainty |
 
+读取 .pptx 起始稿的标题、要点与讲稿（需 python-pptx；按输出写大纲 JSON 的 `title`/`bullets`/`note`）：
+```python
+from pptx import Presentation
+prs = Presentation("/input/起始稿.pptx")
+for n, s in enumerate(prs.slides, 1):
+    title = s.shapes.title.text if s.shapes.title is not None else ""
+    body = [p.text for p in s.placeholders if p.placeholder_format.idx != 0 and p.has_text_frame and p.text.strip()]
+    note = s.notes_slide.notes_text_frame.text if s.has_notes_slide else ""
+    print(n, title, body, note)
+```
+
 ## 边界与失败处理
-- 大纲缺 title / layout 不在四类之内 / bullets 非字符串数组 / evidence 非字符串：报错并列出所有问题，不写文件；
-- 页码越界、reorder 不是 1..N 的排列、空标题/空要点：报错，不写文件（编辑前先校验，文件不会被改一半）；
-- 文本稿缺 `## 第N页` 结构或页码重复：报错并指出行号；两版页码完全不相交：仍输出全删/全增报告；
+- 大纲顶层不是 JSON 对象：报错；缺 pages / 缺 title / layout 不在四类之内 / bullets 非字符串数组 / evidence 非字符串：报错并列出所有问题，不写文件；
+- 页码越界、reorder 不是 1..N 的排列、set-title 与 add-page 的空标题、add-bullet 的空要点：报错，不写文件（编辑前先校验，文件不会被改一半）；
+- 文本稿缺 `## 第N页` 结构：报错；页码重复：`slide_diff_report.py` 报错并指出行号，`deck_build.py --from-slides` 按出现顺序导入、不检查页码重复；两版页码完全不相交：仍输出全删/全增报告；
+- 带 UTF-8 BOM 的演示稿源、`## 第N页` 文本稿与大纲 JSON 可正常读入；
 - 页序调整在 diff 中显示为"修改 + 新增/删除"（diff 按页码对齐，不跟踪页面身份）；只比标题与要点，配色/版式/图片不在范围；
 - 演示稿源里以 `# ` 开头但不是首个标题的行按要点处理；讲稿里的 `-->` 会提前结束注释，写入前请避免；
 - 新增页（add-page）不带证据，需要补 `<!-- 证据: … -->` 或在 result.json 里接受"待确认"标记；

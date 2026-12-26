@@ -13,9 +13,11 @@ LAYOUTS = ("title", "content", "section", "end")
 
 
 def load_outline(path):
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8-sig") as f:
         data = json.load(f)
     problems = []
+    if not isinstance(data, dict):
+        print("错误：大纲顶层必须是 JSON 对象（含 title、meta、pages）"); sys.exit(1)
     pages = data.get("pages")
     if not isinstance(pages, list) or not pages:
         problems.append("大纲缺少非空的 pages 列表")
@@ -77,7 +79,7 @@ def main():
         ap.print_help(); sys.exit(2)
     try:
         if a.from_slides:
-            with open(a.outline, encoding="utf-8") as f:
+            with open(a.outline, encoding="utf-8-sig") as f:
                 pages = import_slides_text(f.read())
             if not pages:
                 print("错误：文本稿未找到任何 '## 第N页' 结构"); sys.exit(1)

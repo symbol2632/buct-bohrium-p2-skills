@@ -1,6 +1,7 @@
-# 流水线编排器 · 使用说明（v3）
+# 流水线编排器 · 使用说明（v4）
 
 ## 快速开始
+命令在包根目录执行（`pipeline_runner.py` 与 `SKILL.md` 同目录；Harbor 下为 `/skills/weekly-skill/`）：
 ```bash
 python pipeline_runner.py 示例输入/pipeline.yaml --workdir work
 # 中断后重跑同一条命令 → 自动跳过已完成步骤
@@ -43,6 +44,15 @@ python -X utf8 self_test.py                                                    #
 python -X utf8 pipeline_runner.py 示例输入/pipeline.yaml --workdir 输出-演示    # 五段链实跑
 ```
 示例为模拟数据：`示例输入/` 五段链 generate → clean(+检查点) → summarize → plot → report；`示例输出.md` 为实际运行输出（首次执行、断点续跑、--force、检查点失败后续跑、自测结果），数据产物在 `示例输出-模拟/演示工作目录/`。
+
+示例数据字典（`raw.csv`，12 行，模拟的分组测量记录）：
+
+| 字段 | 含义 | 类型 | 约束 |
+|---|---|---|---|
+| `group` | 分组名（涂层A / 涂层B） | 文本，非空 | 必需列；示例检查点 `check_csv.py` 校验其存在 |
+| `value` | 测量值 | 数值 | 必需列；示例数据含 1 个空值、1 个非数值（`abc`）和 1 对重复记录（涂层B 93.5）；示例清洗步骤只剔除空值与非数值行（12 → 10 行，行数变化写入步骤日志），重复记录保留、未做处理 |
+
+正式案例的字段语义以案例给出的数据字典为准，不套用上表。
 
 ## 文件
 | 文件 | 作用 |

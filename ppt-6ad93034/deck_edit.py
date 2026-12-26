@@ -76,13 +76,20 @@ def apply(pages, cmd, args):
         ap = argparse.ArgumentParser(prog="add-page", add_help=False)
         ap.add_argument("pos"); ap.add_argument("title"); ap.add_argument("bullets", nargs="*")
         ap.add_argument("--layout", default="content"); ap.add_argument("--note", default="")
-        a = ap.parse_args(args)
-        page = {"layout": a.layout, "title": a.title, "bullets": list(a.bullets), "note": a.note}
+        # argparse 的 nargs="*" 位置参数后跟选项再跟要点会解析失败（如 --note 讲稿 要点一），
+        # 故用 parse_known_args 把选项后的要点收回；未知选项仍报错，不静默当要点
+        a, extra = ap.parse_known_args(args)
+        if any(x.startswith("--") for x in extra):
+            raise ValueError(f"add-page 未知选项：{' '.join(extra)}")
+        bullets = list(a.bullets) + extra
+        if not a.title.strip():
+            raise ValueError("新页标题不能为空")
+        page = {"layout": a.layout, "title": a.title, "bullets": bullets, "note": a.note}
         if a.pos == "end":
             pages.append(page); pos = len(pages)
         else:
             pos = int(a.pos); get_page(pages, pos, "插入位置"); pages.insert(pos - 1, page)
-        return pages, f"第{pos}页新增「{a.title}」（{len(a.bullets)} 条要点，layout={a.layout}）"
+        return pages, f"第{pos}页新增「{a.title}」（{len(bullets)} 条要点，layout={a.layout}）"
     if cmd == "delete-page":
         n = int(args[0]); p = get_page(pages, n); del pages[n - 1]
         return pages, f"删除第{n}页「{p['title']}」（{len(p['bullets'])} 条要点）"
@@ -173,7 +180,7 @@ def main():
     snap_dir = os.path.join(deck_dir, "版本")
     if not a.no_snapshot:
         if versions == 0:   # 首次编辑前，把原始文件留底
-            save_text(os.path.join(snap_dir, "v000.md"), open(a.deck, encoding="utf-8").read())
+            save_text(os.path.join(snap_dir, "v000.md"), open(a.deck, encoding="utf-8-sig").read())
         save_deck(os.path.join(snap_dir, f"v{versions + 1:03d}.md"), meta, pages)
 
     save_deck(a.deck, meta, pages)

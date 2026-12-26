@@ -1,4 +1,4 @@
-# SUBMISSION：流水线编排器（agent-6aefb2fd v3）
+# SUBMISSION：流水线编排器（agent-6aefb2fd v4）
 
 ## 好任务
 
@@ -10,7 +10,7 @@
 
 - **使用方法**：
   - 写 `pipeline.yaml`（每步 `id`/`cmd`/`deps`/`outputs`，可选 `check`），步骤脚本放 `steps/`；
-  - `python pipeline_runner.py pipeline.yaml --workdir work`；中断或失败后重跑同一条命令，自动跳过已完成且产物未变的步骤；
+  - 脚本与 `SKILL.md` 同目录（Harbor 下为 `/skills/weekly-skill/`）；`python pipeline_runner.py pipeline.yaml --workdir work`；中断或失败后重跑同一条命令，自动跳过已完成且产物未变的步骤；
   - `--force <步骤 id>` 强制重跑某步，下游按产物哈希决定是否重跑。
 - **输出**：各步产物、`logs/<id>.log`、`pipeline_state.json`，以及 stdout 中的产物哈希链报告（步骤 → 产物 → SHA-256 前 8 位、日志哈希、耗时）。
 - **正式案例**：按 `SKILL.md` 的执行流程——读 `/input/case.json` 与 `task.md` 及数据字典，在 `/app/work` 下写步骤脚本与 pipeline 并运行，产物放入 `/app/output`，按案例 `output_contract` 写 `result.json`（文件字段只引用实际生成的文件，缺失与失败分别说明）。
