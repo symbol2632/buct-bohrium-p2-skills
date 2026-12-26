@@ -1,11 +1,11 @@
 {
-  "schema": "experiment-judge/3.1",
+  "schema": "experiment-judge/3.2",
   "case_id": null,
   "input": "配对设计-模拟.csv",
   "unit": "回收率 %",
   "environment": {
     "python": "3.12.14",
-    "script": "experiment-judge/3.1",
+    "script": "experiment-judge/3.2",
     "seed": 42,
     "stdlib_only": true
   },
@@ -130,7 +130,8 @@
   },
   "status": "ok",
   "uncertainty": [
-    "无"
+    "清洗策略：重复=report（4 行重复仅报告未删除，仍参与计算）；异常值=report（IQR 1.5×，1 个异常点仅报告未删除）",
+    "输入含 1 行缺失值，不插补、未参与计算（逐行见清洗报告）"
   ],
   "sources": [
     "配对设计-模拟.csv"

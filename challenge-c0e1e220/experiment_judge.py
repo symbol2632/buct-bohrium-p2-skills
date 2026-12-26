@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-实验组间裁判（v3.1：清洗前置 + 假设检验 + 自动选检验 + 数据库字段 + 配对/分类/相关）：
+实验组间裁判（v3.2：清洗前置 + 假设检验 + 自动选检验 + 数据库字段 + 配对/分类/相关）：
   清洗前置（缺失/重复/异常 IQR，默认只报告不删）+ 单位口径随行输出
   + 正态性正式检验（D'Agostino–Pearson K²，n≥8）+ 方差齐性（Brown-Forsythe 中位数 Levene）
   + --auto 自动选检验（按正态性/方差齐性/配对结构决策，决策依据打印）
@@ -26,7 +26,7 @@
 import argparse, csv, itertools, json, math, os, platform, random, sqlite3, sys
 
 TINY, EPS, MAXIT = 1e-30, 3e-7, 200
-VERSION = "experiment-judge/3.1"
+VERSION = "experiment-judge/3.2"
 
 
 # ---------------- 分布工具（不完全 Beta：t / F） ----------------
@@ -452,7 +452,7 @@ def assumption_section(groups, alpha):
     for name, xs in groups:
         r = normal_k2(xs)
         if r is None:
-            print(f"{name}: n={len(xs)}（<8），K² 正态性检验不可靠 → 以置换检验方向为主要参考")
+            print(f"{name}: n={len(xs)}（<8），K² 正态性检验不可靠 → 正态性不可判定，检验选择见下方依据，结论以效应量方向与区间为主")
             norm[name] = None
         else:
             k2, p = r
@@ -922,7 +922,7 @@ def auto_select_multi(groups, alpha, assump):
 
 # ---------------- 主流程 ----------------
 def main():
-    ap = argparse.ArgumentParser(description="实验组间裁判 v3.1：清洗前置 + 假设检验 + 自动选检验 + 多数据源")
+    ap = argparse.ArgumentParser(description="实验组间裁判 v3.2：清洗前置 + 假设检验 + 自动选检验 + 多数据源")
     ap.add_argument("csv", nargs="?", help="数据文件路径：CSV（group,value 两列；--paired 时 pair,group,value；--corr 时 x,y 两列）或 SQLite 数据库（配 --sqlite 开关）")
     ap.add_argument("--sqlite", action="store_true", help="把位置参数当作 SQLite 数据库读取（配 --table/--group-col/--value-col 或 --sql）")
     ap.add_argument("--table", default=None, help="SQLite 表名（配合 --group-col/--value-col）")
@@ -938,7 +938,7 @@ def main():
     ap.add_argument("--nperm", type=int, default=10000, help="置换检验重排次数（默认 10000）")
     ap.add_argument("--seed", type=int, default=42, help="置换检验/bootstrap 随机种子（默认 42，固定可复现）")
     ap.add_argument("--skip-perm", action="store_true", help="跳过置换检验")
-    ap.add_argument("--unit", default=None, help="value 字段的单位/口径（如“保持率 %”“强度 MPa”），全程随统计量输出")
+    ap.add_argument("--unit", default=None, help="value 字段的单位/口径（如“保持率 %%”“强度 MPa”），全程随统计量输出")
     ap.add_argument("--case-id", default=None, help="案例标识（写入 --json 的 result）")
     ap.add_argument("--dedup", choices=["report", "drop"], default="report", help="重复记录处理：report 只报告（默认），drop 删除重复行")
     ap.add_argument("--outlier", choices=["report", "drop"], default="report", help="异常值处理：report 只标记（默认），drop 按 IQR 删除")
@@ -1050,6 +1050,7 @@ def main():
                     extras["ci"] = [w["diff"] - tcrit * w["se"], w["diff"] + tcrit * w["se"]]
                     print(f"\n（参考）Welch t：均值差 {w['diff']:+.4f}，t={w['t']:.4f}，df={w['df']:.2f}，p={w['p']:.5f}，"
                           f"Cohen's d={w['d']:+.3f}；主检验为 Mann–Whitney U，两者结论不一致时如实标注")
+                    chart_advice(2, True, args.unit)
                     status = "ok" if mwres["significant"] else "ok_not_significant"
                     mode = "mannwhitney"
                     result = {"mannwhitney": mw, "welch_reference": {k: w[k] for k in ("diff", "t", "df", "p", "d")}}
@@ -1080,19 +1081,20 @@ def main():
                 result["assumption_checks"] = assump
                 result["test_selection"] = {"auto": args.auto, "chosen": sel}
 
-            n_dup = len(clean["duplicate_rows"])
-            n_out = sum(len(v[2]) for v in clean.get("outliers", {}).values())
-            if args.dedup == "drop":
-                _dup_txt = f"重复=drop（已删 {n_dup} 行重复记录，保留首次出现）"
-            else:
-                _dup_txt = f"重复=report（{n_dup} 行重复仅报告未删除，仍参与计算）"
-            if args.outlier == "drop":
-                _out_txt = f"异常值=drop（IQR 1.5×，已删 {n_out} 个异常点）"
-            else:
-                _out_txt = f"异常值=report（IQR 1.5×，{n_out} 个异常点仅报告未删除）"
-            uncertainty += [f"清洗策略：{_dup_txt}；{_out_txt}"]
-            if clean["missing_rows"]:
-                uncertainty.append(f"输入含 {len(clean['missing_rows'])} 行缺失值，不插补、未参与计算（逐行见清洗报告）")
+        n_dup = len(clean["duplicate_rows"])
+        n_out = sum(len(v[2]) for v in clean.get("outliers", {}).values())
+        if args.dedup == "drop":
+            _dup_txt = f"重复=drop（已删 {n_dup} 行重复记录，保留首次出现）"
+        else:
+            _dup_txt = f"重复=report（{n_dup} 行重复仅报告未删除，仍参与计算）"
+        if args.outlier == "drop":
+            _out_txt = f"异常值=drop（IQR 1.5×，已删 {n_out} 个异常点）"
+        else:
+            _out_txt = f"异常值=report（IQR 1.5×，{n_out} 个异常点仅报告未删除）"
+        uncertainty += [f"清洗策略：{_dup_txt}；{_out_txt}"]
+        if clean["missing_rows"]:
+            uncertainty.append(f"输入含 {len(clean['missing_rows'])} 行缺失值，不插补、未参与计算（逐行见清洗报告）")
+        if not args.paired:
             uncertainty.append("正态性 K² 与方差齐性检验为统计判定，n<8 时不可靠（已标注）；置换检验 seed 固定，复跑一致")
             if args.auto:
                 uncertainty.append(f"检验为 --auto 自动选择（选中 {mode}），选择依据已打印；人工复核选择依据后再写报告")

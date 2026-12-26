@@ -1,4 +1,4 @@
-# 系列图素材与风格统一 Skill · 使用说明
+# 系列图素材与风格统一 Skill · 使用说明 v3
 
 入口 `SKILL.md`（强执行型流程：读案例 → 固化样式配置 → 逐图统一 → 脚本核对 → 重试 → PNG 预览与 result.json）。
 
@@ -37,11 +37,11 @@ python scripts/write_result.py write /app/work/case_plan.json /app/work/result_v
 
 完整实跑记录见 `示例输出.md`。
 
-## v2 增补（2026-12-21，只加不减）
+## 布局方向变换与自测
 
-| brief 维度 | v1 缺口 | v2 对策 |
+| brief 维度 | 问题 | 对策 |
 |---|---|---|
-| 指定对象/素材/布局落实 | add/replace 图改布局靠手改 SVG（不确定性） | 新增 `reorient` 确定性方向变换（坐标互换，文字水平，拒绝 rotate/非法方向对） |
+| 指定对象/素材/布局落实 | add/replace 图改布局靠手改 SVG（不确定性） | `reorient` 确定性方向变换（坐标互换，文字水平，拒绝 rotate/非法方向对） |
 | 保留内容完整准确 | （自测中确认）文字/颜色核对在按 figure_id 命名时生效 | self_test 负例锁定：删标题 FAIL、色板外 FAIL |
 | 可核验性 | 无自测电池 | self_test.py 18 变体（含异常 8 个），本机 18/18 PASS |
 

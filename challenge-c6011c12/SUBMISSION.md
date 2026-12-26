@@ -1,4 +1,4 @@
-# SUBMISSION：系列图素材与风格统一执行 Skill（challenge-c6011c12 v2）
+# SUBMISSION：系列图素材与风格统一执行 Skill（challenge-c6011c12 v3）
 
 ## 好任务
 
@@ -41,12 +41,10 @@
 - `apply` 只统一样式与注入素材，不改变布局与内容；
 - PNG 预览依赖运行环境中的渲染库或转换器，全部不可用时如实报告（exit 2）。
 
-## v2 增补说明（2026-12-21）
+## 补充：布局方向变换与自测
 
-只加不减：v1 全部子命令、配置 schema、核对规则与提示词模板不变。本轮新增：
-
-1. `reorient` 子命令：add/replace 图布局方向的确定性变换（竖排↔横排），纯几何坐标互换、文字保持水平、画布/背景 rect/viewBox 同步互换、右缘溢出文字自动改 end 锚；含 rotate/skew 或非垂直方向对明确拒绝。把 v1 中最依赖手改的布局步骤变成确定性可核验操作。
+1. `reorient` 子命令：add/replace 图布局方向的确定性变换（竖排↔横排），纯几何坐标互换、文字保持水平、画布/背景 rect/viewBox 同步互换、右缘溢出文字自动改 end 锚；含 rotate/skew 或非垂直方向对明确拒绝。把原先最依赖手改的布局步骤变成确定性可核验操作。
 2. `self_test.py` 18 变体自测电池（正例 + 色板外/删标题/rotate/非法方向对/损坏 JSON/缺字段等异常 8 个），本机 18/18 PASS。
-3. 示例链回归：fig4（add 角色）reorient→apply→check 后 4/4 PASS，布局方向 left-to-right 达标；示例输出-模拟 已更新（含横向中间稿与统一后 4 图）。
+3. 示例链回归：fig4（add 角色）reorient→apply→check 后 4/4 PASS，布局方向 left-to-right 达标；示例输出-模拟 含横向中间稿与统一后 4 图。
 
 好效果：系列统一全链（解析→配置→变换/生成→套用→核对→result.json）全程脚本可核验，check exit 码即通过与否；新增/替换图沿用同一 style_config，无需重新调样式。

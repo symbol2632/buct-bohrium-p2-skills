@@ -13,5 +13,5 @@
   "style_config": "style_config.json",
   "asset_mapping": "asset_mapping.json",
   "check_report": "style_check.json",
-  "notes": "模拟示例：SVG 经 series_style.py apply 确定性统一（含素材图标注入），check 4/4 PASS；PNG 预览由 resvg_py 实测生成；add 图 fig4 先按配置重排为横向再 apply。模拟数据，非真实研究。"
+  "notes": "模拟示例：SVG 经 series_style.py apply 确定性统一（含素材图标注入），check 4/4 PASS；PNG 预览由 resvg_py 实测生成；add 图 fig4 先经 reorient 改为横向再 apply。模拟数据，非真实研究。"
 }

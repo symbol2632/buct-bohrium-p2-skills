@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""自测（v2）：系列图统一管线多变体实跑电池。
+"""自测：系列图统一管线多变体实跑电池。
 用法：python -X utf8 self_test.py   （在包目录内运行；在 自测-运行时/ 下构造并清理）
 覆盖：case_parser 正常/损坏 JSON / init 产出 / apply 幂等（二次不重复注入）/ check 正例 4 图 /
       check 负例（色板外颜色、删节点文字）/ reorient 正例断言（画布+背景+end 锚）/

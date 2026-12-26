@@ -6,6 +6,7 @@ series_style.py —— 系列图样式配置：生成 / 套用 / 核对 / 转 PN
   python series_style.py apply <style_config.json> <in.svg> <out.svg>
   python series_style.py check <style_config.json> <svg1.svg> [svg2.svg ...] [--out style_check.json] [--md style_check.md]
   python series_style.py png   <in.svg> <out.png>
+  python series_style.py reorient <in.svg> <out.svg> [--from top-to-bottom --to left-to-right]
 
 init  ：从案例（参考样式、素材、图稿列表）生成 style_config.json 骨架；能自动填的填上，填不上的写 null 并在终端列出「待确认」；
         同时读取每张原图的文字，写进 figures[i].labels，供 check 核对「原有内容未丢失」；素材清单与目录写进配置。
@@ -536,7 +537,7 @@ def cmd_check(a):
 
 
 def cmd_reorient(a):
-    """v2 新增：确定性布局方向变换（坐标互换，不旋转文字、不增减内容）。
+    """确定性布局方向变换（坐标互换，不旋转文字、不增减内容）。
     用法: reorient <in.svg> <out.svg> [--from top-to-bottom --to left-to-right]
     仅支持相互垂直的一对方向（top-to-bottom <-> left-to-right）；实现为全部坐标属性
     x<->y、cx<->cy、x1<->y1、x2<->y2 互换 + 画布宽高与 viewBox 互换 + translate(a,b)→(b,a)。

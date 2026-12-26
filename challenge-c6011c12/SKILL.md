@@ -3,7 +3,7 @@ name: series-figure-style-unifier
 description: 科研系列图素材与风格统一执行流程。读取 /input/case.json 与 task.md，把图稿列表、对象→素材对应、对象数量、布局方向和参考样式整理成可执行的 style_config.json，逐图调用生图模型（或对 SVG 确定性套用）统一配色、字体、线宽、画布与对象画法，新增/替换图沿用同一配置，再用脚本核对对象数量、颜色、字体、布局方向和原有文字，产出统一后的系列图（SVG + PNG 预览）、素材对应关系、样式配置、核对报告与 result.json。不创造科学内容。触发词：系列图统一、风格统一、配色统一、图标/素材复用、新增图保持一致、多图画风统一。
 ---
 
-# 科研系列图素材与风格统一 · 执行流程
+# 科研系列图素材与风格统一 · 执行流程 v3
 
 本 Skill 指导 AI **实际生成**统一后的系列图稿，并交付：① 每张图的图稿（案例要求时为可编辑 SVG + PNG 预览）、② 可复用的素材对应关系与样式配置、③ 核对报告、④ `result.json`。全程分 7 步，每步有输入、输出和脚本。
 
@@ -47,7 +47,7 @@ description: 科研系列图素材与风格统一执行流程。读取 /input/ca
 | keep | 不改内容；跑 check 确认已符合配置，不符合也只统一样式（同 unify） |
 | unify（原图是 SVG） | **优先** `python /skills/weekly-skill/scripts/series_style.py apply /app/output/style_config.json /input/<原图>.svg /app/output/figures/unified_<id>.svg`：确定性上色、统一字体字号线宽圆角画布、**并把配置的素材图标注入对应对象组**（嵌套 `<svg data-asset>`，颜色经 currentColor 跟随对象色；素材目录不对时加 `--assets-dir /input`），内容原样保留 |
 | unify（原图是位图） | 用下方模板 A 调用生图模型（原图作参考），输出保存到 `/app/output/figures/unified_<id>.png`，案例要 SVG 时再让模型按同一提示词输出 SVG 版本并 apply |
-| add / replace | 布局方向与案例不一致时**优先用确定性变换** `python /skills/weekly-skill/scripts/series_style.py reorient <原图>.svg <中间稿>.svg --from top-to-bottom --to left-to-right`（坐标互换+画布互换+背景 rect 互换+右缘文字改 end 锚，文字保持水平；含 rotate/skew 或非垂直方向对时明确拒绝）；然后按模板 B 调整内容（或直接用中间稿），再用 `apply` 套用样式 \|
+| add / replace | 布局方向与案例不一致时**优先用确定性变换** `python /skills/weekly-skill/scripts/series_style.py reorient <原图>.svg <中间稿>.svg --from top-to-bottom --to left-to-right`（坐标互换+画布互换+背景 rect 互换+右缘文字改 end 锚，文字保持水平；含 rotate/skew 或非垂直方向对时明确拒绝）；然后按模板 B 调整内容（或直接用中间稿），再用 `apply` 套用样式 |
 
 ### 3.1 提示词模板 A —— 统一已有图（图生图 / 局部编辑）
 
@@ -102,7 +102,7 @@ description: 科研系列图素材与风格统一执行流程。读取 /input/ca
 
 ## 6. PNG 预览与 result.json
 
-1. PNG 预览（案例要求时）：`python /skills/weekly-skill/scripts/series_style.py png /app/output/figures/unified_<id>.svg /app/output/figures/unified_<id>.png`，脚本依次尝试 cairosvg / rsvg-convert / inkscape / magick；都不可用时用生图模型「按 SVG 原样渲染」或在 result.json 中说明未生成；
+1. PNG 预览（案例要求时）：`python /skills/weekly-skill/scripts/series_style.py png /app/output/figures/unified_<id>.svg /app/output/figures/unified_<id>.png`，脚本依次尝试 cairosvg / resvg_py / svglib / rsvg-convert / inkscape / magick；都不可用时用生图模型「按 SVG 原样渲染」或在 result.json 中说明未生成；
 2. `python /skills/weekly-skill/scripts/write_result.py init /app/work/case_plan.json --out /app/work/result_values.json`，按输出契约填写（常见字段：每张图的 SVG / PNG 相对路径、样式配置文件、素材对应关系文件、核对报告、方法与限制）；
 3. `python /skills/weekly-skill/scripts/write_result.py write /app/work/case_plan.json /app/work/result_values.json --output-dir /app/output --out /app/output/result.json`，必填字段齐全才通过。
 
@@ -145,22 +145,15 @@ description: 科研系列图素材与风格统一执行流程。读取 /input/ca
 - 对象识别依赖 `data-object` 属性；案例原图没有该属性时，执行者需先给对象组补上（或在 check 时按颜色 / 文字人工核对）；
 - 颜色允许 40（RGB 距离）的容差，以容纳导出时的色值偏差。
 
-## v2 增补（2026-12-21，只增不减）
+## 附 D：reorient 布局方向变换与自测
 
-### 新增 1：reorient 确定性布局方向变换（add/replace 图的布局缺口对症）
+### reorient 确定性布局方向变换（add/replace 图需要改布局方向时使用）
 `series_style.py reorient <in.svg> <out.svg> --from top-to-bottom --to left-to-right`：
 - 实现为纯几何坐标互换（x↔y、cx↔cy、x1↔y1、x2↔y2、translate(a,b)→(b,a)），文字保持水平，不增删改任何内容；
 - 画布 width/height 与 viewBox 同步互换；根级全幅背景 rect 宽高互换（节点 rect 保持原形状）；
 - 互换后贴右缘、估算会溢出的 start 锚文字自动改 end 锚防裁切；
 - 含 rotate/skew 变换或非相互垂直方向对 → 明确拒绝不猜（提示按模板 B 重新生成）。
-意义：v1 的 add/replace 图改布局完全依赖执行者/模型手改 SVG（不确定性来源）；reorient 把最常见的"竖排改横排"变成确定性操作，改动后再 apply + check，全链可核验。
+不用 reorient 时，add/replace 图改布局只能由执行者或模型手改 SVG；reorient 把最常见的"竖排改横排"变成确定性操作，改动后再 apply + check，全链可核验。
 
-### 新增 2：self_test.py 自测电池（18 变体）
-case_parser 正常/损坏 JSON、init 产出、apply×4、reorient 正例（断言画布与背景 rect 互换）、apply 幂等（二次不重复注入）、check 正例 4 图、check 负例（色板外颜色 FAIL / 删标题 FAIL）、reorient 异常（含 rotate 拒绝 / 非法方向对拒绝）、write_result init/缺字段报错/--allow-missing。本机实跑 18/18 PASS。
-
-### 调试修复（自引入，如实记录）
-- reorient 背景 rect 互换的读后写 bug（set("width") 后立刻 get("width") 拿到新值导致高度未换），先取旧值再写修复；
-- 自测两处设计错误：①负例文件名必须为 unified_<figure_id>.svg 才能匹配图稿配置（check 按文件名关联），改放到 负例-删字/unified_fig3.svg；②损坏 JSON 报错文案断言按实际输出修正。
-
-### 兼容性
-v1 全部子命令、配置 schema、核对规则不变；reorient 为纯新增子命令，不影响既有流程。
+### self_test.py 自测电池（18 变体）
+case_parser 正常/损坏 JSON、init 产出、apply×4、reorient 正例（断言画布与背景 rect 互换）、apply 幂等（二次不重复注入）、check 正例 4 图、check 负例（色板外颜色 FAIL / 删标题 FAIL）、reorient 异常（含 rotate 拒绝 / 非法方向对拒绝）、write_result init/缺字段报错/--allow-missing。在包目录运行 `python -X utf8 self_test.py`，本机实跑 18/18 PASS。

@@ -1,11 +1,11 @@
 {
-  "schema": "experiment-judge/3.1",
+  "schema": "experiment-judge/3.2",
   "case_id": null,
   "input": "三组大样本-正态-模拟.csv",
   "unit": "强度 MPa",
   "environment": {
     "python": "3.12.14",
-    "script": "experiment-judge/3.1",
+    "script": "experiment-judge/3.2",
     "seed": 42,
     "stdlib_only": true
   },
